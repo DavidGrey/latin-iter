@@ -20,7 +20,7 @@ header>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font:900 clamp(28px,4vw,40px)/1.05 Cinzel,serif;margin:0;color:var(--gold)}
 header p{margin:0;color:var(--mute)}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
-.dots button{min-width:44px;height:44px;border-radius:6px;border:2px solid rgba(247,234,208,.35);background:var(--red2);color:var(--mute);font:700 15px Cinzel,serif}
+.dots button{min-width:40px;height:44px;padding:0 4px;border-radius:6px;border:2px solid rgba(247,234,208,.35);background:var(--red2);color:var(--mute);font:700 15px Cinzel,serif}
 .dots button.on{background:var(--gold);border-color:var(--gold);color:var(--tink)}
 .dots button.done{border-color:var(--gold);color:var(--gold)}
 main{max-width:960px;margin:0 auto;padding:0 16px 36px;display:grid;gap:12px}
@@ -95,7 +95,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges;im
   .tile{height:46px;min-width:46px;font-size:22px}
   .btns{gap:6px}.btn{min-height:40px;font-size:16px}.btn small{font-size:12px}
 }
-@media(max-width:600px){.tile{min-width:48px;height:50px;font-size:22px;padding:0 10px 4px}#sit{font-size:16px}.story{padding:10px 14px;min-height:0}.btn{padding:4px 10px;min-height:44px;font-size:17px}header p{display:none}.dots{gap:4px}.dots button{min-width:40px;height:40px}.line{min-height:76px;border-width:6px}.rack{min-height:80px;padding:10px 8px 12px}}
+@media(max-width:600px){.tile{min-width:48px;height:50px;font-size:22px;padding:0 10px 4px}#sit{font-size:16px}.story{padding:10px 14px;min-height:0}.btn{padding:4px 10px;min-height:44px;font-size:17px}header p{display:none}.dots{gap:4px}.dots button{min-width:36px;height:38px;font-size:13px}.line{min-height:76px;border-width:6px}.rack{min-height:80px;padding:10px 8px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -117,7 +117,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges;im
   </div>
   <div class="play">
   <section class="story" aria-live="polite">
-    <p id="sit">The king of Rome has lost a precious letter. Travel through forest, town and sea to bring it back, using only the Latin words you know.</p>
+    <p id="sit">Twelve scenes, one journey. Build Latin words from the tiles to wake up, chase a pig, fight a lion, sail through a storm and bring the king his lost letter.</p>
     <p id="fb"></p>
   </section>
   <div class="line" id="line"></div>
@@ -144,7 +144,7 @@ const cv=$('#cv'),cx=cv.getContext('2d');
 cx.imageSmoothingEnabled=false;
 
 /* ---------- palette & sprites ---------- */
-const PAL={k:'#1b1020',w:'#f4f0e6',s:'#eab68c',S:'#b97850',r:'#c4372b',R:'#7d1f1a',y:'#f2c14e',Y:'#b8862a',b:'#7a4a2a',B:'#43281a',g:'#d0d5dd',G:'#6b7280',o:'#d9822b',O:'#8f4614',l:'#e9bd62',L:'#b98a3a',n:'#5aa83f',N:'#2f6a2a',u:'#3b6fd8',U:'#24408a',v:'#7b3fa8',V:'#4b2370',m:'#ece6d6',M:'#b3ab98',p:'#ef7a8f',f:'#c98a3a'};
+const PAL={k:'#1b1020',w:'#f4f0e6',s:'#eab68c',S:'#b97850',r:'#c4372b',R:'#7d1f1a',y:'#f2c14e',Y:'#b8862a',b:'#7a4a2a',B:'#43281a',g:'#d0d5dd',G:'#6b7280',o:'#d9822b',O:'#8f4614',l:'#e9bd62',L:'#b98a3a',n:'#5aa83f',N:'#2f6a2a',u:'#3b6fd8',U:'#24408a',v:'#7b3fa8',V:'#4b2370',m:'#ece6d6',M:'#b3ab98',p:'#ef7a8f',f:'#c98a3a',q:'#f6b3c0',Q:'#d98596',j:'#8d929c',J:'#5b606a'};
 const P=c=>PAL[c]||c;
 function mk(rows){
   const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
@@ -182,6 +182,8 @@ function person(T,t,Hc,mods={}){
   if(mods.beard){r[6]='.sHsssHsS.';r[7]='..HHHHHH..';r[8]='...HHHH...'}
   if(mods.helmet){r[0]='....rr....';r[1]='...rrrr...';r[2]='..gggggg..';r[3]='.gggggggg.';r[4]='.gGsssssG.'}
   if(mods.crown){r[0]='..y.yy.y..';r[1]='..yyyyyy..'}
+  if(mods.long){r[4]='.HHsssssHH';r[5]='HHsksskssH';r[6]='HsssssssSH';r[7]='H.ssSSss.H';r[8]='H..ssss..H'}
+  if(mods.dress){r[13]='.TTTTTTTT.';r[14]='.TttttttT.';r[15]='.TTTTTTTT.';r[16]='..ss..ss..'}
   return mk(r.map(s=>s.replace(/T/g,T).replace(/t/g,t).replace(/H/g,Hc)));
 }
 const spear=['.g.','ggg','.g.','.g.'];for(let i=0;i<24;i++)spear.push('.b.');
@@ -191,6 +193,15 @@ const SPR={
   mercator:person('o','O','B',{beard:1}),
   nauta:person('u','U','Y',{beard:1}),
   rex:person('v','V','G',{beard:1,crown:1}),
+  pater:person('b','B','B',{beard:1}),
+  mater:person('u','U','O',{long:1,dress:1}),
+  soror:person('p','r','Y',{long:1,dress:1}),
+  frater:person('n','N','B'),
+  senex:person('M','G','g',{beard:1}),
+  magister:person('m','M','G',{beard:1}),
+  sacerdos:person('m','M','m',{long:1,dress:1}),
+  puella:person('y','Y','B',{long:1,dress:1}),
+  discipulus:person('u','U','O'),
   leo:mk([
 "...oooooo..............",
 ".ooOooooOoo.........oO.",
@@ -222,7 +233,12 @@ const SPR={
   swordV:mk([".w.",".g.",".g.",".g.",".g.",".g.","YyY",".b.",".b."]),
   swordH:mk(["..y.......","bbyggggggw","..y......."]),
   shield:mk([".rrrrr.","rrrrrrr","rryyyrr","rryYyrr","rryyyrr","rrrrrrr","rrrrrrr",".rrrrr."]),
-  spear:mk(spear)
+  spear:mk(spear),
+  canis:mk(["..B.........",".BbbB.......","kbkbbb.....b",".bbbbbbbbbb.","..bbbbbbbbb.","..bbbbbbbbB.","..b.b...b.b.","..B.B...B.B."]),
+  porcus:mk(["..q..q......q",".qqqqqqqqqqq.","pqkqqqqqqqqqq","pqqqqqqqqqqQ.",".qqqqqqqqqQQ.","..qQ.q..q.qQ.","..qQ.q..q.qQ."]),
+  equus:mk(["..BB................",".BffB...............",".fkffB..............","ffffffB.............","fff.ffB.............","....ffffffffffffff..","....fffffffffffffffB","....ffffffffffffff.B","....ffffffffffffff.B",".....fff.......fff..",".....f.f.......f.f..",".....f.f.......f.f..",".....f.f.......f.f..",".....k.k.......k.k.."]),
+  lupus:mk(["..J.J.............",".JjJjJ............","kjyjjJ...........j",".jjjjjJ.........jJ","..jjjjjjjjjjjjjjjJ","..jjjjjjjjjjjjjjjJ","..JjjjjjjjjjjjjjJ.","...jJ.jJ....jJ.jJ.","...jJ.jJ....jJ.jJ.","...kk.kk....kk.kk."]),
+  tabula:mk(["bbbbbbb","bBBBBBb","bBwBwBb","bBBBBBb","bbbbbbb"])
 };
 const SWORD={spr:'swordV',dx:8,dy:4};
 
@@ -253,6 +269,60 @@ function waves(y0,rows,base,hi,t,amp){
 
 /* ---------- backgrounds ---------- */
 const BG={
+  villa(S,t){
+    const k=S.dusk||0;
+    bands(['#8fd0f5','#bfe5f7','#fbe3b8'].map((c,i)=>mix(c,['#2e2550','#8e4466','#f0924f'][i],k)),0,58);
+    if(k>.5)disc('#ffb347',172,52,8);else{disc('#fff0a0',30,24,7);cloud((60+t/150)%260-30,14)}
+    for(let x=0;x<W;x++){const h=46+Math.round(Math.sin(x*.05+1)*4);R(mix('#7fb26a','#4a5a48',k),x,h,1,60-h)}
+    R(mix('#5aa83f','#3c5e33',k),0,58,W,50);
+    for(let i=0;i<10;i++)R(i%3?'r':'R',112-i,34+i,56+2*i,1);
+    R(mix('#efe6d0','#c4a48c',k),103,44,74,42);R(mix('#d6cbb0','#a88a78',k),103,44,74,2);
+    R('B',134,64,12,22);R('b',135,65,10,21);R('y',143,75,1,2);
+    for(const wx of [112,156]){R(k>.5?'#ffd76a':'#3a2a1a',wx,54,12,9);R('b',wx+5,54,2,9);R('b',wx,58,12,1)}
+    R(mix('#c9a46a','#7a6248',k),0,84,W,10);R(mix('#b48d55','#5e4a36',k),0,84,W,1);
+    for(let gx=72;gx<100;gx+=7)for(let gy=74;gy<84;gy+=5){disc(mix('#3f8a2e','#2a4a26',k),gx,gy,2);R('#8fd160',gx-1,gy-1,1,1)}
+    for(let i=0;i<14;i++){const x=(i*41)%W,y=97+(i*7)%9;R(mix('#2f6a2a','#22401f',k),x,y,1,2);R(mix('#2f6a2a','#22401f',k),x+2,y-1,1,3)}
+  },
+  via(S,t){
+    bands(['#78bde9','#a2d3f1','#cdeaf6'],0,46);
+    cloud((t/150)%260-30,12);cloud((120+t/210)%260-30,22);
+    for(let x=0;x<W;x++){const h=36+Math.round(Math.sin(x*.04)*4+Math.sin(x*.11)*2);R('#9cc08a',x,h,1,48-h)}
+    R('#e2c45a',0,46,W,34);for(let y=48;y<80;y+=4)R('#cfae47',0,y,W,1);
+    for(const c0 of [14,178]){R('B',c0,58,2,22);for(let y=0;y<30;y++){const w=Math.round(Math.sin(y/30*Math.PI)*5);R('N',c0+1-w,30+y,2*w+1,1)}}
+    R('#9d9184',0,80,W,16);R('#7d7366',0,80,W,1);for(let y=83;y<96;y+=4)for(let x=(y%3)*3;x<W;x+=10)R('#877b6e',x,y,7,1);
+    R('#6aa84a',0,96,W,12);for(let i=0;i<16;i++)R('N',(i*37)%W,98+(i*7)%8,1,2);
+    R('#bdb6a8',28,66,7,14);R('#d6d0c2',28,66,7,1);R('G',30,70,3,1);R('G',30,73,3,1);
+  },
+  schola(S,t){
+    R('#ead7a9',0,0,W,62);R('#b98a55',0,62,W,26);R('#8a5a2b',0,60,W,2);for(let x=0;x<W;x+=16)R('#a67a48',x,64,1,24);
+    R('#8a5a2b',150,12,32,26);R('#9fd3f2',152,14,28,22);R('#ffffff',154+Math.round((t/500)%20),18,6,2);R('#8a5a2b',165,14,2,22);R('#8a5a2b',152,24,28,2);
+    R('B',10,26,56,2);for(let i=0;i<7;i++){R('m',12+i*7,19,5,7);R('M',12+i*7,19,5,1);R('r',13+i*7,22,3,1)}
+    R('b',84,8,50,36);R('#e8d8a8',86,10,46,32);R('#5aa0d8',90,14,38,24);disc('#e8d08a',118,25,4);disc('n',118,24,2);R('r',117,21,2,2);R('#e8d08a',90,28,12,10);R('k',101,31,2,1);
+    for(let i=0;i<5;i++)R('#8fc6ee',94+i*7,18+(i%2)*9,3,1);
+    R('#a87a48',0,88,W,20);for(let y=92;y<H;y+=5)R('#8f6538',0,y,W,1);
+  },
+  templum(S,t){
+    R('#ece4d0',0,0,W,84);for(let y=14;y<84;y+=10)R('#ddd3ba',0,y,W,1);
+    R('#c9a24a',0,8,W,3);R('#a8842f',0,11,W,1);
+    disc('#2f3f86',96,44,24);R('#2f3f86',72,44,49,40);
+    for(let i=0;i<14;i++){const sx=78+(i*13)%38,sy=26+(i*7)%30;if(((t/400+i)%4)<3)R('y',sx,sy,1,1)}
+    for(const c0 of [12,44,140,172]){R('m',c0,14,9,70);R('M',c0+7,14,2,70);R('m',c0-2,12,13,3);R('m',c0-2,82,13,2)}
+    R('m',84,66,24,18);R('M',84,66,24,2);R('M',84,82,24,2);R('y',88,72,16,1);R('y',88,76,16,1);
+    const f=Math.floor(t/110)%3;disc('#ff8a1e',96,62,4+(f===1?1:0));disc('#ffd24a',96,62-f,2);R('#fff3b0',95,58-f,2,2);
+    for(let y=84;y<H;y+=4)for(let x=0;x<W;x+=4)R(((x+y)/4)%2?'#ddd2b6':'#bfae8c',x,y,4,4);
+  },
+  nocte(S,t){
+    bands(['#0a0f2c','#121a44','#1d2558'],0,64);
+    for(let i=0;i<44;i++){const x=(i*47+11)%W,y=(i*23)%58;if(((t/350+i*1.7)%6)<5)R(i%5?'#c9d2ff':'w',x,y,1,1)}
+    disc('#f4f0d0',152,16,7);disc('#121a44',155,14,6);
+    for(let i=0;i<14;i++)disc('#0e2a1e',i*15+(i*29)%9,62-(i%3)*4,10);
+    R('#0e2a1e',0,60,W,10);R('#173823',0,68,W,40);R('#2a2c22',0,82,W,12);
+    for(const c0 of [10,184]){R('#0a1a12',c0-1,30,3,56);disc('#0b2418',c0,30,12)}
+    R('B',62,88,16,2);R('b',64,86,12,2);
+    if(S.fire){cx.globalAlpha=.14;disc('#ffb040',70,84,30);cx.globalAlpha=.2;disc('#ffb040',70,84,16);cx.globalAlpha=1;
+      const f=Math.floor(t/90)%3;disc('#ff6a1e',70,83,4);disc('#ffb02a',70+(f-1),82-f,3);R('#fff3b0',69,78-f,2,3);
+      if(Math.random()<.15)pfx.push({x:70+Math.random()*4-2,y:78,vx:(Math.random()-.5)*.3,vy:-.8,c:'#ffb02a',life:18})}
+  },
   forest(S,t){
     bands(['#5fb4e8','#7cc6ee','#a3d8f2','#c9ebf6'],0,62);
     disc('#fff3b0',160,16,7);disc('#ffe066',160,16,5);
@@ -337,6 +407,9 @@ const BG={
   }
 };
 const FG={
+  villa(S){const k=S.dusk||0;disc(mix('#e8c35a','#b08a48',k),51,92,13);for(let i=0;i<8;i++)R(mix('#c9a040','#8a6a38',k),42+i*3,84+(i%3)*3,1,3);
+    R('b',2,76,34,2);R('b',2,82,34,2);for(let i=0;i<4;i++)R('B',2+i*11,73,2,15)},
+  schola(){R('b',26,78,60,10);R('B',26,78,60,1);R('B',26,87,60,1);R('B',28,88,3,8);R('B',81,88,3,8);R('B',36,76,8,2);R('B',60,76,8,2)},
   forum(){R('f',116,76,72,2);R('b',116,78,72,10);R('B',116,78,72,1);R('B',116,87,72,1);R('B',120,88,3,8);R('B',181,88,3,8);for(let x=124;x<180;x+=10)R('#9a6136',x,80,6,5)},
   mare(S,t){const base='#7fc0ef';for(let x=-14;x<W;x+=14)R(mix(base,'#8a99b8',S.storm),x+((t/50)%14),73+Math.round(Math.sin((x+t/150)*.4)*(1+S.storm*2)),6,1)}
 };
@@ -344,6 +417,8 @@ const FG={
 /* ship (two layers so people stand on the deck) */
 function shipBack(e,x,y){R('B',x+23,y-16,2,32);R('r',x+25,y-16,6,3);R('B',x+10,y-12,28,1);R('w',x+12,y-11,24,20);R('M',x+33,y-11,3,20);R('r',x+12,y-4,24,4)}
 function shipHull(e,x,y){for(let i=0;i<8;i++)R(i===0?'y':i<5?'b':'B',x+i,y+14+i,48-2*i,1);R('y',x-2,y+11,3,4);R('y',x+47,y+10,2,5);for(let ox=x+8;ox<x+40;ox+=6)R('k',ox,y+17,2,1)}
+function cartDraw(e,x,y){R('b',x,y,30,8);R('B',x,y+7,30,1);R('f',x+2,y+2,26,1);R('B',x+30,y+4,14,1);R('B',x+2,y-3,2,3);R('B',x+26,y-3,2,3)}
+function rotaDraw(e,x,y){disc('B',x+5,y+5,5);disc('b',x+5,y+5,3);R('B',x+5,y,1,11);R('B',x,y+5,11,1);disc('k',x+5,y+5,1)}
 
 /* ---------- vocabulary ---------- */
 const DICT={};
@@ -369,115 +444,221 @@ function split(w){
 const LV={a:1,e:1,i:1,o:1,u:1,s:1,t:1,r:1,n:1,l:2,c:2,m:2,d:2,p:3,b:3,g:3,f:4,h:4,v:4,q:8,x:8};
 const val=f=>[...f].reduce((s,c)=>s+(LV[c]||5),0);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const enOf=w=>w.split(' ').map(x=>DICT[x]||x).join(', ');
+const PHRASE={'salve rex':'hello, king','salve mater':'hello, mother','cur tristis':'why (are you) sad?','ubi est epistula':'where is the letter?','ubi est':'where is it?','puer sum':'I am a boy','puella sum':'I am a girl','et cum spiritu tuo':'and with your spirit','deo gratias':'thanks be to God'};
+const enOf=w=>PHRASE[w]||w.split(' ').map(x=>DICT[x]||x).join(', ');
 
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 const SCENES=[
+{la:'Villa',en:'home, at dawn',bg:'villa',
+ setup(S){S.dusk=0;S.ents={hero:ent({spr:'hero',x:44,y:69,zzz:1}),pater:ent({spr:'pater',x:122,y:69}),porcus:ent({spr:'porcus',x:80,y:76}),canis:ent({spr:'canis',x:214,y:79})}},
+ react:{dormio:'You roll over and keep snoring. Your father calls again, louder!',maneo:'You stay snuggled in the hay. Your father is not amused.',pater:'Yes, that’s your pater. Answer him!',porcus:'Yes, the porcus. It oinks happily and keeps munching.',felis:'The cat opens one eye, yawns, and goes back to sleep.',curro:'You chase the pig in circles. It is much faster than you!',laboro:'You get back to work on the farm. The letter will have to wait…',habito:'Yes, you live here. But adventure is calling!',rideo:'You laugh. Your father frowns: this is serious!'},
+ steps:[
+  {sit:'<i>Cocorico!</i> The sun is rising over your family’s <i>villa</i>. You are fast asleep in the hay when your father calls your name. Answer him: tell him you’re here!',
+   ans:['adsum'],hint:'Say I AM HERE.',decoys:['dormio','maneo','pater'],
+   ok:'You climb out of the hay. “Salve, fili!” says your father — “Hello, son!”',
+   async run(A){A.set('hero',{zzz:0});await A.say('hero','Adsum!',900);await A.walk('hero',62,69,500);await A.say('pater','Salve, fili!',1200)}},
+  {sit:'“Eheu!” Your father points: the pig has escaped and is gobbling the cabbages! It’s much too fast for you. Who can help round it up?',
+   ans:['canis'],hint:'Call the DOG.',decoys:['porcus','felis','curro'],
+   ok:'The dog chases the pig back into its pen. Good dog!',
+   async run(A){await A.say('hero','Canis!',800);await A.walk('canis',100,79,700);await A.say('canis','Bau! Bau!',700);
+     A.walk('canis',40,80,1000);await A.walk('porcus',12,80,900);await A.say('canis','Bau!',600)}},
+  {sit:'Your father has news from town: “The king of Rome has lost a precious letter! He will reward whoever finds it.” What do you say?',
+   ans:['quaero'],hint:'Say I WILL LOOK FOR IT (I seek).',decoys:['laboro','habito','rideo'],
+   ok:'You pack some bread and set off on your <i>iter</i>.',
+   async run(A){await A.say('hero','Quaero!',900);await A.say('pater','Bene! Vale, fili!',1300);await A.walk('hero',214,69,1400)}}
+ ]},
 {la:'Silva',en:'the forest',bg:'forest',
  setup(S){S.ents={hero:ent({spr:'hero',x:14,y:71}),gladius:ent({spr:'swordH',x:62,y:88,z:0,glint:1}),leo:ent({spr:'leo',x:134,y:76,bob:1})}},
- react:{leo:'Yes — that is a leo. The leo agrees, and licks its lips.',fugio:'You try to flee… but a lion is much faster than you. Stand your ground!',timeo:'“I am afraid.” Very true. But fear won’t move the lion.',curro:'You run in little circles. The lion tilts its head, confused.'},
+ react:{leo:'Yes — that is a leo. The leo agrees, and licks its lips.',fugio:'You try to flee… but a lion is much faster than you. Stand your ground!',timeo:'“I am afraid.” Very true. But fear won’t move the lion.',curro:'You run in little circles. The lion tilts its head, confused.',silva:'Yes, you are in the silva. Now what is that shiny thing in the grass?',clamo:'You shout at the lion. The lion shouts back. Louder.',canto:'You sing to the lion. It is not a music lover.'},
  steps:[
-  {sit:'Your quest: the king of <i>Roma</i> has lost a precious letter. You set off through the forest… when a huge lion steps onto the path and growls! Something shiny glints in the grass.',
-   ans:['gladius'],hint:'Pick up the SWORD: say its name.',decoys:['leo','fugio'],
+  {sit:'Your road leads through a deep forest… when a huge lion steps onto the path and growls! Something shiny glints in the grass.',
+   ans:['gladius'],hint:'Pick up the SWORD: say its name.',decoys:['leo','fugio','silva'],
    ok:'You grab the <i>gladius</i>. Now you are armed!',
    async run(A){await A.walk('hero',50,71,800);A.hide('gladius');A.E('hero').items=[SWORD];A.burst(62,80,'y',14);await A.say('hero','Gladius!',1000)}},
   {sit:'The lion crouches, tail twitching, ready to pounce. You grip your sword. Do something!',
-   ans:['pugno'],hint:'FIGHT! (I fight)',decoys:['timeo','curro'],
+   ans:['pugno'],hint:'FIGHT! (I fight)',decoys:['timeo','curro','clamo','canto'],
    ok:'Clang! The lion yelps and runs off into the <i>silva</i>.',
    async run(A){A.walk('leo',118,76,350);await A.walk('hero',100,71,350);A.flash();A.shake(6);A.burst(118,78,'w',18);A.burst(118,78,'y',10);
      await A.wait(300);A.flash();A.shake(4);A.burst(120,74,'w',12);await A.say('leo','ROAAAR!',800);A.set('leo',{flip:1});await A.walk('leo',230,76,900);await A.say('hero','Vale, leo!',1000)}}
  ]},
+{la:'Via',en:'the Roman road',bg:'via',
+ setup(S){S.ents={hero:ent({spr:'hero',x:4,y:69,items:[SWORD]}),senex:ent({spr:'senex',x:72,y:69}),cart:ent({draw:cartDraw,x:96,y:74,z:0,w:44}),rota:ent({draw:rotaDraw,x:58,y:79,z:2,w:11}),equus:ent({spr:'equus',x:150,y:44,z:0,bob:1})}},
+ react:{quis:'“Quis?” — who? The old man points at himself, puzzled.',ubi:'“Ubi?” — where? He shrugs: that is exactly his problem!',quid:'“Quid?” — what? He just sighs and stares at the field.',equus:'Yes — that’s the equus! Now how do you get it to come back?',audio:'You listen. You can hear the horse munching happily, far away.',video:'Yes, you can see the horse. It can see you too. It does not care.',nemo:'“No one”? Come on — you can do it!',timeo:'Afraid of a wheel? Really?',numquam:'“Never”? The old man looks even sadder.'},
+ steps:[
+  {sit:'Further down the Roman road you find an old man sitting beside his cart. A wheel has fallen off, and he looks very sad. Ask him WHY.',
+   ans:['cur tristis','cur'],hint:'Ask WHY (he is sad).',decoys:['quis','ubi','quid'],
+   ok:'“Equus meus fugit!” — My horse ran away! He points at the field.',
+   async run(A){await A.walk('hero',40,69,700);await A.say('hero','Cur tristis es?',1100);await A.say('senex','Eheu! Equus meus fugit!',1600)}},
+  {sit:'The horse is munching grass in the middle of the wheat field. It’s too far away to catch — maybe it will come if you call it.',
+   ans:['voco'],hint:'CALL it (I call).',decoys:['equus','audio','video'],
+   ok:'The horse trots back to the road. The old man beams.',
+   async run(A){await A.say('hero','Equus! Veni!',1000);A.set('equus',{bob:0});await A.walk('equus',142,71,1100);A.set('equus',{flip:1});await A.say('senex','Gratias, puer!',1200)}},
+  {sit:'“Thank you, my boy! Can you put the wheel back on? Then we can ride to town together.”',
+   ans:['possum','facio'],hint:'Say I CAN (I am able).',decoys:['nemo','timeo','numquam'],
+   ok:'Clack! The wheel is back on. You ride together toward the town.',
+   async run(A,w){await A.say('hero',cap(w)+'!',800);await A.tw(A.E('rota'),{x:103,y:78},600);A.burst(108,83,'y',12);A.sfx('coin');await A.wait(300);
+     await A.move(['cart','rota','equus','senex','hero'],170,2200)}}
+ ]},
 {la:'Porta',en:'the town gate',bg:'porta',
  setup(S){S.door=0;S.ents={hero:ent({spr:'hero',x:8,y:65,items:[SWORD]}),miles:ent({spr:'miles',x:104,y:65,items:[{spr:'spear',dx:8,dy:-10},{spr:'shield',dx:-4,dy:8}]})}},
- react:{pugno:'Attack a Roman soldier? That is a very bad idea.',miles:'Yes, he is a miles. He already knows that.',porta:'Yes, that is the porta. But what do you DO?',vale:'You say goodbye… and stay standing there. Awkward.',maneo:'You stay right where you are. Nothing happens.'},
+ react:{pugno:'Attack a Roman soldier? That is a very bad idea.',miles:'Yes, he is a miles. He already knows that.',porta:'Yes, that is the porta. But what do you DO?',vale:'You say goodbye… and stay standing there. Awkward.',maneo:'You stay right where you are. Nothing happens.',oppidum:'Yes, there is an oppidum behind that gate. Now be polite to the guard!',venio:'“I come”… you’re already here. Go IN!'},
  steps:[
-  {sit:'You reach the gate of a walled town. A Roman soldier with a spear blocks the way and frowns at you. Better be polite…',
-   ans:['salve','saluto'],hint:'Say HELLO.',decoys:['vale','miles'],
+  {sit:'You thank the old man and walk up to the gate of a walled town. A Roman soldier with a spear blocks the way and frowns at you. Better be polite…',
+   ans:['salve','saluto'],hint:'Say HELLO.',decoys:['vale','miles','oppidum'],
    ok:'The soldier smiles, steps aside and swings the great gate open.',
    async run(A){await A.walk('hero',78,65,800);await A.say('hero','Salve!',900);await A.say('miles','Salve, puer!',1200);await A.walk('miles',156,65,700);await A.tw(A.S,{door:1},900)}},
   {sit:'The gate is open. The road into town is clear.',
-   ans:['intro'],hint:'ENTER (I enter).',decoys:['maneo','porta'],
+   ans:['intro'],hint:'ENTER (I enter).',decoys:['maneo','porta','venio'],
    ok:'You walk through the <i>porta</i> into the town.',
    async run(A){await A.walk('hero',128,65,800);await A.tw(A.E('hero'),{a:0,y:63},500)}}
  ]},
 {la:'Forum',en:'the marketplace',bg:'forum',
  setup(S){S.ents={hero:ent({spr:'hero',x:8,y:77,items:[SWORD]}),mercator:ent({spr:'mercator',x:150,y:58,z:0}),panis:ent({spr:'panis',x:128,y:69,z:0}),nummus:ent({spr:'nummus',vis:0,z:3}),heart:ent({spr:'heart',vis:0,z:3})}},
- react:{aqua:'You ask for water. The merchant shrugs: he only sells bread.',porcus:'Pig?! The merchant looks offended. This is a bread stall.',nihil:'“Nothing”? Then you get nothing.',cibus:'You already asked for food. Now he wants paying!',dormio:'You can’t sleep in the middle of the forum!',rideo:'You laugh. The merchant laughs too. You are still hungry.'},
+ react:{aqua:'You ask for water. The merchant shrugs: he only sells bread.',porcus:'Pig?! The merchant looks offended. This is a bread stall.',taberna:'Yes, it’s a taberna. What do you want from it?',nihil:'“Nothing”? Then you get nothing.',cibus:'You already asked for food. Now he wants paying!',manus:'You hold out your hand. It’s empty. He wants MONEY.',dormio:'You can’t sleep in the middle of the forum!',rideo:'You laugh. The merchant laughs too. You are still hungry.',canto:'You sing to the bread. The bread does not sing back.'},
  steps:[
   {sit:'The forum is loud and crowded. Your stomach growls — you haven’t eaten all day. A merchant is selling something warm that smells delicious.',
-   ans:['panis','cibus'],hint:'Ask for BREAD (or food).',decoys:['aqua','porcus'],
+   ans:['panis','cibus'],hint:'Ask for BREAD (or food).',decoys:['aqua','porcus','taberna'],
    ok:'The merchant points at the bread… then holds out his hand.',
    async run(A,w){await A.walk('hero',102,77,800);await A.say('hero',cap(w)+'?',900);await A.say('mercator','Pecunia!',1200)}},
   {sit:'“Nihil gratis!” says the merchant — nothing is free! You jingle the pouch on your belt.',
-   ans:['pecunia'],hint:'Give him MONEY.',decoys:['nihil','cibus'],
+   ans:['pecunia'],hint:'Give him MONEY.',decoys:['nihil','cibus','manus'],
    ok:'Coins for bread — a fair trade.',
    async run(A){A.set('nummus',{vis:1,x:110,y:86,a:1});await A.tw(A.E('nummus'),{x:126,y:64},300);await A.tw(A.E('nummus'),{x:140,y:72},300);A.hide('nummus');A.burst(142,72,'y',10);A.sfx('coin');
      await A.say('mercator','Bene!',800);await A.tw(A.E('panis'),{x:108,y:84},500);A.hide('panis');A.E('hero').items=[SWORD,{spr:'panis',dx:-6,dy:10}]}},
   {sit:'Warm bread in your hands. It smells amazing.',
-   ans:['edo'],hint:'EAT (I eat).',decoys:['dormio','rideo'],
+   ans:['edo'],hint:'EAT (I eat).',decoys:['dormio','rideo','canto'],
    ok:'Delicious! Now you have strength for the journey.',
    async run(A){const h=A.E('hero');for(let i=0;i<3;i++){A.burst(h.x+1,h.y+12,'f',6);A.sfx('tap');await A.wait(280)}h.items=[SWORD];
      A.set('heart',{vis:1,x:h.x+3,y:h.y-6,a:1});A.say('hero','Mmm!',900);await A.tw(A.E('heart'),{y:h.y-16,a:0},900)}}
  ]},
+{la:'Schola',en:'the school',bg:'schola',
+ setup(S){S.ents={hero:ent({spr:'hero',x:4,y:69,items:[SWORD]}),d1:ent({spr:'discipulus',x:34,y:66,z:0}),d2:ent({spr:'puella',x:58,y:66,z:0}),magister:ent({spr:'magister',x:142,y:69})}},
+ react:{magister:'“Magister?” He laughs. “No — I am the teacher!”',senex:'“Senex?!” The teacher looks you up and down. “You are not an old man.”',vir:'“Vir?” — a man? The pupils giggle. Not yet!',quando:'“When?” The teacher shrugs. “Ask me something useful.”',quomodo:'“How?” Hmm. First you need to know WHERE.',quis:'“Who?” You already told him who you are!',lego:'There’s nothing to read yet — the tablet is blank!',dico:'You say it out loud. The teacher taps the tablet: WRITE it!',narro:'You start telling a long story. The pupils yawn.'},
+ steps:[
+  {sit:'You find the town’s <i>schola</i>. The teacher stops the lesson and peers at you over his scroll: “Quis es?” — Who are you?',
+   ans:['puer','puella','puer sum','puella sum'],hint:'Say what you are: a BOY (or a GIRL).',decoys:['puella','magister','senex','vir'],
+   ok:'“Bene,” says the teacher. “Et quid quaeris?” — And what are you looking for?',
+   async run(A,w){await A.walk('hero',96,69,900);await A.say('hero',w.startsWith('puella')?'Puella sum!':'Puer sum!',1000);await A.say('d2','Hi hi!',600);await A.say('magister','Bene.',900)}},
+  {sit:'You need to find the king’s lost letter. Ask the teacher: WHERE IS the letter?',
+   ans:['ubi est epistula','ubi est','ubi'],hint:'Ask: WHERE IS the LETTER?',decoys:['quando','quomodo','quis'],
+   ok:'“Trans mare — in insula!” Across the sea, on an island.',
+   async run(A){await A.say('hero','Ubi est epistula?',1200);await A.say('magister','Ecce!',800);A.burst(118,22,'y',12);await A.say('magister','Trans mare — in insula!',1600)}},
+  {sit:'“Don’t forget it!” The teacher hands you a wax tablet and a stylus.',
+   ans:['scribo'],hint:'WRITE it down (I write).',decoys:['lego','dico','narro'],
+   ok:'You scratch TRANS MARE into the wax. Now — to the harbour!',
+   async run(A){const h=A.E('hero');h.items=[SWORD,{spr:'tabula',dx:-6,dy:9}];for(let i=0;i<4;i++){A.burst(h.x-3,h.y+11,'w',3);A.sfx('tap');await A.wait(200)}await A.say('hero','TRANS MARE',1200);await A.walk('hero',214,69,1200)}}
+ ]},
 {la:'Mare',en:'the sea',bg:'mare',
  setup(S){S.storm=0;S.land=0;S.bob=0;S.ents={ship:ent({draw:shipBack,x:40,y:50,z:0,ride:1,w:48}),hull:ent({draw:shipHull,x:40,y:50,z:5,ride:1,w:48}),nauta:ent({spr:'nauta',x:66,y:45,ride:1}),hero:ent({spr:'hero',x:10,y:45,items:[SWORD]})}},
- react:{ambulo:'You cannot walk on water!',nauta:'Yes, he is a nauta. He is waiting for you.',timeo:'You are scared. So is the sailor. Somebody DO something!',tempestas:'Yes, it is a tempestas. Thank you for noticing.',aqua:'Yes. There is a LOT of aqua.',mare:'Yes, the sea. It is everywhere.'},
+ react:{ambulo:'You cannot walk on water!',nauta:'Yes, he is a nauta. He is waiting for you.',maneo:'You stay on the dock. The ship won’t sail itself!',timeo:'You are scared. So is the sailor. Somebody DO something!',tempestas:'Yes, it is a tempestas. Thank you for noticing.',dormio:'Sleep? In THIS storm?!',aqua:'Yes. There is a LOT of aqua.',mare:'Yes, the sea. It is everywhere.',silva:'There are no trees out here — just sea!'},
  steps:[
-  {sit:'The road ends at the sea. They say the letter is on a faraway island. A sailor waves you aboard his ship.',
-   ans:['navigo'],hint:'SAIL (I sail).',decoys:['ambulo','nauta'],
+  {sit:'The road ends at the harbour. Across the sea lies the island the teacher told you about. A sailor waves you aboard his ship.',
+   ans:['navigo'],hint:'SAIL (I sail).',decoys:['ambulo','nauta','maneo'],
    ok:'You set sail… but the sky is turning black!',
    async run(A){await A.walk('hero',46,45,800);A.set('hero',{ride:1});await A.say('hero','Navigo!',700);
      await A.move(['ship','hull','hero','nauta'],34,1600);A.flash();A.tw(A.S,{storm:1},1400);await A.wait(900);await A.say('nauta','Eheu! Tempestas!',1300)}},
   {sit:'A terrible storm! Waves crash over the deck and the sailor cannot steer. You need someone to save you!',
-   ans:['auxilium'],hint:'Call for HELP.',decoys:['tempestas','timeo'],
+   ans:['auxilium'],hint:'Call for HELP.',decoys:['tempestas','timeo','dormio'],
    ok:'The gods must have heard you — the storm passes.',
    async run(A){await A.say('hero','AUXILIUM!',1000);A.flash();A.shake(5);await A.tw(A.S,{storm:0},1900);await A.say('nauta','Deo gratias!',1300)}},
   {sit:'The sea is calm again. Far ahead, something appears on the horizon…',
-   ans:['terra','insula'],hint:'Shout LAND! (or ISLAND!)',decoys:['aqua','mare'],
+   ans:['terra','insula'],hint:'Shout LAND! (or ISLAND!)',decoys:['aqua','mare','silva'],
    ok:'The ship glides up to a small island.',
    async run(A,w){await A.say('hero',cap(w)+'!',900);await Promise.all([A.tw(A.S,{land:1},2000),A.move(['ship','hull','hero','nauta'],30,2000)]);await A.say('nauta','Ecce! Insula!',1200)}}
  ]},
 {la:'Insula',en:'the island',bg:'insula',
  setup(S){S.ents={hero:ent({spr:'hero',x:14,y:71,items:[SWORD]}),epistula:ent({spr:'scroll',x:154,y:52,z:0}),serpens:ent({spr:'serpens',x:134,y:49,bob:1})}},
- react:{serpens:'Yes, a serpens. It hisses at you for saying its name.',fugio:'You turn to flee… but you came all this way for that scroll!',scribo:'You have nothing to write with.',liber:'It isn’t a book — it’s a letter.',fabula:'Not a story — this is the real thing!',video:'Yes, you see the letter. Now READ it!'},
+ react:{serpens:'Yes, a serpens. It hisses at you for saying its name.',fugio:'You turn to flee… but you came all this way for that scroll!',canto:'You sing to the snake. It sways… and hisses louder.',scribo:'You already wrote on your tablet. Now READ the letter!',liber:'It isn’t a book — it’s a letter.',fabula:'Not a story — this is the real thing!',pecunia:'No gold here — just a letter.',video:'Yes, you see the letter. Now READ it!',audio:'You listen. Only waves. READ the letter!'},
  steps:[
   {sit:'On the island stands a great rock. On top lies a rolled-up scroll — but a snake is coiled right next to it, hissing!',
-   ans:['clamo','pugno'],hint:'SHOUT to scare it away (or fight it).',decoys:['serpens','fugio'],
+   ans:['clamo','pugno'],hint:'SHOUT to scare it away (or fight it).',decoys:['serpens','fugio','canto'],
    ok:'The snake slithers off into the rocks.',
    async run(A,w){await A.walk('hero',108,71,800);
      if(w==='pugno'){await A.walk('hero',118,71,200);A.flash();A.shake(5);A.burst(134,60,'w',14)}else{A.shake(4);await A.say('hero','AAAAAH!',900)}
      await A.tw(A.E('serpens'),{y:43},150);await A.tw(A.E('serpens'),{y:49},150);A.set('serpens',{flip:1});await A.walk('serpens',230,58,900)}},
   {sit:'The snake is gone. The scroll is still lying on the rock, sealed in red wax.',
-   ans:['epistula'],hint:'Take the LETTER: say its name.',decoys:['liber','fabula'],
+   ans:['epistula'],hint:'Take the LETTER: say its name.',decoys:['liber','fabula','pecunia'],
    ok:'It’s the king’s lost <i>epistula</i>!',
    async run(A){const h=A.E('hero');await A.tw(A.E('epistula'),{x:h.x+5,y:h.y+9},600);A.hide('epistula');h.items=[SWORD,{spr:'scroll',dx:-6,dy:9}];A.burst(h.x+4,h.y+10,'y',16);await A.say('hero','Epistula!',1000)}},
   {sit:'The seal is broken. There is writing inside. What does it say?',
-   ans:['lego'],hint:'READ (I read).',decoys:['scribo','video'],
+   ans:['lego'],hint:'READ (I read).',decoys:['scribo','video','audio'],
    ok:'“Whoever finds this: bring it to <i>Roma</i>. — Rex.” Off to Rome!',
    async run(A){await A.say('hero','…ad Romam!',1300)}}
  ]},
-{la:'Roma',en:'the king’s hall',bg:'roma',
- setup(S){S.ents={hero:ent({spr:'hero',x:8,y:65,items:[SWORD,{spr:'scroll',dx:-6,dy:9}]}),rex:ent({spr:'rex',x:151,y:65,z:2}),epistula:ent({spr:'scroll',vis:0,z:3})}},
- react:{regina:'There is no queen here today — just the king.',vale:'Not yet — you just arrived!',porto:'Yes, you carry it… now GIVE it to him.',habeo:'Yes, you have it. Now GIVE it!',amicus:'“Amicus!” says the king. “Yes, you are my friend.” He waits.',salve:'You already greeted him. Now say GOODBYE.'},
+{la:'Templum',en:'a temple in Rome',bg:'templum',
+ setup(S){S.ents={hero:ent({spr:'hero',x:4,y:65,items:[SWORD,{spr:'scroll',dx:-6,dy:9}]}),sacerdos:ent({spr:'sacerdos',x:116,y:65})}},
+ react:{sine:'“Sine” means without — the opposite of what you want!',sed:'“Sed” means but. Not the response.',aut:'“Aut” means or. Try again.',pater:'“Pater…” The priest smiles. “Pater Noster” is a different prayer!',noster:'“Noster” means our. Good word, wrong moment.',semper:'“Semper” — always. Yes, always be thankful… but say the words!'},
  steps:[
-  {sit:'<i>Roma!</i> You stand in the great hall of the palace. The king looks down at you from his golden throne.',
-   ans:['salve rex','salve','saluto'],hint:'Greet him: “Hello, king!”',decoys:['regina','vale'],
+  {sit:'You made it to <i>Roma</i>! Before seeing the king, you stop at a temple to give thanks for surviving the storm. The priest raises his hands: “Dominus vobiscum.” — The Lord be with you.',
+   ans:['et cum spiritu tuo'],hint:'Answer: AND WITH YOUR SPIRIT.',decoys:['sine','sed','aut'],
+   ok:'The priest smiles: you know the right response!',
+   async run(A){await A.walk('hero',62,65,900);await A.say('hero','Et cum spiritu tuo.',1400);await A.say('sacerdos','Bene, fili.',1000)}},
+  {sit:'“You crossed a terrible storm and lived,” says the priest. “Give thanks!”',
+   ans:['deo gratias'],hint:'Say THANKS BE TO GOD.',decoys:['pater','noster','semper'],
+   ok:'The altar fire flares up. Now — to the king’s palace!',
+   async run(A){await A.say('hero','Deo gratias!',1100);A.burst(96,58,'y',20);A.flash();await A.say('sacerdos','Ad regem!',1000);await A.walk('hero',214,65,1500)}}
+ ]},
+{la:'Roma',en:'the king’s hall',bg:'roma',
+ setup(S){S.ents={hero:ent({spr:'hero',x:8,y:65,items:[SWORD,{spr:'scroll',dx:-6,dy:9}]}),rex:ent({spr:'rex',x:151,y:65,z:2}),epistula:ent({spr:'scroll',vis:0,z:3}),nummus:ent({spr:'nummus',vis:0,z:3})}},
+ react:{regina:'There is no queen here today — just the king.',femina:'No woman on the throne today — it’s the king you need.',vale:'Not yet — you just arrived!',porto:'Yes, you carry it… now GIVE it to him.',habeo:'Yes, you have it. Now GIVE it!',invenio:'You already found it! Now GIVE it to him.',amicus:'“Amicus!” says the king. “Yes, you are my friend.” He waits.',salve:'You already greeted him. Now say GOODBYE.',maneo:'“Stay?” The king laughs. “Your family is waiting for you!”'},
+ steps:[
+  {sit:'The great hall of the palace. The king looks down at you from his golden throne.',
+   ans:['salve rex','salve','saluto'],hint:'Greet him: “Hello, king!”',decoys:['regina','vale','femina'],
    ok:'“Salve, puer!” says the king. “Quid portas?” — What are you carrying?',
    async run(A){await A.walk('hero',104,65,1000);await A.say('hero','Salve, rex!',1000);await A.say('rex','Salve, puer!',1200)}},
   {sit:'The king points at the scroll in your hand. Hand it over!',
-   ans:['do'],hint:'GIVE (I give).',decoys:['porto','habeo'],
+   ans:['do'],hint:'GIVE (I give).',decoys:['porto','habeo','invenio'],
    ok:'The king reads the letter and smiles from ear to ear.',
    async run(A){const h=A.E('hero');h.items=[SWORD];A.set('epistula',{vis:1,x:h.x-5,y:h.y+9});await A.tw(A.E('epistula'),{x:146,y:73},700);A.hide('epistula');A.burst(150,72,'y',16);
      await A.say('rex','Mea epistula!',1200);await A.say('rex','Gratias tibi!',1100)}},
-  {sit:'“You fought a lion, crossed a storm and found my letter. You are a true friend of Rome!” Your adventure is over. Time to say goodbye.',
-   ans:['vale'],hint:'Say GOODBYE.',decoys:['salve','amicus'],
-   ok:'<i>Finis!</i> The whole court cheers for you.',
-   async run(A){await A.say('hero','Vale, rex!',1000);await A.say('rex','Vale, amice!',1000);
-     for(let i=0;i<5;i++){A.burst(30+i*34,30+(i%2)*14,['y','r','u','w','p'][i],22);A.sfx('tap');await A.wait(260)}}}
+  {sit:'“You fought a lion, crossed a storm and found my letter. You are a true friend of Rome!” The king gives you a bag of gold. Your family will be waiting… time to say goodbye.',
+   ans:['vale'],hint:'Say GOODBYE.',decoys:['salve','amicus','maneo'],
+   ok:'You bow and head for home with gold on your belt.',
+   async run(A){const h=A.E('hero');A.set('nummus',{vis:1,x:148,y:72});await A.tw(A.E('nummus'),{x:h.x+4,y:h.y+12},500);A.hide('nummus');A.sfx('coin');
+     await A.say('hero','Vale, rex!',1000);await A.say('rex','Vale, amice!',1000);
+     for(let i=0;i<4;i++){A.burst(30+i*44,30+(i%2)*14,['y','r','u','w'][i],22);A.sfx('tap');await A.wait(240)}await A.walk('hero',-20,65,1400)}}
+ ]},
+{la:'Silva',en:'the forest at night',bg:'nocte',
+ setup(S){S.fire=0;S.ents={hero:ent({spr:'hero',x:4,y:69,items:[SWORD]}),lupus:ent({spr:'lupus',x:214,y:77,vis:0}),canis:ent({spr:'canis',x:-24,y:79})}},
+ react:{dormio:'Too cold to sleep! Warm yourself up first.',timeo:'Yes, the forest is scary at night. A fire would help!',iter:'Yes, it’s been a long iter. But you are freezing!',lupus:'Yes, a lupus! It growls at the sound of its name.',fugio:'Never run from a wolf — stand your ground!',video:'Yes, you see it. It sees you too. Do something!',canto:'You hum a little song. It doesn’t help much.',laboro:'Work? Now? You can barely keep your eyes open.',ambulo:'Walk on in the dark? Better to rest until morning.'},
+ steps:[
+  {sit:'Night falls on the road home. The forest is dark and cold, and you are shivering. You gather a pile of sticks…',
+   ans:['facio'],hint:'MAKE a fire (I make).',decoys:['dormio','timeo','iter'],
+   ok:'Crackle! A warm fire. You sit down beside it.',
+   async run(A){await A.walk('hero',44,69,900);A.burst(70,84,'#ffb02a',16);A.S.fire=1;A.sfx('coin');await A.say('hero','Ecce!',900)}},
+  {sit:'<i>Auuuuu!</i> Two yellow eyes glow in the bushes. A wolf creeps toward you, teeth bared!',
+   ans:['defendo','pugno'],hint:'DEFEND yourself! (I defend)',decoys:['lupus','fugio','video'],
+   ok:'Your faithful dog followed you all the way from home! The wolf flees into the night.',
+   async pre(A){A.set('lupus',{vis:1});await A.walk('lupus',124,77,1400);await A.say('lupus','Grrrr!',900)},
+   async run(A){await A.walk('hero',92,69,300);A.flash();A.shake(5);A.burst(122,80,'w',14);await A.walk('canis',70,79,700);await A.say('canis','BAU! BAU!',800);
+     A.set('lupus',{flip:1});await A.walk('lupus',230,77,800);await A.say('hero','Bonus canis!',1100)}},
+  {sit:'With your dog curled up beside the fire, you finally feel safe. What a long day…',
+   ans:['dormio'],hint:'SLEEP (I sleep).',decoys:['canto','laboro','ambulo'],
+   ok:'Zzz… You sleep soundly until the sun comes up.',
+   async run(A){A.set('hero',{zzz:1});A.set('canis',{zzz:1});await A.wait(2400)}}
+ ]},
+{la:'Villa',en:'home again',bg:'villa',
+ setup(S){S.dusk=1;S.ents={hero:ent({spr:'hero',x:-14,y:69,items:[SWORD]}),canis:ent({spr:'canis',x:-34,y:79}),pater:ent({spr:'pater',x:118,y:69}),mater:ent({spr:'mater',x:134,y:69}),soror:ent({spr:'soror',x:150,y:69}),frater:ent({spr:'frater',x:166,y:69}),porcus:ent({spr:'porcus',x:12,y:80})}},
+ react:{soror:'Your sister waves — but your mother is first in line for a hug!',frater:'Your brother grins — but greet your MOTHER first!',femina:'“Woman!”? That’s no way to greet your own mother!',fabula:'Yes, it’s quite a fabula! Now TELL it.',scribo:'Write it all down? Later! Everyone wants to hear it NOW.',canto:'You sing the story as a song. Nice — but just TELL it!',heri:'“Yesterday”? That already happened!',hodie:'“Today”? You are exhausted — not TODAY.',numquam:'“Never”?! Your sister bursts into tears. Try again!'},
+ steps:[
+  {sit:'Home at last! The sun is setting over the <i>villa</i>, and your family rushes out of the house. Greet your mother!',
+   ans:['salve mater','mater'],hint:'Say HELLO, MOTHER!',decoys:['soror','frater','femina'],
+   ok:'Your mother hugs you tight. “Fili mi!” — My son!',
+   async pre(A){A.walk('canis',50,79,1300);await A.walk('hero',70,69,1300)},
+   async run(A,w){await A.say('hero',w==='mater'?'Mater!':'Salve, mater!',900);await A.walk('mater',88,69,700);const h=A.E('hero');A.burst(h.x+12,h.y+2,'p',14);await A.say('mater','Fili mi!',1200)}},
+  {sit:'Everyone gathers round. “Quid fecisti?” they ask — what did you do out there? Tell them the whole story!',
+   ans:['narro'],hint:'TELL the story (I tell).',decoys:['fabula','scribo','canto'],
+   ok:'Your family listens, amazed. A lion, a storm, a snake, a wolf — and the king himself!',
+   async run(A){await A.say('hero','Leo… tempestas… serpens… rex!',1700);await A.say('soror','Mirum!',800);await A.say('frater','Magnus es!',900);await A.say('pater','Bene, fili!',1000)}},
+  {sit:'Your little sister tugs at your tunic: “Quando iterum?” — When will you go on another adventure?',
+   ans:['cras','mox'],hint:'Say TOMORROW! (or SOON)',decoys:['heri','hodie','numquam'],
+   ok:'<i>Finis!</i> …or is it?',
+   async run(A,w){await A.say('hero',cap(w)+'!',900);await A.say('soror','Euge!',800);
+     for(let i=0;i<5;i++){A.burst(30+i*34,24+(i%2)*14,['y','r','u','w','p'][i],22);A.sfx('tap');await A.wait(260)}}}
  ]}
 ];
-const ROM=['I','II','III','IV','V','VI'];
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 
 /* ---------- engine ---------- */
 let S={ents:{}},sceneIdx=0,stepIdx=-1,tok=0,busy=true,score=0,hintLvl=0,wrong=0,stepHints=0;
@@ -494,7 +675,7 @@ function api(my){
     wait:async ms=>{await wait(ms);chk()},
     tw:async(o,p,ms)=>{await tw(o,p,ms);chk()},
     walk:async(id,x,y,ms)=>{const e=E(id);e.walking=1;await tw(e,{x,y},ms);e.walking=0;chk()},
-    move:async(ids,dx,ms)=>{await Promise.all(ids.map(id=>tw(E(id),{x:E(id).x+dx},ms)));chk()},
+    move:async(ids,dx,ms)=>{ids.forEach(id=>E(id).walking=1);await Promise.all(ids.map(id=>tw(E(id),{x:E(id).x+dx},ms)));ids.forEach(id=>E(id).walking=0);chk()},
     set:(id,p)=>Object.assign(E(id),p),
     hide:id=>{E(id).vis=0},
     say:async(id,txt,ms=1200)=>{bubble(E(id),txt,ms);await wait(ms);chk()},
@@ -507,13 +688,14 @@ function drawEnt(e,t){
   let x=Math.round(e.x),y=Math.round(e.y);
   if(e.ride)y+=S.bob||0;
   if(e.bob)y+=Math.round(Math.sin(t/380)*e.bob);
-  if(e.walking)y-=Math.floor(t/110)%2;
+  if(e.walking&&!e.draw)y-=Math.floor(t/110)%2;
   if(e.draw){e.draw(e,x,y,t);return}
   const s=SPR[e.spr];
   cx.globalAlpha=Math.max(0,Math.min(1,e.a));
   if(e.flip){cx.save();cx.translate(x+s.width,y);cx.scale(-1,1);cx.drawImage(s,0,0);cx.restore()}else cx.drawImage(s,x,y);
   for(const it of e.items)cx.drawImage(SPR[it.spr],x+it.dx,y+it.dy);
   if(e.glint&&(t%1400)<220){R('w',x+10,y-1,1,3);R('w',x+9,y,3,1)}
+  if(e.zzz)for(let k=0;k<3;k++){const p=((t/900)+k/3)%1,zx=x+s.width-2+Math.round(p*6),zy=y+2-Math.round(p*12);cx.globalAlpha=1-p;R('w',zx,zy,3,1);R('w',zx+1,zy+1,1,1);R('w',zx,zy+2,3,1)}
   cx.globalAlpha=1;
 }
 function frame(now){
@@ -593,10 +775,12 @@ function startScene(i){
   showCard(`${ROM[i]} · ${SCENES[i].la}`,SCENES[i].en);
   hud();dots();startStep();
 }
-function startStep(){
-  const st=step();hintLvl=0;wrong=0;stepHints=0;busy=false;
+async function startStep(){
+  const st=step();hintLvl=0;wrong=0;stepHints=0;
   lineEl.classList.remove('win');
-  sitEl.innerHTML=st.sit;setFb('');deal(st);
+  sitEl.innerHTML=st.sit;setFb('');
+  if(st.pre){busy=true;tiles=[];rack=[];line=[];render();const my=tok;try{await st.pre(api(my))}catch(e){return}if(my!==tok)return}
+  busy=false;deal(st);
 }
 async function submit(){
   if(busy||!line.length||!step())return;
@@ -640,9 +824,9 @@ function sceneDone(){
 }
 function step0ok(){const s=SCENES[sceneIdx].steps;return s[s.length-1].ok}
 function showEnd(){
-  over.innerHTML=`<h2>Finis</h2><p>You brought the letter home with <b>${score}</b> points and ${learned.size} Latin words.</p><button class="btn go" data-go="0">Iterum! <small>play again</small></button>`;
+  over.innerHTML=`<h2>Finis</h2><p>You finished the whole <i>iter</i> with <b>${score}</b> points and used ${learned.size} Latin words.</p><button class="btn go" data-go="0">Iterum! <small>play again</small></button>`;
   over.hidden=false;dots();
-  sitEl.innerHTML='<b>Optime!</b> The king of Rome thanks you. Look back at the words you used below — can you remember what each one means?';setFb('');
+  sitEl.innerHTML='<b>Optime!</b> All twelve scenes complete. Look back at the words you used below — can you remember what each one means?';setFb('');
 }
 function hint(){
   if(busy||!step())return;
