@@ -137,7 +137,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
       <button class="btn" id="hnt">Auxilium <small>hint</small></button>
     </div>
   </div>
-  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret. Failed summons still use up their letters; Vale sends a thing away and gives back half its letters.</p>
+  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space; &#8593; also climbs ladders (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret. Failed summons still use up their letters; Vale sends a thing away and gives back half its letters.</p>
 </main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
@@ -454,7 +454,7 @@ const FG={
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 const SCENES=[
-{id:'leo',danger:(S,h,cx)=>{const L=S.ents.leo;return L&&L.vis&&!L.zzz&&cx>L.x-2&&cx<L.x+ew(L)+2?'chomp':null},la:'Leo',en:'Get past the lion',bg:'forest',ground:89,spawn:52,
+{id:'leo',danger:(S,h,cx)=>{const L=S.ents.leo;return !S.mount&&L&&L.vis&&!L.zzz&&cx>L.x-2&&cx<L.x+ew(L)+2?'chomp':null},la:'Leo',en:'Get past the lion',bg:'forest',ground:89,spawn:52,
  goal:'A lion is blocking the forest path. Get past it to reach the golden wreath!',
  setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),leo:ent({spr:'leo',x:116,y:76,bob:1}),corona:ent({spr:'corona',x:170,y:80,glint:1})}},
  intro:async A=>{await A.say('leo','ROAR!',1100)},
@@ -479,11 +479,11 @@ const SCENES=[
   ['tempestas','f','It rains on the lion. Now it’s a wet, grumpy lion.','storm']
  ],
  anims:{
-  grab:async(A,e)=>{await A.walk('hero',e.x-8,71,600);A.hide('obj');A.E('hero').items=[{spr:'swordV',dx:8,dy:4}];A.burst(e.x+5,86,'y',10);await A.walk('hero',96,71,450);A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',230,76,800)},
+  grab:async(A,e)=>{A.trig(pickup(e,'swordV','sword'),{test:(S,h,cx)=>S.sword&&cx>S.ents.leo.x-16,run:async A=>{A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,800);A.hide('leo');await A.done()}});return {pend:'Pick up the sword, then charge at the lion!'}},
   charge:async(A,e)=>{if(e.noun==='lupus')A.set('obj',{flip:1});await A.walk('obj',94,e.y,500);A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});A.walk('leo',240,76,900);await A.walk('obj',240,e.y,1100);A.hide('obj')},
   lure:async(A,e,n)=>{if(n.cat==='a'){A.set('obj',{flip:1});A.walk('obj',240,e.y,1000)}else{await A.tw(e,{x:140,y:40},350);await A.tw(e,{x:220,y:80},350)}
     await A.wait(200);A.set('leo',{flip:1,bob:0});await A.say('leo','Mmm!',500);await A.walk('leo',240,76,900);A.hide('obj')},
-  ride:async(A,e)=>{A.set('obj',{flip:1,z:.5});await A.walk('hero',e.x+5,71,500);A.set('hero',{y:e.y-12,z:2});A.say('leo','ROAR?!',800);await A.move(['obj','hero'],160-e.x,1100)},
+  ride:async(A,e)=>{A.set('obj',{flip:1,z:.5});A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj');await A.done('Ride past the lion to the wreath!')}},{test:(S,h,cx)=>S.mount&&cx>S.ents.leo.x-24,now:S=>bubble(S.ents.leo,'ROAR?!',900)});return {pend:'Walk to the horse to hop on!'}},
   sleep:async(A,e,n)=>{await A.walk('obj',84,e.y,500);await A.say('obj',n.la==='magister'?'Grammatica Latina…':'Olim… once upon a time…',1500);A.set('leo',{zzz:1,bob:0});await A.say('obj','…et cetera…',900)},
   lift:async(A,e)=>{await A.tw(e,{x:114,y:-20},400);A.set('obj',{vflip:1});await A.tw(e,{y:52},400);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},700),A.tw('leo',{y:-30},700)]);A.hide('leo');A.hide('obj')},
   scare:async(A)=>{await A.say('leo','Eek!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,700)},
@@ -522,22 +522,22 @@ const SCENES=[
  anims:{
   bridge:async(A,e,n,x,style)=>{if(style==='log')await A.say('obj','Timber!',700);A.burst(e.x+e.w/2,e.y+e.h/2,'w',12);A.hide('obj');A.add('bridge',{draw:dBridge,style,x:56,y:78,z:0,w:80});A.burst(96,80,'w',20);A.shake(3);A.sfx('pop');await A.wait(500)},
   build:async(A,e)=>{await A.walk('obj',44,e.y,500);for(let i=0;i<5;i++){A.burst(60+i*16,80,'y',6);A.sfx('tap');await A.wait(220)}A.add('bridge',{draw:dBridge,style:'planks',x:56,y:78,z:0,w:80});await A.say('obj','Ecce!',800)},
-  boat:async(A,e)=>{await A.tw(e,{x:66,y:56},500);A.burst(86,80,'c',14);await A.walk('hero',74,58,600);A.set('hero',{z:2});await A.move(['obj','hero'],30,1200);await A.walk('hero',134,62,400)},
-  boatNauta:async(A,e)=>{A.add('boat',{draw:dNavis,x:66,y:56,z:0,w:42});A.burst(86,80,'c',14);A.set('obj',{z:2});await A.walk('obj',70,57,500);await A.walk('hero',82,58,600);A.set('hero',{z:2});await A.move(['boat','obj','hero'],30,1200);await A.walk('hero',134,62,400)},
-  stones:async(A,e)=>{await A.tw(e,{x:96-e.w/2,y:40},350);await A.tw(e,{x:96-e.w/2,y:84-e.h},300);A.burst(96,80,'c',16);A.sfx('pop');await A.hop('hero',90,60-Math.max(0,e.h-12),500);await A.hop('hero',134,62,500)},
-  carry:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:A.E('hero').x-8,y:30},500);await Promise.all([A.tw(e,{x:130,y:22},1000),A.tw('hero',{x:138,y:42},1000)]);await A.tw('hero',{y:62},300);await A.tw(e,{y:-60},400);A.hide('obj')},
-  freeze:async(A)=>{A.card('Annus transit…','a year passes — winter!');await A.tw(A.S,{dim:1},600);A.S.ice=1;await A.tw(A.S,{dim:0},600);await A.walk('hero',134,62,900)},
+  boat:async(A,e)=>{A.set('obj',{z:.5});await A.tw(e,{x:56,y:58},500);A.burst(86,80,'c',14);A.plat({id:'obj',l:6,r:36,dy:2,carry:1,x0:56,x1:94});return {go:'Step aboard and sail across!'}},
+  boatNauta:async(A,e)=>{A.add('boat',{draw:dNavis,x:56,y:58,z:.5,w:42});A.burst(86,80,'c',14);await A.hop('obj',84,60,500);A.set('obj',{z:.7});A.plat({id:'boat',l:6,r:36,dy:2,carry:1,x0:56,x1:94,ride:['obj']});return {go:'Step aboard and cross the river!'}},
+  stones:async(A,e)=>{await A.tw(e,{x:96-e.w/2,y:40},350);await A.tw(e,{x:96-e.w/2,y:84-e.h},300);A.burst(96,80,'c',16);A.sfx('pop');A.plat({id:'obj',l:-3,r:e.w+3,dy:(e.h>12?8:1)-20});return {go:'Jump onto it, then jump to the other bank!'}},
+  carry:async(A,e)=>{await A.tw(e,{x:58,y:80},500);A.burst(70,80,'c',14);A.plat({id:'obj',l:-2,r:26,dy:-19,carry:1,x0:58,x1:104});return {go:'Step onto the giant hand and it will carry you across!'}},
+  freeze:async(A)=>{A.card('Annus transit…','a year passes — winter!');await A.tw(A.S,{dim:1},600);A.S.ice=1;await A.tw(A.S,{dim:0},600);return {go:'Now walk across the ice!'}},
   refuse:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',40,e.y,400);await A.say('obj','Hiii!',800);A.shake(2)},
   flyAcross:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:200,y:10},1200);A.hide('obj')},
   splash:async(A,e)=>{await A.tw(e,{x:90,y:74},400);A.burst(96,80,'c',16);A.hide('obj')},
   swimOff:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',80,74,600);A.burst(90,80,'c',10);await A.tw(e,{x:100,y:120},900);A.hide('obj')},
   doorRiver:async(A,e)=>{await A.tw(e,{x:90,y:62},400);A.burst(96,80,'c',10);await A.wait(600);A.burst(96,70,'c',14);await A.wait(500)}
  }},
-{id:'porta',go:'The gate is open! Walk inside.',danger:(S,h,cx)=>{const g=S.ents.guard;return S.door<.9&&!S.over&&g&&g.vis&&cx>g.x-4?'bonk':null},reached:(S,h,cx)=>S.over||(S.door>.9&&cx>=128),enter:async A=>{if(!A.S.over){await A.walk('hero',130,65,250);await A.tw('hero',{a:0,y:63},500)}},la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
+{id:'porta',go:'The gate is open! Walk inside.',floor:S=>S.wall?4:S.gy,danger:(S,h,cx)=>{const g=S.ents.guard;return S.door<.9&&!S.wall&&g&&g.vis&&cx>g.x-4?'bonk':null},reached:(S,h,cx)=>S.wall?cx>=126:S.door>.9&&cx>=128,enter:async A=>{if(A.S.wall){await A.hop('hero',140,30,500);await A.tw('hero',{a:0},300)}else{await A.walk('hero',130,65,250);await A.tw('hero',{a:0,y:63},500)}},la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
  goal:'The town gate is locked, and the guard won’t let you in. Find a way inside!',
- setup(S){S.door=0;S.over=0;S.ents={hero:ent({spr:'hero',x:6,y:65}),guard:ent({spr:'miles',x:98,y:56})}},
+ setup(S){S.door=0;S.wall=0;S.ents={hero:ent({spr:'hero',x:6,y:65}),guard:ent({spr:'miles',x:98,y:56})}},
  intro:async A=>{await A.say('guard','Clausa est!',1300)},
- win:async A=>{if(!A.S.over&&A.S.door<1)await A.tw(A.S,{door:1},700)},
+ win:async A=>{if(!A.S.wall&&A.S.door<1)await A.tw(A.S,{door:1},700)},
  hints:['Something that opens a lock','Someone the guard has to obey','Something to climb over the wall with'],
  secret:'mater',secretHint:'Who does every guard obey, even at home?',
  rules:[
@@ -563,9 +563,9 @@ const SCENES=[
  anims:{
   obey:async(A,e,n,x)=>{if(n.cat==='t'){await A.tw(e,{x:94,y:70},500);A.hide('obj');if(n.la==='pecunia')A.sfx('coin')}else{await A.walk('obj',78,e.y,600);if(x.say)await A.say('obj',x.say,1000)}
     await A.say('guard',x.reply,1000);await A.walk('guard',156,56,700);await A.tw(A.S,{door:1},800)},
-  unlock:async(A,e)=>{await A.walk('hero',e.x-6,65,500);A.hide('obj');await A.walk('hero',112,65,700);A.burst(130,68,'y',12);A.sfx('coin');await A.tw(A.S,{door:1},700);await A.say('guard','Hm.',700)},
+  unlock:async(A,e)=>{A.trig(pickup(e,'clavis','key',8,9),{test:(S,h,cx)=>S.key&&!S.aside&&cx>S.ents.guard.x-12,run:async A=>{await A.say('guard','Clavis? Hm…',900);A.S.aside=1;await A.walk('guard',156,56,700)}},{test:(S,h,cx)=>S.aside&&cx>=112,run:async A=>{A.E('hero').items=[];A.burst(130,68,'y',12);A.sfx('coin');await A.tw(A.S,{door:1},700);await A.done()}});return {pend:'Pick up the key and take it to the gate!'}},
   smash:async(A,e)=>{await A.walk('obj',114,e.y,800);for(let i=0;i<3;i++){A.burst(128,68,'y',8);A.sfx('tap');A.shake(2);await A.wait(250)}await A.tw(A.S,{door:1},600);await A.say('guard','Eheu…',800)},
-  climb:async(A,e)=>{await A.tw(e,{x:106,y:84-e.h+2},400);await A.walk('hero',106,65,700);await A.tw('hero',{y:12},900);await A.tw('hero',{x:124,y:6},300);await A.tw('hero',{x:140,y:30,a:0},500);A.S.over=1},
+  climb:async(A,e)=>{await A.tw(e,{x:66,y:84-e.h+2},400);A.trig({up:1,test:(S,h,cx)=>!S.wall&&cx>e.x-3&&cx<e.x+ew(e)+3,run:async A=>{await A.walk('hero',e.x+ew(e)/2-6,65,200);await A.tw('hero',{y:4},900);A.S.wall=1;await A.done('Walk along the wall, then jump down into the town!')}},{test:(S,h,cx)=>S.wall&&cx>90,now:S=>bubble(S.ents.guard,'Hem?!',900)});return {pend:`Walk to the ${e.noun==='scala'?'ladder':'tree'} and press ▲ to climb!`}},
   lift:async(A,e)=>{await A.tw(e,{x:122,y:60},500);await Promise.all([A.tw(A.S,{door:1},700),A.tw(e,{y:20},700)]);await A.say('guard','Eheu!',800);A.hide('obj')},
   scare:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',74,e.y,500);if(n.say)A.say('obj',n.say,700);await A.say('guard','AAAH!',700);await A.walk('guard',220,56,700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,800);A.hide('obj');await A.walk('guard',98,56,900)},
   alarm:async(A,e)=>{await A.say('guard','Hostis! Hostis!',1100);A.shake(3);await A.walk('obj',-40,e.y,800);A.hide('obj')},
@@ -598,11 +598,11 @@ const SCENES=[
   ['silva','f','Now it’s a whole forest. The cat is even harder to reach!','stay']
  ],
  anims:{
-  ladder:async(A,e)=>{await A.tw(e,{x:102,y:88-e.h+2},400);await A.walk('hero',100,70,800);await A.tw('hero',{y:40},700);await A.hop('felis',102,34,300);await Promise.all([A.tw('hero',{y:70},700),A.tw('felis',{y:64},700)]);await A.hop('felis',112,81,300)},
+  ladder:async(A,e)=>{await A.tw(e,{x:102,y:88-e.h+2},400);A.trig({up:1,test:(S,h,cx)=>cx>e.x-4&&cx<e.x+ew(e)+4,run:async A=>{await A.walk('hero',99,70,200);await A.tw('hero',{y:40},700);await A.hop('felis',102,34,300);await Promise.all([A.tw('hero',{y:70},700),A.tw('felis',{y:64},700)]);await A.hop('felis',112,81,300);await A.done()}});return {pend:'Walk to the ladder and press ▲ to climb up!'}},
   reach:async(A,e)=>{await A.walk('obj',104,e.y,700);await A.say('obj','Veni, felis!',900);await A.hop('felis',106,e.y-8,400);await A.wait(200);await A.hop('felis',120,81,400)},
   climb:async(A,e)=>{await A.walk('obj',96,e.y,600);await A.tw(e,{y:38},700);await A.hop('felis',98,32,300);await Promise.all([A.tw(e,{y:70},600),A.tw('felis',{y:64},600)]);await A.hop('felis',112,81,300)},
   lure:async(A,e)=>{await A.tw(e,{x:108,y:84},400);await A.say('felis','Miau?',600);await A.hop('felis',106,81,500);A.burst(110,84,'f',8);await A.wait(400);A.hide('obj')},
-  horse:async(A,e)=>{A.set('obj',{flip:1,z:.5});await A.walk('obj',96,e.y,600);await A.walk('hero',100,70,700);A.set('hero',{y:e.y-12,z:2});await A.hop('felis',104,e.y-21,400);await A.wait(200);await A.hop('felis',120,81,400);A.set('hero',{y:70})},
+  horse:async(A,e)=>{A.set('obj',{flip:1,z:.5});A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj')}},{test:(S,h,cx)=>S.mount&&cx>98&&cx<122,run:async A=>{const h=A.E('hero');await A.hop('felis',h.x,h.y-9,400);await A.wait(200);await A.hop('felis',120,81,400);await A.done()}});return {pend:'Hop on the horse and ride under the tree!'}},
   pluck:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:100,y:18},500);await Promise.all([A.tw(e,{x:126,y:52},800),A.tw('felis',{x:136,y:81},800)]);await A.tw(e,{y:-60},400);A.hide('obj')},
   blow:async(A,e)=>{await A.tw(e,{x:84},500);A.shake(3);await A.wait(600);await A.hop('felis',140,70,600);A.burst(146,72,'w',10);await A.tw(e,{x:230},700);A.hide('obj');await A.tw('felis',{y:81},200)},
   splash:async(A,e)=>{await A.tw(e,{x:106,y:44},400);A.burst(112,46,'c',16);A.hide('obj');await A.say('felis','MIAU!',600);await A.hop('felis',112,81,500)},
@@ -637,7 +637,7 @@ const SCENES=[
   floodOut:async(A)=>{await A.tw(A.S,{flood:1.4},900);A.S.fire=0;await A.wait(400);await A.tw(A.S,{flood:0},900)},
   smother:async(A,e)=>{await A.tw(e,{x:126,y:34},450);A.burst(140,40,'b',26);A.hide('obj');await A.tw(A.S,{fire:0},700)},
   buckets:async(A,e)=>{await A.walk('obj',94,e.y,600);for(let i=0;i<5;i++){A.burst(116+i*12,44,'c',10);A.sfx('tap');await A.wait(260)}await A.tw(A.S,{fire:0},700)},
-  blowOut:async(A)=>{await A.walk('hero',66,69,500);await A.say('hero','WHOOOOSH!',800);A.shake(4);for(let i=0;i<8;i++)A.burst(110+i*8,40,'w',4);await A.tw(A.S,{fire:0},500)},
+  blowOut:async(A)=>{A.trig({test:(S,h,cx)=>cx>=84,run:async A=>{A.set('hero',{flip:0});await A.say('hero','WHOOOOSH!',800);A.shake(4);for(let i=0;i<8;i++)A.burst(110+i*8,40,'w',4);await A.tw(A.S,{fire:0},500);await A.done()}});return {pend:'Take a deep breath and walk up to the fire!'}},
   fuel:async(A,e)=>{await A.tw(e,{x:130,y:38},450);A.hide('obj');A.burst(140,40,'#ff8a1e',20);await A.tw(A.S,{fire:1.7},500);await A.wait(500);await A.tw(A.S,{fire:1},700)},
   burnHand:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:126,y:14},500);await A.say('obj','OW!',600);await A.tw(e,{y:-60},400);A.hide('obj')}
  }},
@@ -673,7 +673,7 @@ const SCENES=[
   pet:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',74,e.y,600);if(n.say)await A.say('obj',n.say,900)},
   snack:async(A,e)=>{await A.tw(e,{x:88,y:80},500);await A.say('puer','Mmm!',700);A.burst(94,82,'f',8);A.hide('obj')},
   toy:async(A,e)=>{await A.tw(e,{x:146,y:70},500);A.sfx('coin');A.hide('obj');A.add('ball',{draw:dBall,x:150,y:70,w:7,z:3});await A.wait(300);await A.hop('ball',104,84,600)},
-  tell:async(A)=>{await A.walk('hero',74,70,600);await A.say('hero','Olim… once upon a time…',1300);await A.say('puer','Ha ha!',700)},
+  tell:async(A)=>{A.trig({test:(S,h,cx)=>cx>=80,run:async A=>{A.hide('obj');A.set('hero',{flip:0});await A.say('hero','Olim… once upon a time…',1300);await A.say('puer','Ha ha!',700);await A.done()}});return {pend:'Walk over to the boy and tell him the story!'}},
   play:async(A,e)=>{await A.walk('obj',76,e.y,600);await A.say('obj','Lude mecum!',900)},
   scareCry:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',66,e.y,500);if(n.say)A.say('obj',n.say,700);await A.say('puer','BUAAAA!',900);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,800);A.hide('obj')},
   laughCry:async(A,e)=>{await A.walk('obj',70,e.y,500);await A.say('obj','Ha! Ha!',800);await A.say('puer','BUAAAA!',900);await A.walk('obj',-40,e.y,800);A.hide('obj')},
@@ -706,7 +706,7 @@ const SCENES=[
   ['serpens mus','f','{X} sneaks past without a sound.','sneak']
  ],
  anims:{
-  shout:async(A)=>{A.shake(6);await A.say('hero','MAGISTER!!!',1000)},
+  shout:async(A)=>{A.trig({test:(S,h,cx)=>cx<=84,run:async A=>{A.set('hero',{flip:1});A.shake(6);await A.say('hero','MAGISTER!!!',1000);await A.done()}});return {pend:'Walk up to the teacher and shout!'}},
   noisy:async(A,e,n)=>{await A.walk('obj',76,e.y,600);A.shake(4);await A.say('obj',n.say.toUpperCase(),900)},
   trumpet:async(A,e)=>{await A.walk('obj',74,e.y,600);A.shake(5);A.sfx('win');await A.say('obj','TA-RA-TA-TA!',1000)},
   splash:async(A,e)=>{await A.tw(e,{x:50,y:54},500);A.burst(56,62,'c',22);A.hide('obj');A.sfx('pop')},
@@ -746,12 +746,12 @@ const SCENES=[
   ['serpens','f','A sea serpent! It swims off into the deep. Eek!','swimOff']
  ],
  anims:{
-  sail:async(A,e)=>{await A.tw(e,{x:36,y:42},500);A.burst(56,66,'c',12);await A.hop('hero',52,43,500);A.set('hero',{z:2});await A.move(['obj','hero'],76,1400);await A.hop('hero',150,45,500)},
-  row:async(A,e)=>{A.add('boat',{draw:dNavis,x:34,y:42,z:0,w:42});A.burst(56,66,'c',12);await A.hop('obj',46,43,500);A.set('obj',{z:2});await A.hop('hero',58,43,500);A.set('hero',{z:2});await A.move(['boat','obj','hero'],76,1400);await A.hop('hero',150,45,500)},
-  causeway:async(A,e,n)=>{A.burst(e.x+10,e.y+4,'w',10);A.hide('obj');A.add('path',{draw:dCause,style:n.la==='via'?'via':'terra',x:38,y:63,w:112,z:0});A.burst(90,64,'c',24);A.shake(3);await A.wait(500);await A.walk('hero',148,45,1500)},
-  log:async(A,e)=>{await A.say('obj','Timber!',700);A.burst(36,50,'w',10);A.hide('obj');A.add('raft',{draw:dBridge,style:'log',x:30,y:65,z:0,w:80});A.burst(70,66,'c',16);await A.hop('hero',44,46,500);A.set('hero',{z:2});await A.move(['raft','hero'],56,1500);await A.hop('hero',150,45,500)},
-  carry:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:4,y:18},500);await Promise.all([A.tw(e,{x:140,y:12},1300),A.tw('hero',{x:148,y:30},1300)]);await A.tw('hero',{y:45},300);await A.tw(e,{y:-60},400);A.hide('obj')},
-  halfBridge:async(A,e)=>{A.hide('obj');A.add('half',{draw:dPons,x:38,y:61,z:0,w:48});A.burst(62,64,'c',14);await A.walk('hero',78,43,800);await A.say('hero','Eheu!',800);await A.walk('hero',10,45,800)},
+  sail:async(A,e)=>{A.set('obj',{z:.5});await A.tw(e,{x:32,y:41},500);A.burst(56,66,'c',12);A.plat({id:'obj',l:6,r:36,dy:2,carry:1,x0:32,x1:112});return {go:'Step aboard and sail to the island!'}},
+  row:async(A,e)=>{A.add('boat',{draw:dNavis,x:32,y:41,z:.5,w:42});A.burst(56,66,'c',12);await A.hop('obj',60,43,500);A.set('obj',{z:.7});A.plat({id:'boat',l:6,r:36,dy:2,carry:1,x0:32,x1:112,ride:['obj']});return {go:'Step aboard and sail to the island!'}},
+  causeway:async(A,e,n)=>{A.burst(e.x+10,e.y+4,'w',10);A.hide('obj');A.add('path',{draw:dCause,style:n.la==='via'?'via':'terra',x:38,y:63,w:112,z:0});A.burst(90,64,'c',24);A.shake(3);await A.wait(500);return {go:'Walk across to the island!'}},
+  log:async(A,e)=>{await A.say('obj','Timber!',700);A.burst(36,50,'w',10);A.hide('obj');A.add('raft',{draw:dBridge,style:'log',x:30,y:65,z:.5,w:80});A.burst(70,66,'c',16);A.plat({id:'raft',l:0,r:80,dy:-19,carry:1,x0:30,x1:68});return {go:'Step onto the log and paddle across!'}},
+  carry:async(A,e)=>{await A.tw(e,{x:38,y:63},500);A.burst(50,66,'c',14);A.plat({id:'obj',l:-2,r:26,dy:-19,carry:1,x0:38,x1:122});return {go:'Step onto the giant hand and it will carry you over!'}},
+  halfBridge:async(A,e)=>{A.hide('obj');A.add('half',{draw:dPons,x:38,y:61,z:0,w:48});A.burst(62,64,'c',14);A.sfx('pop');await A.wait(600)},
   flyAway:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:160,y:30},1300);await A.say('obj','Piu piu!',800)},
   swimBack:async(A,e)=>{A.set('obj',{flip:1});await A.hop('obj',44,62,500);await A.tw(e,{x:90},900);await A.say('obj','Bau…',600);A.set('obj',{flip:0});await A.tw(e,{x:44},900);await A.hop('obj',24,56,400)},
   island2:async(A,e)=>{await A.tw(e,{x:70,y:56},700);A.burst(85,66,'c',14)},
@@ -786,7 +786,7 @@ const SCENES=[
     else{A.set('obj',{flip:1});await A.walk('obj',96,e.y,600);await A.say('obj',n.say,600);A.set('obj',{flip:0});A.walk('obj',-40,e.y,1200)}
     await A.say('serpens','Sss!',500);await A.walk('serpens',-40,76,1300);A.hide('obj');A.hide('serpens')},
   pounce:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',90,e.y,500);await A.hop('obj',112,e.y,400);A.burst(124,80,'w',12);await A.say('serpens','SSS!',500);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900)},
-  grab:async(A,e)=>{await A.walk('hero',e.x-8,66,500);A.hide('obj');A.E('hero').items=[{spr:'swordV',dx:8,dy:4}];A.burst(e.x+5,82,'y',10);await A.walk('hero',98,66,500);A.shake(3);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900)},
+  grab:async(A,e)=>{A.trig(pickup(e,'swordV','sword'),{test:(S,h,cx)=>S.sword&&cx>S.ents.serpens.x-16,run:async A=>{A.shake(3);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900);A.hide('serpens');await A.done()}});return {pend:'Pick up the sword, then walk up to the snake!'}},
   charge:async(A,e)=>{await A.walk('obj',96,e.y,600);A.shake(4);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900);A.set('obj',{flip:1});await A.walk('obj',-40,e.y,900);A.hide('obj')},
   shiny:async(A,e)=>{await A.tw(e,{x:30,y:80},500);A.sfx('coin');await A.walk('serpens',36,76,1200);A.set('serpens',{zzz:1});await A.say('serpens','Ooh… shiny…',900)},
   pluck:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:144,y:40},500);await Promise.all([A.tw(e,{x:30,y:40},1100),A.tw('corona',{x:36,y:72},1100)]);await A.tw(e,{y:-60},400);A.hide('obj')},
@@ -824,7 +824,7 @@ const SCENES=[
  anims:{
   visit:async(A,e,n)=>{await A.walk('obj',136,e.y,900);await A.say('obj',n.la==='regina'?'Mi rex!':n.la==='amicus'?'Amice!':'Pater!',900);A.burst(150,60,'p',12)},
   gift:async(A,e)=>{await A.tw(e,{x:140,y:58},600);A.burst(146,62,'y',12);A.sfx('coin');await A.wait(400)},
-  tellKing:async(A)=>{await A.walk('hero',120,72,900);await A.say('hero','Olim… once upon a time…',1300);await A.say('rex','Ha ha ha!',800)},
+  tellKing:async(A)=>{A.trig({test:(S,h,cx)=>cx>=118,run:async A=>{A.hide('obj');A.set('hero',{flip:0});await A.say('hero','Olim… once upon a time…',1300);await A.say('rex','Ha ha ha!',800);await A.done()}});return {pend:'Walk up to the king and tell him the story!'}},
   dance:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',110,e.y,700);for(let i=0;i<4;i++){A.set('obj',{flip:i%2});await A.hop('obj',110+(i%2?6:0),e.y,350)}await A.say('obj','Oink!',600)},
   pet:async(A,e,n)=>{A.set('obj',{flip:1});if(n.fly!=null){await A.tw(e,{x:166,y:30},900)}else await A.walk('obj',122,e.y,800);if(n.say)await A.say('obj',n.say,900)},
   bow:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',110,e.y,900);await A.say('obj','Salve, frater rex!',1100);await A.say('rex','Frater?!',700)},
@@ -867,24 +867,48 @@ const total=()=>Object.values(st.rack).reduce((a,b)=>a+b,0);
 /* ---------- engine ---------- */
 let S={ents:{}},si=0,tok=0,busy=true,solvedNow=false,hintI=0,line=[],dead=0,lastT=0;
 const K={l:0,r:0},HW=12,HH=20;let jumpQ=0;
-function floorAt(cx){const f=SCENES[si].floor;return f?f(S,cx):S.gy}
-function touching(h,cx){const c=S.ents.corona;return c&&c.vis&&Math.abs(cx-(c.x+ew(c)/2))<8&&h.y+HH>c.y&&h.y<c.y+10}
+function surf(cx){const f0=SCENES[si].floor;let f=f0?f0(S,cx):S.gy;
+  for(const p of S.plats){const e=S.ents[p.id];if(e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5){const t=e.y+p.dy;if(f==null||t<f)f=t}}return f}
+function floorAt(cx){const f=surf(cx);return f==null?null:f-(S.mount?S.mount.lift:0)}
+function touching(h,cx){const c=S.ents.corona;return c&&c.vis&&Math.abs(cx-(c.x+ew(c)/2))<8&&h.y+HH>c.y-4&&h.y<c.y+10}
 function physics(dt){
-  const h=S.ents.hero,s=SCENES[si];
+  const h=S.ents.hero,s=SCENES[si];S.upHint=0;
   if(!h||!h.vis||busy||dead||solvedNow||!modal.hidden){jumpQ=0;return}
-  const dir=(K.r?1:0)-(K.l?1:0);
-  if(dir){h.x=Math.max(0,Math.min(W-HW,h.x+dir*1.05*dt));h.flip=dir<0?1:0}
-  let cx=h.x+HW/2,fy=floorAt(cx);
+  const dir=(K.r?1:0)-(K.l?1:0),M=S.mount;
+  let cx=h.x+HW/2;
+  const ut=S.trig.find(t=>t.up&&t.test(S,h,cx));
+  if(ut){S.upHint=1;if(jumpQ){jumpQ=0;runTrig(ut);return}}
+  let on=null;
+  if(!S.air&&!M)for(const p of S.plats){const e=S.ents[p.id];if(p.carry&&e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5&&Math.abs(h.y-(e.y+p.dy))<.6){on=p;break}}
+  if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?1.5:1.05)*dt)),nf=floorAt(nx+HW/2);
+    if(!(nf!=null&&nf<h.y-3)){
+      if(on){const e=S.ents[on.id],ex=Math.max(on.x0,Math.min(on.x1,e.x+nx-h.x)),d=ex-e.x;e.x=ex;for(const id of on.ride||[])if(S.ents[id])S.ents[id].x+=d}
+      h.x=nx}
+    h.flip=dir<0?1:0}
+  cx=h.x+HW/2;let fy=floorAt(cx);
   if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=-2.75;S.air=1;sfx('jump')}
   jumpQ=0;
   if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=.17*dt;h.y+=S.vy*dt;
     if(fy!=null&&S.vy>=0&&h.y>=fy&&h.y-fy<7){h.y=fy;S.vy=0;S.air=0}}
   else h.y=fy;
-  h.walking=dir&&!S.air?1:0;
+  h.walking=dir&&!S.air&&!M?1:0;
+  if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
   if(fy==null&&h.y>S.gy+9){die('splash');return}
+  const tr=S.trig.find(t=>!t.up&&t.test(S,h,cx));if(tr){runTrig(tr);return}
   const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
   if(S.cleared&&(s.reached?s.reached(S,h,cx):touching(h,cx)))finish();
 }
+async function runTrig(tr){
+  const i=S.trig.indexOf(tr);if(i>=0)S.trig.splice(i,1);
+  if(tr.now){tr.now(S);return}
+  busy=true;S.ents.hero.walking=0;if(S.mount)S.ents[S.mount.id].walking=0;render();
+  const my=tok,A=api(my);
+  try{await tr.run(A)}catch(e){if(e==='abort')return;console.error(e)}
+  if(my!==tok||solvedNow||dead)return;
+  busy=false;render();
+}
+async function mountOn(A,id){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y};S.air=0;S.vy=0}
+const pickup=(e,spr,flag,dx=8,dy=4)=>({test:(S,h,cx)=>e.vis&&cx>e.x-3&&cx<e.x+ew(e)+3,run:async A=>{A.hide('obj');A.E('hero').items=[{spr,dx,dy}];A.S[flag]=1;A.burst(e.x+ew(e)/2,e.y+2,'y',10);A.sfx('coin');await A.wait(200)}});
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
@@ -911,7 +935,9 @@ function api(my){
     hide:id=>{if(E(id))E(id).vis=0},
     add:(id,o)=>(S.ents[id]=ent(o)),
     say:async(id,txt,ms=1200)=>{const e=E(id);if(e&&txt)bubble(e,txt,ms);await wait(ms);chk()},
-    burst,flash:()=>{flashA=1},shake:n=>{shakeA=n},sfx,card:(a,b)=>showCard(a,b)
+    burst,flash:()=>{flashA=1},shake:n=>{shakeA=n},sfx,card:(a,b)=>showCard(a,b),
+    trig:(...t)=>{S.trig.push(...t)},plat:p=>{S.plats.push(Object.assign({l:0,r:ew(E(p.id)),dy:0,x0:-99,x1:999},p))},
+    done:async go=>{if(!S.pend)return;const q=S.pend;S.pend=null;await clear(api(my),q.w,q.rule,q.noun,go);chk()}
   };
 }
 const TINT={};
@@ -946,6 +972,7 @@ function frame(now){
   cx.save();
   if(shakeA>0){cx.translate(Math.round((Math.random()-.5)*shakeA),Math.round((Math.random()-.5)*shakeA));shakeA*=.88;if(shakeA<.4)shakeA=0}
   drawScene(S,SCENES[si],now);
+  if(S.upHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)+1,y=Math.round(h.y)-13-(Math.floor(now/250)%2);R('#1b1020',x,y,11,10);R('w',x+5,y+2,1,1);R('w',x+4,y+3,3,1);R('w',x+3,y+4,5,1);R('w',x+2,y+5,7,1);R('w',x+4,y+6,3,2)}
   for(let i=pfx.length-1;i>=0;i--){const p=pfx[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;if(p.life<=0){pfx.splice(i,1);continue}R(p.c,p.x,p.y,p.life>20?2:1,p.life>20?2:1)}
   cx.restore();
   if(S.dim>0){cx.fillStyle=`rgba(10,15,40,${S.dim*.85})`;cx.fillRect(0,0,W,H)}
@@ -1004,7 +1031,7 @@ function render(){
   const ks=Object.keys(st.rack).filter(k=>st.rack[k]>0).sort();
   rackEl.innerHTML=ks.length?ks.map(k=>{const left=st.rack[k]-inLine(k);return `<button class="tile" data-l="${k}" ${left<=0||busy?'disabled':''} aria-label="${k}, ${left} left">${k}<i>${left}</i></button>`}).join(''):'<span class="ph">No letters left — visit the Taberna!</span>';
   lineEl.innerHTML=line.length?line.map((c,i)=>`<button class="tile" data-i="${i}" ${busy?'disabled':''}>${c}</button>`).join('')+`<span id="word">${line.join('')}</span>`:'<span class="ph">Spell a Latin noun</span>';
-  const live=!busy&&!solvedNow&&!S.cleared&&!dead;
+  const live=!busy&&!solvedNow&&!S.cleared&&!S.pend&&!dead;
   $('#say').disabled=!live||!line.length;$('#clr').disabled=!live||!line.length;
   $('#vale').disabled=!live||!(S.ents.obj&&S.ents.obj.vis&&!S.ents.obj.refunded&&S.ents.obj.paid);
   $('#hnt').disabled=!live;
@@ -1017,7 +1044,7 @@ lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||bus
 function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
   si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;
-  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,trig:[],plats:[],mount:null};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
   closeModal();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
@@ -1070,8 +1097,8 @@ async function summon(){
       const [nm,param]=rule[3].split(':');
       const fn=(sc().anims&&sc().anims[nm])||ANIM[nm];
       await wait(250);
-      await fn(A,e,noun,rule[4]||{},param);
-      if(rule[1]==='s')await clear(A,w,rule,noun);
+      const res=await fn(A,e,noun,rule[4]||{},param);
+      if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
       else setFb(fill(rule[2],noun),'no');
     }else{
       if(n.fx&&ANIM[n.fx]&&!(n.fx==='help')){await ANIM[n.fx](A,e,n);setFb(FXMSG[n.fx]||'Nothing happens.','no')}
@@ -1088,11 +1115,11 @@ function defMsg(n){
   if(n.cat==='l')return `${a} pops up. Lovely — but it doesn’t help here.`;
   return `${a} appears. It doesn’t help here.`;
 }
-async function clear(A,w,rule,noun){
+async function clear(A,w,rule,noun,go){
   const s=sc();S.cleared={w,rule,noun};
   if(s.win)await s.win(A);
   if(s.prize){const [gid,px]=s.prize,g=A.E(gid);A.add('corona',{spr:'corona',x:g.x+1,y:g.y+2,glint:1,z:3});A.burst(g.x+6,g.y+4,'y',10);await A.say(gid,'Accipe!',700);await A.hop('corona',px,S.gy+9,600);A.sfx('coin')}
-  setFb(`${fill(rule[2],noun)} <b>${s.go||'Now go and grab the golden wreath!'}</b>`,'ok');
+  setFb(`${fill(rule[2],noun)} <b>${go||s.go||'Now go and grab the golden wreath!'}</b>`,'ok');
 }
 async function finish(){
   if(solvedNow||!S.cleared)return;
@@ -1154,6 +1181,7 @@ function showBook(){
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
   <p>Spell any Latin noun with your letters and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; or Space to jump (or the buttons in the scene on a tablet).</p>
+  <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
   <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
   <p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>
@@ -1211,7 +1239,7 @@ document.addEventListener('keydown',e=>{
 });
 
 load();
-if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
+if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
 startScene(0);
 if(!st.seen)intro();
 requestAnimationFrame(frame);
