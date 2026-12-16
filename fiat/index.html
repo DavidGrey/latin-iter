@@ -56,6 +56,11 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .tile:disabled{opacity:.3;transform:none;cursor:default}
 .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .btns .btn{padding:4px 6px}
+.pad{position:absolute;left:0;right:0;bottom:6px;display:none;justify-content:space-between;padding:0 8px;pointer-events:none}
+.pad div{display:flex;gap:8px}
+.pad button{pointer-events:auto;width:52px;height:46px;border-radius:10px;border:2px solid rgba(247,234,208,.75);background:rgba(27,16,32,.45);color:var(--ink);font-size:22px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad button.on{background:rgba(244,183,60,.6)}
+@media(pointer:coarse),(hover:none){.pad{display:flex}}
 .keys{font-size:14px;color:var(--mute);text-align:center;margin:0}
 .modal{position:fixed;inset:0;background:rgba(20,4,2,.72);display:grid;place-items:center;padding:14px;z-index:9}
 .modal[hidden]{display:none}
@@ -119,6 +124,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
     <div class="hud"><span id="where"></span><span id="hstars"></span></div>
     <div id="ov"></div>
     <div class="card" id="card"></div>
+    <div class="pad" aria-hidden="true"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="j">&#9650;</button></div></div>
   </div>
   <div class="play">
     <section class="story" aria-live="polite"><p id="goal"></p><p id="fb"></p></section>
@@ -131,7 +137,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
       <button class="btn" id="hnt">Auxilium <small>hint</small></button>
     </div>
   </div>
-  <p class="keys">Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret. Failed summons still use up their letters; Vale sends a thing away and gives back half its letters.</p>
+  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret. Failed summons still use up their letters; Vale sends a thing away and gives back half its letters.</p>
 </main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
@@ -448,7 +454,7 @@ const FG={
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 const SCENES=[
-{id:'leo',la:'Leo',en:'Get past the lion',bg:'forest',ground:89,spawn:52,
+{id:'leo',danger:(S,h,cx)=>{const L=S.ents.leo;return L&&L.vis&&!L.zzz&&cx>L.x-2&&cx<L.x+ew(L)+2?'chomp':null},la:'Leo',en:'Get past the lion',bg:'forest',ground:89,spawn:52,
  goal:'A lion is blocking the forest path. Get past it to reach the golden wreath!',
  setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),leo:ent({spr:'leo',x:116,y:76,bob:1}),corona:ent({spr:'corona',x:170,y:80,glint:1})}},
  intro:async A=>{await A.say('leo','ROAR!',1100)},
@@ -488,7 +494,7 @@ const SCENES=[
   rexLeo:async(A)=>{await A.say('obj','Move, bestia!',1100);await A.say('leo','Ego sum rex bestiarum.',1500)},
   drink:async(A,e)=>{await A.tw(e,{x:104,y:84},500);await A.say('leo','Slurp!',800);A.hide('obj')}
  }},
-{id:'flumen',la:'Flumen',en:'Cross the river',bg:'flumen',ground:80,spawn:38,
+{id:'flumen',floor:(S,cx)=>{if(cx<64||cx>128||S.ice>.5)return S.gy;const b=S.ents.bridge;return b&&b.vis&&cx>=b.x&&cx<=b.x+b.w?S.gy:null},la:'Flumen',en:'Cross the river',bg:'flumen',ground:80,spawn:38,
  goal:'A deep river blocks your way. Get to the golden wreath on the other bank!',
  setup(S){S.ice=0;S.ents={hero:ent({spr:'hero',x:6,y:62}),corona:ent({spr:'corona',x:166,y:71,glint:1,bob:1})}},
  hints:['Something to walk across on','Something that floats on water','Someone who can build things'],
@@ -527,11 +533,11 @@ const SCENES=[
   swimOff:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',80,74,600);A.burst(90,80,'c',10);await A.tw(e,{x:100,y:120},900);A.hide('obj')},
   doorRiver:async(A,e)=>{await A.tw(e,{x:90,y:62},400);A.burst(96,80,'c',10);await A.wait(600);A.burst(96,70,'c',14);await A.wait(500)}
  }},
-{id:'porta',la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
+{id:'porta',go:'The gate is open! Walk inside.',danger:(S,h,cx)=>{const g=S.ents.guard;return S.door<.9&&!S.over&&g&&g.vis&&cx>g.x-4?'bonk':null},reached:(S,h,cx)=>S.over||(S.door>.9&&cx>=128),enter:async A=>{if(!A.S.over){await A.walk('hero',130,65,250);await A.tw('hero',{a:0,y:63},500)}},la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
  goal:'The town gate is locked, and the guard won’t let you in. Find a way inside!',
  setup(S){S.door=0;S.over=0;S.ents={hero:ent({spr:'hero',x:6,y:65}),guard:ent({spr:'miles',x:98,y:56})}},
  intro:async A=>{await A.say('guard','Clausa est!',1300)},
- win:async A=>{if(A.S.over)return;if(A.S.door<1)await A.tw(A.S,{door:1},700);await A.walk('hero',130,65,900);await A.tw('hero',{a:0,y:63},500)},
+ win:async A=>{if(!A.S.over&&A.S.door<1)await A.tw(A.S,{door:1},700)},
  hints:['Something that opens a lock','Someone the guard has to obey','Something to climb over the wall with'],
  secret:'mater',secretHint:'Who does every guard obey, even at home?',
  rules:[
@@ -566,7 +572,7 @@ const SCENES=[
   stomp:async(A,e)=>{await A.walk('guard',e.x+4,56,500);A.burst(e.x+6,e.y+8,'G',14);A.hide('obj');await A.say('guard','Non!',800);await A.walk('guard',98,56,500)},
   bonk:async(A,e)=>{await A.tw(e,{x:122,y:60},400);A.shake(4);A.sfx('no');await A.tw(e,{x:108,y:84-e.h+2},300)}
  }},
-{id:'arbor',la:'Felis',en:'Rescue the cat',bg:'pratum',ground:88,spawn:50,
+{id:'arbor',prize:['puella',128],la:'Felis',en:'Rescue the cat',bg:'pratum',ground:88,spawn:50,
  goal:'A cat is stuck up in a tree and the girl is crying. Get the cat down and back to her!',
  setup(S){S.ents={hero:ent({spr:'hero',x:6,y:70}),felis:ent({spr:'felis',x:110,y:43}),puella:ent({spr:'puella',x:150,y:70})}},
  intro:async A=>{await A.say('puella','Felis mea!',1100);await A.say('felis','Miau!',800)},
@@ -605,11 +611,11 @@ const SCENES=[
   scareBird:async(A,e)=>{await A.tw(e,{x:116,y:18},700);await A.hop('felis',96,18,400);await A.tw(e,{x:220,y:0},700);A.hide('obj');await A.hop('felis',110,43,400)},
   stomp:async(A,e)=>{await A.walk('puella',e.x+8,70,600);A.burst(e.x+6,e.y+6,'G',14);A.hide('obj');await A.say('puella','Non!',800);await A.walk('puella',150,70,600)}
  }},
-{id:'ignis',la:'Ignis',en:'Put out the fire',bg:'villa',ground:88,spawn:52,
+{id:'ignis',prize:['pater',100],danger:(S,h,cx)=>S.fire>.3&&cx>106?'burn':null,la:'Ignis',en:'Put out the fire',bg:'villa',ground:88,spawn:52,
  goal:'The villa is on fire! Put out the flames before it burns down.',
  setup(S){S.fire=1;S.ents={hero:ent({spr:'hero',x:6,y:69}),pater:ent({spr:'pater',x:80,y:69})}},
  intro:async A=>{await A.say('pater','Auxilium! Ignis!',1400)},
- win:async A=>{A.burst(140,40,'w',20);await A.say('pater','Gratias! Gratias!',1100);A.burst(86,66,'p',14);await A.walk('hero',62,69,500)},
+ win:async A=>{A.burst(140,40,'w',20);await A.say('pater','Gratias! Gratias!',1100);A.burst(86,66,'p',14)},
  hints:['Something wet','Something that falls from the sky','People who could carry buckets'],
  secret:'vox',secretHint:'How do you put out the candles on a birthday cake?',
  rules:[
@@ -635,7 +641,7 @@ const SCENES=[
   fuel:async(A,e)=>{await A.tw(e,{x:130,y:38},450);A.hide('obj');A.burst(140,40,'#ff8a1e',20);await A.tw(A.S,{fire:1.7},500);await A.wait(500);await A.tw(A.S,{fire:1},700)},
   burnHand:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:126,y:14},500);await A.say('obj','OW!',600);await A.tw(e,{y:-60},400);A.hide('obj')}
  }},
-{id:'puer',la:'Puer',en:'Cheer up the crying boy',bg:'forum',ground:92,spawn:50,
+{id:'puer',prize:['puer',78],la:'Puer',en:'Cheer up the crying boy',bg:'forum',ground:92,spawn:50,
  goal:'A little boy is crying in the busy forum. He has lost his mother! Cheer him up.',
  setup(S){S.ents={hero:ent({spr:'hero',x:6,y:70}),puer:ent({spr:'puer',x:96,y:70,cry:1})}},
  intro:async A=>{await A.say('puer','Ubi est mater mea?',1400)},
@@ -673,7 +679,7 @@ const SCENES=[
   laughCry:async(A,e)=>{await A.walk('obj',70,e.y,500);await A.say('obj','Ha! Ha!',800);await A.say('puer','BUAAAA!',900);await A.walk('obj',-40,e.y,800);A.hide('obj')},
   passBy:async(A,e)=>{await A.walk('obj',70,e.y,600);await A.say('obj','Non nunc!',900);await A.walk('obj',-40,e.y,800);A.hide('obj')}
  }},
-{id:'schola',la:'Schola',en:'Wake up the teacher',bg:'schola',ground:90,spawn:112,
+{id:'schola',prize:['magister',86],la:'Schola',en:'Wake up the teacher',bg:'schola',ground:90,spawn:112,
  goal:'The teacher has fallen asleep at his desk! Wake him up so the lesson can start.',
  setup(S){S.ents={magister:ent({spr:'magister',x:50,y:62,zzz:1}),hero:ent({spr:'hero',x:150,y:70,flip:1})}},
  intro:async A=>{await A.say('hero','Magister?',1000)},
@@ -717,7 +723,7 @@ const SCENES=[
   quiet:async(A,e)=>{await A.walk('obj',96,e.y,700);await A.say('obj','Shh!',900)},
   sneak:async(A,e)=>{await A.walk('obj',-40,e.y,1600);A.hide('obj')}
  }},
-{id:'mare',la:'Mare',en:'Reach the island',bg:'mare',ground:66,spawn:22,
+{id:'mare',floor:(S,cx)=>{if(cx<40||cx>146)return S.gy;for(const id of ['path','half']){const b=S.ents[id];if(b&&b.vis&&cx>=b.x&&cx<=b.x+b.w)return S.gy}return null},la:'Mare',en:'Reach the island',bg:'mare',ground:66,spawn:22,
  goal:'The golden wreath is on an island out at sea. Find a way to get there from the pier!',
  setup(S){S.storm=0;S.ents={hero:ent({spr:'hero',x:10,y:45}),corona:ent({spr:'corona',x:168,y:53,glint:1,bob:1})}},
  hints:['Something that floats','Someone who knows the sea','Something to walk across on'],
@@ -753,7 +759,7 @@ const SCENES=[
   stormSea:async(A,e)=>{if(e)A.tw(e,{x:60},600);await A.tw(A.S,{storm:1},900);A.shake(5);await A.say('hero','Eheu!',900);await A.wait(400);if(e){A.tw(e,{x:230},800)}await A.tw(A.S,{storm:0},900);A.hide('obj')},
   swimOff:async(A,e)=>{A.set('obj',{flip:1});await A.hop('obj',50,62,500);await A.tw(e,{x:120,y:120},1100);A.hide('obj')}
  }},
-{id:'templum',la:'Templum',en:'Get past the snake',bg:'templum',ground:86,spawn:44,
+{id:'templum',danger:(S,h,cx)=>{const L=S.ents.serpens;return L&&L.vis&&!L.zzz&&cx>L.x-2&&cx<L.x+ew(L)+2?'bite':null},la:'Templum',en:'Get past the snake',bg:'templum',ground:86,spawn:44,
  goal:'A golden wreath lies in the temple, but a hissing snake is guarding it. Get the wreath!',
  setup(S){S.ents={hero:ent({spr:'hero',x:6,y:66}),serpens:ent({spr:'serpens',x:120,y:76}),corona:ent({spr:'corona',x:150,y:67,glint:1})}},
  intro:async A=>{await A.say('serpens','Ssssss!',1100)},
@@ -788,7 +794,7 @@ const SCENES=[
   flee:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',86,e.y,600);await A.say('serpens','SSSS!',700);if(n.say)A.say('obj','Eek!',600);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,800);A.hide('obj')},
   bath:async(A,e)=>{await A.tw(e,{x:118,y:68},500);A.burst(126,78,'c',18);A.hide('obj');await A.say('serpens','Sss… ahh.',1000)}
  }},
-{id:'rex',la:'Regia',en:'Cheer up the king',bg:'regia',ground:92,spawn:60,
+{id:'rex',prize:['rex',128],la:'Regia',en:'Cheer up the king',bg:'regia',ground:92,spawn:60,
  goal:'The king is very sad (tristis). Make him smile again!',
  setup(S){S.ents={hero:ent({spr:'hero',x:10,y:72}),rex:ent({spr:'rex',x:158,y:40,cry:1,z:2})}},
  intro:async A=>{await A.say('rex','Eheu… tristis sum.',1400)},
@@ -840,6 +846,13 @@ const ANIM={
 };
 const FXMSG={flood:'The sea floods in… and drains away again.',storm:'A storm passes over. Everyone is wet now.',shout:'You shout as loud as you can. Nothing else happens.',year:'A whole year passes… and nothing has changed.',journey:'You go on a little journey and come back. Nice trip!',fizzle:'A small fire crackles… and goes out.'};
 const HELPERS=['miles','faber','nauta','agricola','amicus'];
+const DEATH={
+  chomp:['CHOMP! The lion ate you. Summon something to deal with it first!',async(A,h)=>{const L=A.E('leo'),lx=L.x;A.set('leo',{bob:0});await A.tw('leo',{x:h.x-6},160);A.hide('hero');A.burst(h.x+6,h.y+8,'w',18);A.shake(5);await A.say('leo','CHOMP!',700);await A.tw('leo',{x:lx},400);await A.say('leo','Mmm…',600)}],
+  bite:['The snake bit you! Get rid of it first.',async(A,h)=>{const L=A.E('serpens'),lx=L.x;await A.tw('serpens',{x:h.x-4},150);A.set('hero',{tint:'#5aa83f'});await A.say('serpens','SSS!',500);await A.tw('serpens',{x:lx},300);A.set('hero',{vflip:1});await A.wait(500);A.burst(h.x+6,h.y+10,'w',16);A.hide('hero');await A.wait(400)}],
+  bonk:['BONK! The guard sent you flying. Find a way to open the gate first.',async(A,h)=>{await A.say('guard','ABI!',500);A.shake(4);A.flash();const fly=A.tw('hero',{x:-30,y:-40},700);for(let i=0;i<6;i++){A.set('hero',{flip:i%2});await A.wait(110)}await fly;A.hide('hero');await A.wait(300)}],
+  burn:['Too hot! You got burnt to a crisp. Put the fire out first.',async(A,h)=>{A.set('hero',{tint:'#1b1020'});A.burst(h.x+6,h.y+2,'#5a5a5a',16);await A.say('hero','…',700);A.burst(h.x+6,h.y+12,'G',18);await A.tw('hero',{a:0},500);await A.wait(300)}],
+  splash:['SPLASH! It’s too far to swim. Summon something to get you across.',async(A,h)=>{A.hide('hero');A.burst(h.x+6,h.y,'c',22);A.burst(h.x+6,h.y,'w',8);await A.wait(500);A.burst(h.x+6,h.y-4,'w',5);await A.wait(500)}]
+};
 
 /* ---------- save ---------- */
 const KEY='fiat-v1';
@@ -852,7 +865,33 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const total=()=>Object.values(st.rack).reduce((a,b)=>a+b,0);
 
 /* ---------- engine ---------- */
-let S={ents:{}},si=0,tok=0,busy=true,solvedNow=false,hintI=0,line=[];
+let S={ents:{}},si=0,tok=0,busy=true,solvedNow=false,hintI=0,line=[],dead=0,lastT=0;
+const K={l:0,r:0},HW=12,HH=20;let jumpQ=0;
+function floorAt(cx){const f=SCENES[si].floor;return f?f(S,cx):S.gy}
+function touching(h,cx){const c=S.ents.corona;return c&&c.vis&&Math.abs(cx-(c.x+ew(c)/2))<8&&h.y+HH>c.y&&h.y<c.y+10}
+function physics(dt){
+  const h=S.ents.hero,s=SCENES[si];
+  if(!h||!h.vis||busy||dead||solvedNow||!modal.hidden){jumpQ=0;return}
+  const dir=(K.r?1:0)-(K.l?1:0);
+  if(dir){h.x=Math.max(0,Math.min(W-HW,h.x+dir*1.05*dt));h.flip=dir<0?1:0}
+  let cx=h.x+HW/2,fy=floorAt(cx);
+  if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=-2.75;S.air=1;sfx('jump')}
+  jumpQ=0;
+  if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=.17*dt;h.y+=S.vy*dt;
+    if(fy!=null&&S.vy>=0&&h.y>=fy&&h.y-fy<7){h.y=fy;S.vy=0;S.air=0}}
+  else h.y=fy;
+  h.walking=dir&&!S.air?1:0;
+  if(fy==null&&h.y>S.gy+9){die('splash');return}
+  const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
+  if(S.cleared&&(s.reached?s.reached(S,h,cx):touching(h,cx)))finish();
+}
+async function die(kind){
+  if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
+  const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
+  sfx('die');setFb(msg,'no');
+  try{await fn(A,h);await A.wait(700)}catch(e){if(e==='abort')return}
+  if(my===tok)startScene(si,msg);
+}
 const anims=[],pfx=[];let flashA=0,shakeA=0,bubbles=[];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function tw(o,props,ms){return new Promise(res=>{if(!o){res();return}if(ms<=0){Object.assign(o,props);res();return}const s0={};for(const k in props)s0[k]=o[k]??0;anims.push({o,s0,props,dur:ms,t0:performance.now(),res})})}
@@ -875,6 +914,8 @@ function api(my){
     burst,flash:()=>{flashA=1},shake:n=>{shakeA=n},sfx,card:(a,b)=>showCard(a,b)
   };
 }
+const TINT={};
+function tinted(spr,c){const k=spr+c;if(TINT[k])return TINT[k];const s=SPR[spr],o=document.createElement('canvas');o.width=s.width;o.height=s.height;const g=o.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);return TINT[k]=o}
 function drawEnt(S,e,t){
   if(!e.vis)return;
   let x=Math.round(e.x),y=Math.round(e.y);
@@ -882,7 +923,7 @@ function drawEnt(S,e,t){
   if(e.walking&&!e.draw)y-=Math.floor(t/110)%2;
   G.globalAlpha=Math.max(0,Math.min(1,e.a));
   if(e.draw)e.draw(e,x,y,t);
-  else{const s=SPR[e.spr],k=e.sc||1,w=s.width*k,h=s.height*k;
+  else{const s=e.tint?tinted(e.spr,e.tint):SPR[e.spr],k=e.sc||1,w=s.width*k,h=s.height*k;
     G.save();G.translate(x+(e.flip?w:0),y+(e.vflip?h:0));G.scale(e.flip?-1:1,e.vflip?-1:1);G.drawImage(s,0,0,w,h);G.restore();
     for(const it of e.items)G.drawImage(SPR[it.spr],x+it.dx,y+it.dy);
     if(e.glint&&(t%1400)<220){R('w',x+w-3,y-1,1,3);R('w',x+w-4,y,3,1)}
@@ -897,6 +938,7 @@ function drawScene(S,sc,t){
   if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',x+((t/60)%10),top,5,1)}
 }
 function frame(now){
+  physics(Math.min(3,lastT?(now-lastT)/16.67:1));lastT=now;
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
     if(p>=1){anims.splice(i,1);a.res()}}
@@ -924,8 +966,8 @@ function clearBubbles(){bubbles.forEach(b=>b.el.remove());bubbles=[]}
 /* ---------- sound ---------- */
 let AC=null;
 function sfx(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-  const seq={tap:[[660,.04]],back:[[392,.05]],win:[[523,.09],[659,.09],[784,.09],[1046,.16]],no:[[196,.12],[147,.18]],coin:[[988,.06],[1318,.12]],pop:[[440,.04],[880,.06]]}[k];
-  let t=AC.currentTime;for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d}}catch(e){}}
+  const seq={tap:[[660,.04]],back:[[392,.05]],win:[[523,.09],[659,.09],[784,.09],[1046,.16]],no:[[196,.12],[147,.18]],coin:[[988,.06],[1318,.12]],pop:[[440,.04],[880,.06]],jump:[[330,.03],[523,.05]],die:[[392,.2],[370,.2],[349,.2],[294,.6]]}[k];
+  let t=AC.currentTime;for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='die'?'triangle':'square';o.frequency.value=f;if(k==='die'&&d>.5){o.frequency.setValueAtTime(f,t);for(let q=1;q<10;q++)o.frequency.setValueAtTime(f*(q%2?.97:1),t+q*.06)}g.gain.setValueAtTime(k==='die'?.12:.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d}}catch(e){}}
 
 /* ---------- icons ---------- */
 const ICONS={};
@@ -962,7 +1004,7 @@ function render(){
   const ks=Object.keys(st.rack).filter(k=>st.rack[k]>0).sort();
   rackEl.innerHTML=ks.length?ks.map(k=>{const left=st.rack[k]-inLine(k);return `<button class="tile" data-l="${k}" ${left<=0||busy?'disabled':''} aria-label="${k}, ${left} left">${k}<i>${left}</i></button>`}).join(''):'<span class="ph">No letters left — visit the Taberna!</span>';
   lineEl.innerHTML=line.length?line.map((c,i)=>`<button class="tile" data-i="${i}" ${busy?'disabled':''}>${c}</button>`).join('')+`<span id="word">${line.join('')}</span>`:'<span class="ph">Spell a Latin noun</span>';
-  const live=!busy&&!solvedNow;
+  const live=!busy&&!solvedNow&&!S.cleared&&!dead;
   $('#say').disabled=!live||!line.length;$('#clr').disabled=!live||!line.length;
   $('#vale').disabled=!live||!(S.ents.obj&&S.ents.obj.vis&&!S.ents.obj.refunded&&S.ents.obj.paid);
   $('#hnt').disabled=!live;
@@ -972,19 +1014,19 @@ function addLetter(ch){if(busy||solvedNow)return;if((st.rack[ch]||0)-inLine(ch)<
 rackEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)addLetter(b.dataset.l)});
 lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||busy)return;line.splice(+b.dataset.i,1);sfx('back');render()});
 
-function startScene(i){
+function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
-  si=i;solvedNow=false;hintI=0;line=[];
-  S={ents:{},flood:0,dim:0};SCENES[i].setup(S);
+  si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
   closeModal();
-  showCard(SCENES[i].la,SCENES[i].en);
+  showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
   let msg='';
   if(st.coins<6&&total()<12){'aeiousrtnm'.split('').forEach(c=>st.rack[c]=(st.rack[c]||0)+1);msg='A kind merchant gives you 10 free letters. ';save()}
-  setFb(msg+'Spell a noun and press <b>Dic!</b>','hint');
+  setFb(retry?`${retry} <b>Try again!</b>`:msg+'Spell a noun and press <b>Dic!</b>, then walk to the goal.',retry?'no':'hint');
   busy=true;render();
   const my=tok;const intro=SCENES[i].intro;
-  (async()=>{try{await wait(600);if(intro)await intro(api(my))}catch(e){}if(my===tok){busy=false;render()}})();
+  (async()=>{try{await wait(retry?300:600);if(intro&&!retry)await intro(api(my))}catch(e){}if(my===tok){busy=false;render()}})();
 }
 
 function findRule(w){for(const r of sc().rules){if(r[0].split(' ').includes(w))return r}return null}
@@ -1018,6 +1060,7 @@ async function summon(){
   save();render();
   setFb(`${art(n)} <b>${n.la}</b> — “${n.en}”.${bonus}`,'ok');
   const my=tok,A=api(my);
+  {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){h.y=S.gy;S.air=0}}
   let noun=n,rule=findRule(w);
   try{
     if(n.fx==='help'){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];spawnEnt(noun);S.ents.obj.noun=w;await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
@@ -1028,8 +1071,8 @@ async function summon(){
       const fn=(sc().anims&&sc().anims[nm])||ANIM[nm];
       await wait(250);
       await fn(A,e,noun,rule[4]||{},param);
-      if(rule[1]==='s'){await win(A,w,rule,noun);return}
-      setFb(fill(rule[2],noun),'no');
+      if(rule[1]==='s')await clear(A,w,rule,noun);
+      else setFb(fill(rule[2],noun),'no');
     }else{
       if(n.fx&&ANIM[n.fx]&&!(n.fx==='help')){await ANIM[n.fx](A,e,n);setFb(FXMSG[n.fx]||'Nothing happens.','no')}
       else{if(noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,1100);else await A.wait(500);setFb(defMsg(noun),'no')}
@@ -1045,12 +1088,22 @@ function defMsg(n){
   if(n.cat==='l')return `${a} pops up. Lovely — but it doesn’t help here.`;
   return `${a} appears. It doesn’t help here.`;
 }
-async function win(A,w,rule,noun){
-  const s=sc();
+async function clear(A,w,rule,noun){
+  const s=sc();S.cleared={w,rule,noun};
   if(s.win)await s.win(A);
-  else{const c=A.E('corona'),h=A.E('hero');await A.walk('hero',c.x-8,h.y,Math.max(300,Math.abs(c.x-8-h.x)*8));A.hide('corona');A.burst(c.x+6,c.y+4,'y',24)}
+  if(s.prize){const [gid,px]=s.prize,g=A.E(gid);A.add('corona',{spr:'corona',x:g.x+1,y:g.y+2,glint:1,z:3});A.burst(g.x+6,g.y+4,'y',10);await A.say(gid,'Accipe!',700);await A.hop('corona',px,S.gy+9,600);A.sfx('coin')}
+  setFb(`${fill(rule[2],noun)} <b>${s.go||'Now go and grab the golden wreath!'}</b>`,'ok');
+}
+async function finish(){
+  if(solvedNow||!S.cleared)return;
+  solvedNow=true;busy=true;K.l=K.r=0;
+  const s=sc(),my=tok,A=api(my),{w,rule,noun}=S.cleared;S.ents.hero.walking=0;render();
+  try{
+    const c=S.ents.corona;
+    if(s.enter)await s.enter(A);
+    else if(c&&c.vis){A.hide('corona');A.burst(c.x+6,c.y+4,'y',24);await A.hop('hero',S.ents.hero.x,S.ents.hero.y,350)}
+  }catch(e){if(e==='abort')return}
   sfx('win');
-  solvedNow=true;
   const sol=st.solved[s.id]||(st.solved[s.id]=[]);
   const lines=[];let earned=0;
   if(!sol.includes(w)){sol.push(w);earned+=15;lines.push(['New solution',15]);if(w===s.secret){earned+=10;lines.push(['Secretum! You found the secret',10])}}
@@ -1100,7 +1153,8 @@ function showBook(){
 }
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
-  <p>Spell any Latin noun with your letters and it appears in the scene. Use it to reach the goal.</p>
+  <p>Spell any Latin noun with your letters and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; or Space to jump (or the buttons in the scene on a tablet).</p>
+  <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
   <p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>
   <div class="row"><button class="btn go" data-act="start">Incipe! <small>begin</small></button></div>`);
@@ -1136,8 +1190,18 @@ $('#hnt').addEventListener('click',()=>{
   if(hintI>0){if(st.coins<2){setFb('Hints after the first cost 2 denarii.','no');return}st.coins-=2;save()}
   setFb(`<b>Hint:</b> ${s.hints[hintI]}…${hintI===0?' (next hint costs 2 denarii)':''}`,'hint');hintI++;render();
 });
+const MOVE={ArrowLeft:'l',ArrowRight:'r'};
+document.addEventListener('keyup',e=>{if(MOVE[e.key])K[MOVE[e.key]]=0});
+window.addEventListener('blur',()=>{K.l=K.r=0});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+  const on=e=>{e.preventDefault();b.classList.add('on');if(k==='j')jumpQ=1;else K[k]=1};
+  const off=()=>{b.classList.remove('on');if(k!=='j')K[k]=0};
+  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
 document.addEventListener('keydown',e=>{
   if(!modal.hidden){if(e.key==='Escape')closeModal();return}
+  if(MOVE[e.key]){e.preventDefault();K[MOVE[e.key]]=1;return}
+  if(e.key==='ArrowUp'||e.key===' '){e.preventDefault();if(!e.repeat)jumpQ=1;return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
   if(/^[a-z]$/i.test(e.key)){addLetter(e.key.toLowerCase());return}
@@ -1147,7 +1211,7 @@ document.addEventListener('keydown',e=>{
 });
 
 load();
-if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,state:()=>({busy,solvedNow,fb:fbEl.textContent,modal:!modal.hidden}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
+if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
 startScene(0);
 if(!st.seen)intro();
 requestAnimationFrame(frame);
