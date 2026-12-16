@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiat! A Latin summoning game</title>
-<meta name="claude:search" content="A pixel-art puzzle game for practising Latin nouns. Students spell any Latin noun from a rack of letters and it appears in the scene, then use it to solve the goal: get past a lion, cross a river, get through a locked gate, rescue a cat from a tree or put out a fire. Every scene has many solutions and one secret; letters cost coins, which are earned by solving and trying new words. Like Scribblenauts with Latin vocabulary.">
+<meta name="claude:search" content="A pixel-art puzzle game for practising Latin nouns. Students type any Latin noun on a letter keyboard and it appears in the scene, then use it to solve the goal: get past a lion, cross a river, get through a locked gate, rescue a cat from a tree or put out a fire. Every scene has many solutions and one secret. Like Scribblenauts with Latin vocabulary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -55,6 +55,11 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .tile:hover{transform:translateY(-2px)}
 .tile:disabled{opacity:.3;transform:none;cursor:default}
 .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.free .ltr{display:none!important}.free .btns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rack.kb{flex-direction:column;flex-wrap:nowrap;gap:6px;padding:10px 6px 12px}
+.kr{display:flex;gap:5px;justify-content:center;width:100%}
+.kb .tile{flex:0 1 42px;width:auto;min-width:0;height:44px;padding:0 0 4px}
+.kb .tile.bk{flex-basis:66px;font-size:20px}
 .btns .btn{padding:4px 6px}
 .pad{position:absolute;left:0;right:0;bottom:6px;display:none;justify-content:space-between;padding:0 8px;pointer-events:none}
 .pad div{display:flex;gap:8px}
@@ -111,10 +116,10 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 <body>
 <header>
   <div><h1>Fiat!</h1><p>Spell a Latin noun. Watch it appear.</p></div>
-  <div class="stats"><span>Denarii <b id="coins">0</b></span><span>Litterae <b id="lcount">0</b></span></div>
+  <div class="stats"><span>Denarii <b id="coins">0</b></span><span class="ltr">Litterae <b id="lcount">0</b></span></div>
   <nav class="nav">
     <button id="bMap">Tabula <small>scenes</small></button>
-    <button id="bShop">Taberna <small>buy letters</small></button>
+    <button id="bShop" class="ltr">Taberna <small>buy letters</small></button>
     <button id="bBook">Liber <small>your words</small></button>
   </nav>
 </header>
@@ -133,11 +138,11 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
     <div class="btns">
       <button class="btn go" id="say">Dic! <small>summon</small></button>
       <button class="btn" id="clr">Purga <small>clear</small></button>
-      <button class="btn" id="vale">Vale <small>send away</small></button>
+      <button class="btn ltr" id="vale">Vale <small>send away</small></button>
       <button class="btn" id="hnt">Auxilium <small>hint</small></button>
     </div>
   </div>
-  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space; &#8593; also climbs ladders (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret. Failed summons still use up their letters; Vale sends a thing away and gives back half its letters.</p>
+  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space; &#8593; also climbs ladders (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
 </main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
@@ -856,6 +861,8 @@ const DEATH={
 
 /* ---------- save ---------- */
 const KEY='fiat-v1';
+const FREE=true; /* true: unlimited letters on a full keyboard (no letter shop) */
+if(FREE)document.body.classList.add('free');
 const VAL={a:1,e:1,i:1,o:1,u:1,s:1,t:1,r:1,n:1,m:1,c:2,l:2,d:2,p:2,b:3,g:3,f:3,h:3,v:3,q:8,x:8};
 const START={a:5,e:4,i:4,o:2,u:3,s:4,t:2,r:3,n:2,m:2,l:2,c:1,d:1,p:1,g:1,b:1};
 let st;
@@ -1028,8 +1035,10 @@ const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function stats(){$('#coins').textContent=st.coins;$('#lcount').textContent=total();$('#where').innerHTML=`<b>${sc().la}</b> — ${sc().en}`;$('#hstars').textContent=starStr(starsOf(sc().id))}
 const inLine=ch=>line.filter(c=>c===ch).length;
 function render(){
-  const ks=Object.keys(st.rack).filter(k=>st.rack[k]>0).sort();
-  rackEl.innerHTML=ks.length?ks.map(k=>{const left=st.rack[k]-inLine(k);return `<button class="tile" data-l="${k}" ${left<=0||busy?'disabled':''} aria-label="${k}, ${left} left">${k}<i>${left}</i></button>`}).join(''):'<span class="ph">No letters left — visit the Taberna!</span>';
+  rackEl.classList.toggle('kb',FREE);
+  if(FREE)rackEl.innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm'].map((r,i)=>`<div class="kr">${r.split('').map(k=>`<button class="tile" data-l="${k}" ${busy?'disabled':''}>${k}</button>`).join('')}${i===2?`<button class="tile bk" data-bk="1" ${busy?'disabled':''} aria-label="Delete last letter">&#9003;</button>`:''}</div>`).join('');
+  else{const ks=Object.keys(st.rack).filter(k=>st.rack[k]>0).sort();
+  rackEl.innerHTML=ks.length?ks.map(k=>{const left=st.rack[k]-inLine(k);return `<button class="tile" data-l="${k}" ${left<=0||busy?'disabled':''} aria-label="${k}, ${left} left">${k}<i>${left}</i></button>`}).join(''):'<span class="ph">No letters left — visit the Taberna!</span>';}
   lineEl.innerHTML=line.length?line.map((c,i)=>`<button class="tile" data-i="${i}" ${busy?'disabled':''}>${c}</button>`).join('')+`<span id="word">${line.join('')}</span>`:'<span class="ph">Spell a Latin noun</span>';
   const live=!busy&&!solvedNow&&!S.cleared&&!S.pend&&!dead;
   $('#say').disabled=!live||!line.length;$('#clr').disabled=!live||!line.length;
@@ -1037,8 +1046,8 @@ function render(){
   $('#hnt').disabled=!live;
   stats();
 }
-function addLetter(ch){if(busy||solvedNow)return;if((st.rack[ch]||0)-inLine(ch)<=0){sfx('no');return}line.push(ch);sfx('tap');render()}
-rackEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)addLetter(b.dataset.l)});
+function addLetter(ch){if(busy||solvedNow)return;if(!FREE&&(st.rack[ch]||0)-inLine(ch)<=0){sfx('no');return}line.push(ch);sfx('tap');render()}
+rackEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;if(b.dataset.bk){if(line.length&&!busy){line.pop();sfx('back');render()}}else addLetter(b.dataset.l)});
 lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||busy)return;line.splice(+b.dataset.i,1);sfx('back');render()});
 
 function startScene(i,retry){
@@ -1049,7 +1058,7 @@ function startScene(i,retry){
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
   let msg='';
-  if(st.coins<6&&total()<12){'aeiousrtnm'.split('').forEach(c=>st.rack[c]=(st.rack[c]||0)+1);msg='A kind merchant gives you 10 free letters. ';save()}
+  if(!FREE&&st.coins<6&&total()<12){'aeiousrtnm'.split('').forEach(c=>st.rack[c]=(st.rack[c]||0)+1);msg='A kind merchant gives you 10 free letters. ';save()}
   setFb(retry?`${retry} <b>Try again!</b>`:msg+'Spell a noun and press <b>Dic!</b>, then walk to the goal.',retry?'no':'hint');
   busy=true;render();
   const my=tok;const intro=SCENES[i].intro;
@@ -1075,12 +1084,12 @@ async function summon(){
   const n=NB[w];
   if(!n){
     let m;
-    if(ACC[w])m=`<b>${w}</b> is the accusative! To summon it, use the nominative: <b>${ACC[w]}</b>. (No letters used.)`;
-    else if(OTHER[w])m=`<b>${w}</b> means “${OTHER[w][0]}” — that’s ${OTHER[w][1]}. Only nouns can be summoned. (No letters used.)`;
-    else{const nb=near(w);m=nb?`<b>${w}</b>? Almost! Did you mean <b>${nb}</b>? (No letters used.)`:`<b>${esc(w)}</b> isn’t a noun we know. Check the spelling. (No letters used.)`}
+    if(ACC[w])m=`<b>${w}</b> is the accusative! To summon it, use the nominative: <b>${ACC[w]}</b>.`;
+    else if(OTHER[w])m=`<b>${w}</b> means “${OTHER[w][0]}” — that’s ${OTHER[w][1]}. Only nouns can be summoned.`;
+    else{const nb=near(w);m=nb?`<b>${w}</b>? Almost! Did you mean <b>${nb}</b>?`:`<b>${esc(w)}</b> isn’t a noun we know. Check the spelling.`}
     sfx('no');lineEl.classList.remove('no');void lineEl.offsetWidth;lineEl.classList.add('no');setFb(m,'no');return;
   }
-  for(const ch of line)st.rack[ch]--;
+  if(!FREE)for(const ch of line)st.rack[ch]--;
   line=[];busy=true;
   let bonus='';
   if(!st.used[w]){st.used[w]=1;st.coins+=8;bonus=` <b>Novum verbum! +8</b>`;sfx('coin')}
@@ -1149,23 +1158,19 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 function wordCard(la,off,tag){const n=NB[la];return `<div class="wc${off?' off':''}"><img alt="" src="${icon(n,off)}"><b>${off?'?':la}</b><span>${n.en}</span>${tag?`<span class="tag">${tag}</span>`:''}</div>`}
 function reward(w,lines){
   const s=sc(),sol=st.solved[s.id];
-  const all=[...new Set(s.rules.filter(r=>r[1]==='s').flatMap(r=>r[0].split(' ')))].filter(x=>x!==s.secret&&!sol.includes(x)&&NB[x]);
-  const news=all.filter(x=>NB[x].isNew),olds=all.filter(x=>!NB[x].isNew);
-  const pick=[...(news.length?[news[Math.floor(Math.random()*news.length)]]:[]),...olds.sort(()=>Math.random()-.5)].slice(0,3);
   const found=sol.includes(s.secret);
   openModal(`<h2 id="mh">Bene!</h2>
   <p class="big">You solved <b>${s.la}</b> with <b>${w}</b> (${NB[w].en}).</p>
   <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
   <p>★ solve it · ★★ solve it two different ways · ★★★ find the secret</p>
   <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
-  <h3>Other things that would have worked</h3>
-  <div class="grid">${pick.map(x=>wordCard(x,false,NB[x].isNew?'new word':'')).join('')}${found?wordCard(s.secret,false,'secret'):`<div class="wc off"><img alt="" src="${icon(NB.annus,true)}" style="opacity:0"><b>???</b><span>Secret: ${s.secretHint}</span></div>`}</div>
-  <div class="row"><button class="btn go" data-act="again">Iterum <small>find another way</small></button>${si<SCENES.length-1?`<button class="btn go" data-act="next">Perge <small>next scene</small></button>`:''}<button class="btn" data-act="map">Tabula <small>all scenes</small></button><button class="btn" data-act="shop">Taberna <small>buy letters</small></button></div>`);
+  ${found?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
+  <div class="row"><button class="btn go" data-act="again">Iterum <small>find another way</small></button>${si<SCENES.length-1?`<button class="btn go" data-act="next">Perge <small>next scene</small></button>`:''}<button class="btn" data-act="map">Tabula <small>all scenes</small></button>${FREE?'':`<button class="btn" data-act="shop">Taberna <small>buy letters</small></button>`}</div>`);
 }
 function showMap(){
   openModal(`<h2 id="mh">Tabula</h2><p>Pick a scene. Each one has many solutions and one secret.</p>
   <div class="grid" style="margin-top:10px">${SCENES.map((s,i)=>`<button class="sc" data-scene="${i}"><img alt="" src="${thumb(i)}"><b>${s.la}</b><span>${s.en}</span><em aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</em></button>`).join('')}</div>
-  <div class="row"><button class="btn" data-act="reset">Start over <small>wipe letters &amp; stars</small></button></div>`);
+  <div class="row"><button class="btn" data-act="reset">Start over <small>${FREE?'wipe stars &amp; coins':'wipe letters &amp; stars'}</small></button></div>`);
 }
 function showShop(){
   const L=Object.keys(VAL);
@@ -1180,11 +1185,11 @@ function showBook(){
 }
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
-  <p>Spell any Latin noun with your letters and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; or Space to jump (or the buttons in the scene on a tablet).</p>
+  <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; or Space to jump (or the buttons in the scene on a tablet).</p>
   <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
   <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
-  <p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>
+  ${FREE?`<p>You earn <b>denarii</b> by solving scenes and by summoning nouns you’ve never used before. Extra hints cost denarii.</p>`:`<p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>`}
   <div class="row"><button class="btn go" data-act="start">Incipe! <small>begin</small></button></div>`);
 }
 mbody.addEventListener('click',e=>{
