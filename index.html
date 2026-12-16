@@ -824,7 +824,7 @@ function sceneDone(){
 }
 function step0ok(){const s=SCENES[sceneIdx].steps;return s[s.length-1].ok}
 function showEnd(){
-  over.innerHTML=`<h2>Finis</h2><p>You finished the whole <i>iter</i> with <b>${score}</b> points and used ${learned.size} Latin words.</p><button class="btn go" data-go="0">Iterum! <small>play again</small></button>`;
+  over.innerHTML=`<h2>Finis</h2><p>You finished the whole <i>iter</i> with <b>${score}</b> points and used ${learned.size} Latin words.</p><button class="btn go" data-go="0">Iterum! <small>play again</small></button><a class="btn" href="fiat/" style="text-decoration:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(27,16,32,.85)">Fiat! <small>try the summoning game</small></a>`;
   over.hidden=false;dots();
   sitEl.innerHTML='<b>Optime!</b> All twelve scenes complete. Look back at the words you used below — can you remember what each one means?';setFb('');
 }
@@ -842,7 +842,7 @@ function hint(){
 function lex(){$('#lex').innerHTML=[...learned].map(([la,en])=>`<span><b>${la}</b>${en}</span>`).join('')}
 function title(){
   sceneIdx=0;S={ents:{}};SCENES[0].setup(S);
-  over.innerHTML=`<h2>Iter</h2><p>Build Latin words. Change the story.</p><button class="btn go" data-go="0">Incipe! <small>begin</small></button>`;
+  over.innerHTML=`<h2>Iter</h2><p>Build Latin words. Change the story.</p><button class="btn go" data-go="0">Incipe! <small>begin</small></button><a class="btn" href="fiat/" style="text-decoration:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(27,16,32,.85)">Fiat! <small>the summoning game</small></a>`;
   over.hidden=false;busy=true;stepIdx=-1;tiles=[];rack=[];line=[];render();hud();dots();
 }
 
