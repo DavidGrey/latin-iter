@@ -55,8 +55,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .tile:hover{transform:translateY(-2px)}
 .tile:disabled{opacity:.3;transform:none;cursor:default}
 .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.free .ltr{display:none!important}.free .btns{grid-template-columns:repeat(3,minmax(0,1fr))}
-.rack.kb{flex-direction:column;flex-wrap:nowrap;gap:6px;padding:10px 6px 12px}
+.free .ltr{display:none!important}.rack.kb{flex-direction:column;flex-wrap:nowrap;gap:6px;padding:10px 6px 12px}
 .kr{display:flex;gap:5px;justify-content:center;width:100%}
 .kb .tile{flex:0 1 42px;width:auto;min-width:0;height:44px;padding:0 0 4px}
 .kb .tile.bk{flex-basis:66px;font-size:20px}
@@ -129,7 +128,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
     <div class="hud"><span id="where"></span><span id="hstars"></span></div>
     <div id="ov"></div>
     <div class="card" id="card"></div>
-    <div class="pad" aria-hidden="true"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="j">&#9650;</button></div></div>
+    <div class="pad" aria-hidden="true"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="g" aria-label="Pick up or put down">&#9995;</button><button data-k="j">&#9650;</button></div></div>
   </div>
   <div class="play">
     <section class="story" aria-live="polite"><p id="goal"></p><p id="fb"></p></section>
@@ -138,11 +137,12 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
     <div class="btns">
       <button class="btn go" id="say">Dic! <small>summon</small></button>
       <button class="btn" id="clr">Purga <small>clear</small></button>
+      <button class="btn" id="rst">Iterum <small>reset level</small></button>
       <button class="btn ltr" id="vale">Vale <small>send away</small></button>
       <button class="btn" id="hnt">Auxilium <small>hint</small></button>
     </div>
   </div>
-  <p class="keys">Walk with the arrow keys &#8592; &#8594; and jump with &#8593; or Space; &#8593; also climbs ladders (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
+  <p class="keys">Walk with the arrow keys &#8592; &#8594;, jump or climb with &#8593;, and pick things up or put them down with Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
 </main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
@@ -484,7 +484,7 @@ const SCENES=[
   ['tempestas','f','It rains on the lion. Now it’s a wet, grumpy lion.','storm']
  ],
  anims:{
-  grab:async(A,e)=>{A.trig(pickup(e,'swordV','sword'),{test:(S,h,cx)=>S.sword&&cx>S.ents.leo.x-16,run:async A=>{A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,800);A.hide('leo');await A.done()}});return {pend:'Pick up the sword, then charge at the lion!'}},
+  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&cx>S.ents.leo.x-16,run:async A=>{A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,800);A.hide('leo');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the lion!'}},
   charge:async(A,e)=>{if(e.noun==='lupus')A.set('obj',{flip:1});await A.walk('obj',94,e.y,500);A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});A.walk('leo',240,76,900);await A.walk('obj',240,e.y,1100);A.hide('obj')},
   lure:async(A,e,n)=>{if(n.cat==='a'){A.set('obj',{flip:1});A.walk('obj',240,e.y,1000)}else{await A.tw(e,{x:140,y:40},350);await A.tw(e,{x:220,y:80},350)}
     await A.wait(200);A.set('leo',{flip:1,bob:0});await A.say('leo','Mmm!',500);await A.walk('leo',240,76,900);A.hide('obj')},
@@ -568,7 +568,7 @@ const SCENES=[
  anims:{
   obey:async(A,e,n,x)=>{if(n.cat==='t'){await A.tw(e,{x:94,y:70},500);A.hide('obj');if(n.la==='pecunia')A.sfx('coin')}else{await A.walk('obj',78,e.y,600);if(x.say)await A.say('obj',x.say,1000)}
     await A.say('guard',x.reply,1000);await A.walk('guard',156,56,700);await A.tw(A.S,{door:1},800)},
-  unlock:async(A,e)=>{A.trig(pickup(e,'clavis','key',8,9),{test:(S,h,cx)=>S.key&&!S.aside&&cx>S.ents.guard.x-12,run:async A=>{await A.say('guard','Clavis? Hm…',900);A.S.aside=1;await A.walk('guard',156,56,700)}},{test:(S,h,cx)=>S.aside&&cx>=112,run:async A=>{A.E('hero').items=[];A.burst(130,68,'y',12);A.sfx('coin');await A.tw(A.S,{door:1},700);await A.done()}});return {pend:'Pick up the key and take it to the gate!'}},
+  unlock:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('clavis')&&!S.aside&&cx>S.ents.guard.x-12,run:async A=>{await A.say('guard','Clavis? Hm…',900);A.S.aside=1;await A.walk('guard',156,56,700)}},{test:(S,h,cx)=>S.aside&&holding('clavis')&&cx>=112,run:async A=>{A.hide('held');A.burst(130,68,'y',12);A.sfx('coin');await A.tw(A.S,{door:1},700);await A.done()}});return {pend:'Press Space to pick up the key, then take it to the gate!'}},
   smash:async(A,e)=>{await A.walk('obj',114,e.y,800);for(let i=0;i<3;i++){A.burst(128,68,'y',8);A.sfx('tap');A.shake(2);await A.wait(250)}await A.tw(A.S,{door:1},600);await A.say('guard','Eheu…',800)},
   climb:async(A,e)=>{await A.tw(e,{x:66,y:84-e.h+2},400);A.trig({up:1,test:(S,h,cx)=>!S.wall&&cx>e.x-3&&cx<e.x+ew(e)+3,run:async A=>{await A.walk('hero',e.x+ew(e)/2-6,65,200);await A.tw('hero',{y:4},900);A.S.wall=1;await A.done('Walk along the wall, then jump down into the town!')}},{test:(S,h,cx)=>S.wall&&cx>90,now:S=>bubble(S.ents.guard,'Hem?!',900)});return {pend:`Walk to the ${e.noun==='scala'?'ladder':'tree'} and press ▲ to climb!`}},
   lift:async(A,e)=>{await A.tw(e,{x:122,y:60},500);await Promise.all([A.tw(A.S,{door:1},700),A.tw(e,{y:20},700)]);await A.say('guard','Eheu!',800);A.hide('obj')},
@@ -791,7 +791,7 @@ const SCENES=[
     else{A.set('obj',{flip:1});await A.walk('obj',96,e.y,600);await A.say('obj',n.say,600);A.set('obj',{flip:0});A.walk('obj',-40,e.y,1200)}
     await A.say('serpens','Sss!',500);await A.walk('serpens',-40,76,1300);A.hide('obj');A.hide('serpens')},
   pounce:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',90,e.y,500);await A.hop('obj',112,e.y,400);A.burst(124,80,'w',12);await A.say('serpens','SSS!',500);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900)},
-  grab:async(A,e)=>{A.trig(pickup(e,'swordV','sword'),{test:(S,h,cx)=>S.sword&&cx>S.ents.serpens.x-16,run:async A=>{A.shake(3);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900);A.hide('serpens');await A.done()}});return {pend:'Pick up the sword, then walk up to the snake!'}},
+  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&cx>S.ents.serpens.x-16,run:async A=>{A.shake(3);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900);A.hide('serpens');await A.done()}});return {pend:'Press Space to pick up the sword, then walk up to the snake!'}},
   charge:async(A,e)=>{await A.walk('obj',96,e.y,600);A.shake(4);await A.say('serpens','Sss…',600);A.set('serpens',{flip:1});await A.walk('serpens',240,76,900);A.set('obj',{flip:1});await A.walk('obj',-40,e.y,900);A.hide('obj')},
   shiny:async(A,e)=>{await A.tw(e,{x:30,y:80},500);A.sfx('coin');await A.walk('serpens',36,76,1200);A.set('serpens',{zzz:1});await A.say('serpens','Ooh… shiny…',900)},
   pluck:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:144,y:40},500);await Promise.all([A.tw(e,{x:30,y:40},1100),A.tw('corona',{x:36,y:72},1100)]);await A.tw(e,{y:-60},400);A.hide('obj')},
@@ -873,18 +873,19 @@ const total=()=>Object.values(st.rack).reduce((a,b)=>a+b,0);
 
 /* ---------- engine ---------- */
 let S={ents:{}},si=0,tok=0,busy=true,solvedNow=false,hintI=0,line=[],dead=0,lastT=0;
-const K={l:0,r:0},HW=12,HH=20;let jumpQ=0;
+const K={l:0,r:0},HW=12,HH=20;let jumpQ=0,actQ=0;
 function surf(cx){const f0=SCENES[si].floor;let f=f0?f0(S,cx):S.gy;
   for(const p of S.plats){const e=S.ents[p.id];if(e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5){const t=e.y+p.dy;if(f==null||t<f)f=t}}return f}
 function floorAt(cx){const f=surf(cx);return f==null?null:f-(S.mount?S.mount.lift:0)}
 function touching(h,cx){const c=S.ents.corona;return c&&c.vis&&Math.abs(cx-(c.x+ew(c)/2))<8&&h.y+HH>c.y-4&&h.y<c.y+10}
 function physics(dt){
-  const h=S.ents.hero,s=SCENES[si];S.upHint=0;
-  if(!h||!h.vis||busy||dead||solvedNow||!modal.hidden){jumpQ=0;return}
+  const h=S.ents.hero,s=SCENES[si];S.upHint=0;S.grabHint=0;
+  if(!h||!h.vis||busy||dead||solvedNow||!modal.hidden){jumpQ=0;actQ=0;return}
   const dir=(K.r?1:0)-(K.l?1:0),M=S.mount;
   let cx=h.x+HW/2;
   const ut=S.trig.find(t=>t.up&&t.test(S,h,cx));
   if(ut){S.upHint=1;if(jumpQ){jumpQ=0;runTrig(ut);return}}
+  {const g=held()?null:grabbable(h);if(g&&!ut)S.grabHint=1;if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h)}}}
   let on=null;
   if(!S.air&&!M)for(const p of S.plats){const e=S.ents[p.id];if(p.carry&&e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5&&Math.abs(h.y-(e.y+p.dy))<.6){on=p;break}}
   if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?1.5:1.05)*dt)),nf=floorAt(nx+HW/2);
@@ -914,8 +915,28 @@ async function runTrig(tr){
   if(my!==tok||solvedNow||dead)return;
   busy=false;render();
 }
+const GRIP={gladius:'swordV'};
+const held=()=>{const e=S.ents.held;return e&&e.vis?e:null};
+const holding=n=>{const e=held();return !!e&&e.noun===n};
+function canGrab(n){if(!n||n.fx||!(n.cat==='t'||n.cat==='a')||n.draw||!n.spr||!SPR[n.spr])return false;const k=n.sc||1;return SPR[n.spr].width*k<=18&&SPR[n.spr].height*k<=18}
+function grabbable(h){const cx=h.x+HW/2,fb=h.y+HH;let best=null,bd=99;
+  for(const id in S.ents){const e=S.ents[id];if(!e.vis||!e.grab||id==='held')continue;const w=ew(e),ec=e.x+w/2,d=Math.abs(ec-cx);
+    if(d<=w/2+5&&Math.abs(e.y+(e.h||SPR[e.spr].height*(e.sc||1))-fb)<=9&&d<bd){best=id;bd=d}}
+  return best}
+function unride(e){for(const p of S.plats)if(p.ride){const i=p.ride.findIndex(id=>S.ents[id]===e);if(i>=0)p.ride.splice(i,1)}}
+function pickUp(id,h){const e=S.ents[id];delete S.ents[id];if(S.ents.held&&S.ents.held!==e)S.ents['d'+(++S.drops)]=S.ents.held;S.ents.held=e;unride(e);
+  e.held=1;e.walking=0;e.bob=0;e.zzz=0;if(GRIP[e.noun]){e.spr0=[e.spr,e.w,e.h];e.spr=GRIP[e.noun];e.w=SPR[e.spr].width;e.h=SPR[e.spr].height}
+  burst(e.x+ew(e)/2,e.y+2,'y',8);sfx('pop');syncHeld()}
+function syncHeld(){const e=held(),h=S.ents.hero;if(!e||!h)return;const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);
+  e.flip=h.flip;e.z=(h.z||1)+.1;e.x=(h.flip?h.x+2:h.x+HW-2)-w/2;e.y=h.y+11-eh/2}
+function putDown(h){const e=held();if(!e)return;if(e.spr0){[e.spr,e.w,e.h]=e.spr0;e.spr0=null}
+  const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);let x=Math.max(0,Math.min(W-w,h.flip?h.x-w+3:h.x+HW-3));
+  let f=surf(x+w/2);const hf=surf(h.x+HW/2);if(f!=null&&hf!=null&&f<hf-3){x=Math.max(0,Math.min(W-w,h.x+HW/2-w/2));f=hf}
+  delete S.ents.held;e.held=0;const id='d'+(++S.drops);S.ents[id]=e;e.x=x;e.z=1.5;
+  if(f==null){e.y=h.y+HH-eh;e.vis=0;burst(x+w/2,h.y+HH,'c',16);sfx('back');setFb(`Splash! The <b>${e.noun}</b> sinks into the water.`,'no');return}
+  e.y=f+HH-eh;sfx('tap');
+  for(const p of S.plats){const pe=S.ents[p.id];if(p.carry&&pe&&pe.vis&&x+w/2>=pe.x+p.l&&x+w/2<=pe.x+p.r&&Math.abs(pe.y+p.dy-f)<1){(p.ride||(p.ride=[])).push(id);break}}}
 async function mountOn(A,id){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y};S.air=0;S.vy=0}
-const pickup=(e,spr,flag,dx=8,dy=4)=>({test:(S,h,cx)=>e.vis&&cx>e.x-3&&cx<e.x+ew(e)+3,run:async A=>{A.hide('obj');A.E('hero').items=[{spr,dx,dy}];A.S[flag]=1;A.burst(e.x+ew(e)/2,e.y+2,'y',10);A.sfx('coin');await A.wait(200)}});
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
@@ -978,7 +999,8 @@ function frame(now){
   G=cx;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   cx.save();
   if(shakeA>0){cx.translate(Math.round((Math.random()-.5)*shakeA),Math.round((Math.random()-.5)*shakeA));shakeA*=.88;if(shakeA<.4)shakeA=0}
-  drawScene(S,SCENES[si],now);
+  syncHeld();drawScene(S,SCENES[si],now);
+  if(S.grabHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)-1,y=Math.round(h.y)-11-(Math.floor(now/250)%2);R('#1b1020',x,y,14,8);R('w',x+2,y+4,10,2);R('w',x+2,y+2,1,2);R('w',x+11,y+2,1,2)}
   if(S.upHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)+1,y=Math.round(h.y)-13-(Math.floor(now/250)%2);R('#1b1020',x,y,11,10);R('w',x+5,y+2,1,1);R('w',x+4,y+3,3,1);R('w',x+3,y+4,5,1);R('w',x+2,y+5,7,1);R('w',x+4,y+6,3,2)}
   for(let i=pfx.length-1;i>=0;i--){const p=pfx[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;if(p.life<=0){pfx.splice(i,1);continue}R(p.c,p.x,p.y,p.life>20?2:1,p.life>20?2:1)}
   cx.restore();
@@ -1052,8 +1074,8 @@ lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||bus
 
 function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
-  si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;
-  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,trig:[],plats:[],mount:null};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
+  si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;actQ=0;
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,trig:[],plats:[],mount:null,drops:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
   closeModal();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
@@ -1115,6 +1137,7 @@ async function summon(){
     }
   }catch(err){if(err==='abort')return;console.error(err)}
   if(my!==tok)return;
+  {const o=S.ents.obj;if(o&&o.vis&&(!rule||rule[1]!=='s')&&canGrab(NB[o.noun]))o.grab=1}
   busy=false;render();
 }
 function defMsg(n){
@@ -1185,8 +1208,8 @@ function showBook(){
 }
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
-  <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; or Space to jump (or the buttons in the scene on a tablet).</p>
-  <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
+  <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up and put them down (or the buttons in the scene on a tablet).</p>
+  <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
   <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
   ${FREE?`<p>You earn <b>denarii</b> by solving scenes and by summoning nouns you’ve never used before. Extra hints cost denarii.</p>`:`<p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>`}
@@ -1209,6 +1232,7 @@ $('#bMap').addEventListener('click',showMap);
 $('#bShop').addEventListener('click',showShop);
 $('#bBook').addEventListener('click',showBook);
 $('#say').addEventListener('click',summon);
+$('#rst').addEventListener('click',()=>{if(!modal.hidden)return;sfx('back');startScene(si)});
 $('#clr').addEventListener('click',()=>{line=[];sfx('back');render()});
 $('#vale').addEventListener('click',()=>{
   const o=S.ents.obj;if(busy||!o||!o.vis||o.refunded)return;
@@ -1227,14 +1251,15 @@ const MOVE={ArrowLeft:'l',ArrowRight:'r'};
 document.addEventListener('keyup',e=>{if(MOVE[e.key])K[MOVE[e.key]]=0});
 window.addEventListener('blur',()=>{K.l=K.r=0});
 document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
-  const on=e=>{e.preventDefault();b.classList.add('on');if(k==='j')jumpQ=1;else K[k]=1};
-  const off=()=>{b.classList.remove('on');if(k!=='j')K[k]=0};
+  const on=e=>{e.preventDefault();b.classList.add('on');if(k==='j')jumpQ=1;else if(k==='g')actQ=1;else K[k]=1};
+  const off=()=>{b.classList.remove('on');if(k!=='j'&&k!=='g')K[k]=0};
   b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 document.addEventListener('keydown',e=>{
   if(!modal.hidden){if(e.key==='Escape')closeModal();return}
   if(MOVE[e.key]){e.preventDefault();K[MOVE[e.key]]=1;return}
-  if(e.key==='ArrowUp'||e.key===' '){e.preventDefault();if(!e.repeat)jumpQ=1;return}
+  if(e.key==='ArrowUp'){e.preventDefault();if(!e.repeat)jumpQ=1;return}
+  if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat)actQ=1;return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
   if(/^[a-z]$/i.test(e.key)){addLetter(e.key.toLowerCase());return}
@@ -1244,7 +1269,7 @@ document.addEventListener('keydown',e=>{
 });
 
 load();
-if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
+if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},act:()=>{actQ=1},canGrab,floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,held:held()&&held().noun,grab:!!S.grabHint,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
 startScene(0);
 if(!st.seen)intro();
 requestAnimationFrame(frame);
