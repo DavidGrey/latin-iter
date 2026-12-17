@@ -222,6 +222,16 @@ SPR.miles=comp([[SPR.spear,12,0],[SPR.milesB,4,10],[SPR.shield,0,18]],17,30);
 SPR.milites=comp([[SPR.miles,0,0],[SPR.miles,11,0],[SPR.miles,22,0]],39,30);
 SPR.faber=comp([[SPR.faberB,0,0],[SPR.hammer,9,6]],14,20);
 SPR.fabri=comp([[SPR.faber,0,0],[SPR.faber,11,0]],25,20);
+Object.assign(SPR,{
+  lucerna:mk([".....y....","....yoy...",".....o....","..LLLLLLL.","LLlllllllL",".LLLLLLLL."]),
+  fax:mk([".y.","yoy","ooo",".b.",".b.",".b.",".b.",".B."]),
+  scutum:mk([".rrrrrrr.","rrrrrrrrr","rryrrryrr","rrryryrrr","rrrryrrrr","rrryYyrrr","rrrryrrrr","rrryryrrr","rryrrryrr","rrrrrrrrr",".rrrrrrr."]),
+  scutumH:mk([".rrrrrrrrrrr.","rryrrrrrrryrr","rrrrryYyrrrrr","rryrrrrrrryrr",".rrrrrrrrrrr."]),
+  testudo:mk(["........BBBBBB......","......BbbYbbYbB.....",".....BbYbbbbbbYbB...","....BbbbbYbbYbbbbB..",".nn.BbYbbbbbbbbYbbB.","nknnBBBBBBBBBBBBBBBB",".nnn.nn.nn...nn.nn..","......nn.nn..nn.nn.."]),
+  chariot:mk(["yy............","yry...........","yrry..........","yrrry.........","yrrrryyyyyyy..","yrrrrrrrrrrry.",".yyyyyyyyyyyy.","....BBBB......","...BbbbbB.....","..BbBbbBbB....","..BbbBBbbB....","..BbBbbBbB....","...BbbbbB.....","....BBBB......"])
+});
+SPR.currus=comp([[SPR.equus,0,4],[SPR.chariot,17,4]],33,20);
+SPR.rival=comp([[SPR.inimicus,20,0],[SPR.currus,0,10]],33,30);
 
 /* ---------- drawing helpers ---------- */
 function R(c,x,y,w,h){G.fillStyle=P(c);G.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -255,6 +265,17 @@ function dIgnis(e,x,y,t){const f=Math.floor((t||0)/100)%3;R('B',x+1,y+12,10,2);d
 function dCloud(e,x,y,t){t=t||0;disc('#4b5163',x+10,y+8,7);disc('#4b5163',x+22,y+6,9);disc('#4b5163',x+34,y+8,7);R('#4b5163',x+4,y+8,36,7);R('#5e6578',x+14,y+2,10,2);
   G.fillStyle='rgba(190,220,255,.85)';for(let i=0;i<14;i++){const ry=(t*.12+i*13)%16;G.fillRect(Math.round(x+4+i*2.6),Math.round(y+15+ry),1,3)}
   if((t%2200)<80){R('y',x+20,y+15,2,6);R('y',x+18,y+20,2,6)}}
+function dLuna(e,x,y){disc('#f6f1d0',x+7,y+7,6);disc('#e3dcb4',x+5,y+5,1);disc('#e3dcb4',x+9,y+9,1);R('#e3dcb4',x+9,y+4,1,1)}
+function dSol(e,x,y,t){const a=(t||0)/900;for(let i=0;i<8;i++){const an=a+i*Math.PI/4;R('#ffd24a',x+9+Math.round(Math.cos(an)*9),y+9+Math.round(Math.sin(an)*9),2,2)}disc('#ffb02a',x+9,y+9,6);disc('#ffe066',x+9,y+9,4);R('#fff7c8',x+7,y+6,2,1)}
+function dLutum(e,x,y){R('#6a4626',x+3,y+2,24,3);R('#6a4626',x+1,y+3,28,2);R('#7d5532',x+6,y+1,16,1);R('#8c6a44',x+8,y+3,4,1);R('#8c6a44',x+18,y+2,3,1)}
+let DK=null;
+function darkness(lights,alpha){
+  if(!DK){DK=document.createElement('canvas');DK.width=W;DK.height=H}
+  const g=DK.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle=`rgba(6,4,12,${alpha})`;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='destination-out';
+  for(const [x,y,r] of lights){const gr=g.createRadialGradient(x,y,r*.35,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  G.drawImage(DK,0,0);
+}
 function house(x,y,w,h,roof){for(let i=0;i<5;i++)R(roof,x+4-i,y+i,w-8+2*i,1);R('#efe6d0',x,y+5,w,h-5);R('#3a2a1a',x+3,y+9,3,3);R('B',x+w-6,y+h-7,3,7)}
 function dBuilding(e,x,y){
   const s=e.style;
@@ -313,12 +334,19 @@ N('pons','bridge','l',{draw:dPons,w:48,h:18,isNew:1});
 N('saxum','rock','t',{spr:'saxum',isNew:1});
 N('arbor','tree','t',{draw:dArbor,w:26,h:38,isNew:1});
 N('mus','mouse','a',{spr:'mus',say:'Squeak!',isNew:1});
+N('luna','moon','t',{draw:dLuna,w:15,h:15,fly:8,art:'The',isNew:1});
+N('sol','sun','t',{draw:dSol,w:20,h:20,fly:4,art:'The',isNew:1});
+N('scutum','shield','t',{spr:'scutum',isNew:1});
+N('testudo','tortoise','a',{spr:'testudo',sc:2,isNew:1});
+N('lucerna','lamp','t',{spr:'lucerna',isNew:1});
+N('currus','chariot','t',{spr:'currus',isNew:1});
+N('lutum','mud','t',{draw:dLutum,w:30,h:6,art:'Some',isNew:1});
 const CAT_ORDER=[['p','Personae','people'],['a','Animalia','animals'],['l','Loca','places'],['t','Res','things']];
 const art=n=>n.art||(/^[aeiou]/i.test(n.en)?'An':'A');
 
 /* accusatives & other known words */
 const ACC={};
-const ACC3={leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem'};
+const ACC3={leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',testudo:'testudinem',sol:'solem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem'};
 for(const w in NB){let a=ACC3[w];if(!a&&w.endsWith('a'))a=w+'m';if(!a&&w.endsWith('us'))a=w.slice(0,-2)+'um';if(a&&a!==w)ACC[a]=w}
 const OTHER={};
 const addO=(s,kind)=>s.split('|').forEach(p=>{const [a,b]=p.split(':');OTHER[a]=[b,kind]});
@@ -430,6 +458,58 @@ const BG={
     R('y',150,26,26,42);R('Y',152,28,22,38);R('r',154,32,18,22);disc('y',163,26,5);R('r',162,24,3,3);
     R('y',146,48,4,20);R('y',176,48,4,20);R('r',150,54,26,6);R('R',150,59,26,1);
   },
+  nox(S,t){
+    bands(['#0b1030','#141d46','#22305e','#2e3f70'],0,58);
+    for(let i=0;i<40;i++){const x=(i*47)%W,y=(i*23)%50;if(((t/500)+i)%7>1)R(i%5?'#cfd8ff':'#fff7c8',x,y,1,1)}
+    for(let x=0;x<W;x++){const h=46+Math.round(Math.sin(x*.05+1)*5);R('#1d3a3a',x,h,1,70-h)}
+    for(let i=0;i<10;i++)disc('#163024',i*22+(i*13)%9,58-(i%3)*3,8);
+    R('#1b3a26',0,60,W,48);
+    R('#3a3a2a',0,82,W,12);R('#2e2e20',0,82,W,1);R('#2e2e20',0,93,W,1);
+    for(let i=0;i<8;i++)R('#4a2020',158-i,40+i,28+2*i,1);R('#3a2a2a',152,48,40,34);R('#ffcf5a',158,56,8,7);R('#ffcf5a',178,56,8,7);R('#2a1a1a',168,66,8,16);
+    for(let x=0;x<146;x+=12)R('#4a3a28',x,70,2,12);R('#4a3a28',0,72,146,1);R('#4a3a28',0,76,146,1);
+    for(let i=0;i<6;i++){const x=((i*61+Math.sin(t/700+i)*12)%W+W)%W,y=66+Math.sin(t/500+i*2)*8+(i%3)*8;if(Math.floor(t/300+i)%3)R('#e6ff7a',x,y,1,1)}
+    for(let i=0;i<14;i++){const x=(i*41)%W,y=97+(i*7)%9;R('#163024',x,y,1,2);R('#163024',x+2,y-1,1,3)}
+  },
+  pompeii(S,t){
+    const k=S.erupt||0;
+    bands(['#5a7fb8','#8aa8d0','#c9c0b0'].map((c,i)=>mix(c,['#2a1414','#5a2416','#b24a22'][i],k)),0,64);
+    for(let x=0;x<130;x++){const top=Math.round(22+Math.abs(x-62)*.62+Math.sin(x*.3));R(mix('#6a6058','#3a2a26',k),x,top,1,70-top)}
+    if(S.cork){R('#8a5a2b',54,16,16,6);R('#6a4020',54,21,16,1)}
+    if(k>.05){disc('#ff6a1e',62,22,Math.round(5*k)+Math.floor(t/120)%2);R('#ffd24a',58,21,8,2);
+      for(let i=0;i<3;i++){const lx=[52,62,72][i];for(let y=25;y<52;y+=2)R(y%4?'#ff6a1e':'#c43a14',lx+Math.round((y-25)*(i-1)*.5),y,2,2)}
+      G.globalAlpha=Math.min(1,k*1.5);for(let i=0;i<9;i++){const p=((t/1800)+i/9)%1;disc(mix('#7a6e6a','#2a2424',p),62+Math.sin(i*2.3+t/900)*6+p*30,20-p*26,Math.round(3+p*9))}G.globalAlpha=1}
+    else for(let i=0;i<3;i++){const p=((t/3000)+i/3)%1;G.globalAlpha=.5*(1-p);disc('#d8d0ca',62+p*12,18-p*16,Math.round(2+p*5));G.globalAlpha=1}
+    R(mix('#3a7ac4','#3a2a40',k*.5),130,58,62,30);for(let x=134;x<192;x+=9)R('#9fd0f2',x+((t/80)%9),62+((x/9)%3)*6,4,1);
+    R('B',172,42,2,20);R('w',166,44,13,11);R('r',166,48,13,2);for(let i=0;i<4;i++)R(i?'b':'y',160+i,62+i,24-2*i,1);
+    house(2,52,26,32,'r');house(26,44,30,40,'R');house(58,56,22,28,'r');house(82,48,28,36,'R');house(112,54,22,30,'r');
+    R('m',138,40,6,44);R('M',142,40,2,44);R('m',136,38,10,3);
+    R('#9d9184',0,84,W,24);for(let y=86;y<H;y+=5)for(let x=(y%2)*4;x<W;x+=9)R('#877b6e',x,y,6,1);
+    R('#a88f63',156,84,36,5);R('#8a7450',156,89,36,1);for(let px=160;px<192;px+=10)R('#6b5a40',px,90,3,18);
+  },
+  spelunca(S,t){
+    R('#2a2230',0,0,W,H);for(let i=0;i<40;i++)R(i%2?'#332a3a':'#231c2a',(i*53)%W,(i*29)%80,6+(i%4)*3,2+(i%3));
+    for(let i=0;i<16;i++){const x=6+i*12+(i*7)%5,l=6+(i*13)%14;for(let y=0;y<l;y++){const w=1+Math.floor((l-y)/4)*2;R(y<l-3?'#3d3346':'#4a405a',x-Math.floor(w/2),y,w,1)}}
+    for(let x=0;x<W;x++){let pit=false;for(const [a,b] of S.pits||[])if(x>=a&&x<b)pit=true;if(pit)R('#05030a',x,90,1,H-90);else{R('#5a5064',x,90,1,2);R('#3a3242',x,92,1,H-92)}}
+    for(const [a,b] of S.pits||[]){R('#1a1420',a-1,90,1,18);R('#1a1420',b,90,1,18)}
+    for(let i=0;i<6;i++){const x=(i*37+11)%W;R('#7fd4ff',x,88,1,2);R('#a8e6ff',x+1,87,1,1)}
+    for(let i=0;i<4;i++){const x=20+i*45,p=((t/900)+i*.3)%1;R('#8fd4ff',x,Math.round(p*86),1,2)}
+  },
+  circus(S,t){
+    bands(['#6fbcea','#9bd2f2'],0,10);
+    for(let r=0;r<5;r++){const y=6+r*7;R(r%2?'#c9b48a':'#d9c7a0',0,y,W,7);for(let x=(r*3)%5;x<W;x+=5){const c=['r','u','y','n','w','p','o'][(x*7+r*3)%7],b=S.race===1?Math.floor((t/120+x)%2):0;R(c,x,y+2-b,3,3);R('s',x+1,y-b,1,2)}}
+    R('v',84,8,24,10);R('y',84,8,24,2);R('#a88f63',0,41,W,3);for(let x=4;x<W;x+=16)R('#8a7450',x,44,3,8);
+    R('#d8b878',0,52,W,56);for(let i=0;i<30;i++)R('#c9a464',(i*37)%W,58+(i*13)%48,3,1);
+    R('#b3ab98',0,52,W,5);R('m',0,51,W,1);R('m',94,20,5,32);R('M',97,20,2,32);R('m',95,17,3,3);for(const ex of [30,150]){R('m',ex,40,8,12);disc('y',ex+4,38,3)}
+    R('w',44,60,2,36);R('w',178,60,2,36);for(let y=60;y<96;y+=4)R('k',179,y,1,2);
+  },
+  rus(S,t){
+    bands(['#7cc4ef','#a6d8f3','#d4edf8'],0,54);disc('#fff0a0',150,14,6);cloud((40+t/170)%260-30,12);
+    for(let x=0;x<W;x++){const h=46+Math.round(Math.sin(x*.045+3)*4);R('#86b86e',x,h,1,62-h)}
+    R('#6aa84f',0,60,W,48);for(let i=0;i<24;i++){const x=(i*41)%W,y=66+(i*11)%40;R('N',x,y,1,2);if(i%4===0)R('y',x+1,y-1,1,1)}
+    for(let i=0;i<10;i++)R(i%2?'r':'R',24-i*2,30+i,4+4*i,1);R('#b8352a',2,40,44,36);R('#8a241c',2,40,44,2);R('w',14,52,20,24);R('#8a241c',16,54,16,22);for(let i=0;i<16;i++){R('w',16+i,54+i*1.35,2,2);R('w',30-i,54+i*1.35,2,2)}
+    disc('#e9c25a',170,70,12);R('#e9c25a',158,70,25,10);for(let i=0;i<8;i++)R('#c9a03a',160+i*3,64+(i%3)*4,1,6);
+    R('#c9a46a',0,84,W,12);R('#b48d55',0,84,W,1);R('#b48d55',0,95,W,1);
+  },
   villa(S,t){
     const k=S.dusk||0;
     bands(['#8fd0f5','#bfe5f7','#fbe3b8'].map((c,i)=>mix(c,['#2e2550','#8e4466','#f0924f'][i],k)),0,58);
@@ -446,6 +526,22 @@ const BG={
   }
 };
 const FG={
+  pompeii(S,t){
+    for(const r of S.rocks||[]){if(!r.land){const k=Math.max(0,Math.min(1,(r.y+8)/92));G.fillStyle=`rgba(0,0,0,${.15+.35*k})`;G.fillRect(Math.round(r.x-2-3*k),90,Math.round(4+6*k),2);
+        for(let j=1;j<4;j++)R(j%2?'#ff8a1e':'#7a5a50',r.x-1+(j%3)-1,r.y-3*j,1,2);disc('#3a2a26',r.x,r.y+3,3);R('#ff8a1e',r.x-1,r.y+2,2,2);R('#ffd24a',r.x,r.y+2,1,1)}
+      else{G.globalAlpha=Math.max(0,1-r.age/45);disc('#4a3a36',r.x,87,3);R('#2a1e1a',r.x-3,90,7,1);G.globalAlpha=1}}
+    const o=S.ents.obj;if(S.cover==='obj'&&o&&o.vis&&o.noun==='milites'){for(let i=0;i<5;i++){R('r',o.x-1+i*8,o.y-2,10,4);R('y',o.x+3+i*8,o.y-1,2,2);R('R',o.x-1+i*8,o.y+2,10,1)}}
+  },
+  spelunca(S,t){
+    if(S.lit>=1||S.bolt)return;
+    const L=[],h=S.ents.hero;if(h&&h.vis)L.push([h.x+6,h.y+10,11]);
+    for(const k in S.ents){const e=S.ents[k];if(e.vis&&e.light)L.push([e.x+ew(e)/2,e.y+3,e.light+Math.sin(t/90+k.length)*1.5])}
+    const c=S.ents.corona;if(c&&c.vis)L.push([c.x+6,c.y+4,9]);
+    darkness(L,S.thumb?.55:Math.max(0,.97-.97*(S.lit||0)));
+    G.globalCompositeOperation='lighter';for(const [x,y,r] of L){if(r<20)continue;const gr=G.createRadialGradient(x,y,1,x,y,r*.8);gr.addColorStop(0,'rgba(255,150,40,.22)');gr.addColorStop(1,'rgba(255,150,40,0)');G.fillStyle=gr;G.beginPath();G.arc(x,y,r*.8,0,7);G.fill()}G.globalCompositeOperation='source-over';
+    const g=S.guide&&S.ents[S.guide];if(g&&g.vis){const ex=g.flip?g.x+9:g.x+2;R('#ffe066',ex,g.y+3,1,1);R('#ffe066',ex+2,g.y+3,1,1)}
+  },
+  rus(){for(const x of [2,14,26,38,46])R('B',x,76,3,16);R('b',2,79,47,2);R('b',2,85,47,2);R('#5a3418',2,81,47,1)},
   schola(){R('b',26,78,60,10);R('B',26,78,60,1);R('B',26,87,60,1);R('B',28,88,3,8);R('B',81,88,3,8);R('m',40,75,10,3);R('k',42,76,6,1)},
   forum(){R('f',116,76,72,2);R('b',116,78,72,10);R('B',116,78,72,1);R('B',116,87,72,1);R('B',120,88,3,8);R('B',181,88,3,8);for(let x=124;x<180;x+=10)R('#9a6136',x,80,6,5)},
   mare(S,t){const k=S.storm||0;for(let x=-14;x<W;x+=14)R(mix('#7fc0ef','#8a99b8',k),x+((t/50)%14),73+Math.round(Math.sin((x+t/150)*.4)*(1+k*2)),6,1)},
@@ -835,6 +931,211 @@ const SCENES=[
   bow:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',110,e.y,900);await A.say('obj','Salve, frater rex!',1100);await A.say('rex','Frater?!',700)},
   enemy:async(A,e)=>{await A.walk('obj',110,e.y,800);await A.say('obj','Ha! Ha!',800);A.shake(3);await A.say('rex','Grrr!',800);await A.walk('obj',-40,e.y,900);A.hide('obj')},
   scareKing:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',130,e.y,900);await A.say('rex','AAAH!',800);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,1000);A.hide('obj')}
+ }},
+{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
+ goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
+ setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
+ intro:async A=>{await A.say('lupus','Grrr… Auuu!',1200)},
+ tick(S,dt){const L=S.ents.lupus;if(!L||!L.vis||!L.pat)return;L.x+=L.dir*.55*dt;if(L.x<=64){L.x=64;L.dir=1}if(L.x>=134){L.x=134;L.dir=-1}L.flip=L.dir>0?1:0;L.walking=1;
+  const h=S.ents.hero;if(h&&!dead&&!busy){const d=Math.abs(h.x+6-(L.x+10));if(d<44&&!S.growl){S.growl=1;bubble(L,'Grrr…',700)}if(d>64)S.growl=0}},
+ hints:['An animal that guards sheep','Something a hungry wolf would eat','Something wolves are afraid of'],
+ secret:'luna',secretHint:'What does a wolf love to sing to at night?',
+ rules:[
+  ['canis','s','The sheepdog races at the wolf, barking. The wolf runs off into the night!','dogChase'],
+  ['cibus panis','s','You put down the food. The wolf gobbles it up… and falls fast asleep.','feed'],
+  ['porcus','s','The wolf spots the pig and chases it far away. (Don’t worry — pigs are fast!)','chasePig'],
+  ['ignis','s','A crackling fire! Wolves hate fire — it backs away into the dark.','fire'],
+  ['gladius','s','You grab the sword and charge — the wolf runs for its life!','grab'],
+  ['agricola miles milites','s','{X} chases the wolf away with a big stick!','charge'],
+  ['leo','s','ROAR! The wolf takes one look at the lion and bolts.','lionScare'],
+  ['tempestas','s','KA-BOOM! The wolf is scared of thunder and runs back to its den.','thunder'],
+  ['manus','s','A giant hand scoops up the wolf and carries it off over the hills.','lift'],
+  ['luna','s','The full moon rises. The wolf sits, howls “AUUUU!” and trots off up the hill to sing to it.','howl'],
+  ['lupus','f','Another wolf! They howl together… then the new one trots off. The first one keeps pacing.','duet'],
+  ['equus','f','The horse sees the wolf and gallops off — without you!','bolt'],
+  ['fabula','f','“Lupus in fabula!” Speak of the wolf, and here he is… still pacing.','stay'],
+  ['felis mus','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
+  ['aqua','f','The wolf laps up the water. Refreshed, it keeps pacing.','drink'],
+  ['saxum','f','You can’t throw rocks at animals!','stay'],
+  ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay']
+ ],
+ anims:{
+  dogChase:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',L.x-16,e.y,600);await A.say('obj','BAU! BAU!',600);A.shake(2);L.flip=1;await A.say('lupus','Kaii!',400);A.walk('lupus',240,L.y,900);await A.walk('obj',230,e.y,1000);A.hide('obj');A.hide('lupus')},
+  feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents.lupus.vis&&Math.abs(d.x+ew(d)/2-(S.ents.lupus.x+10))<60,run:async A=>{const L=stopW(A),d=A.S.lastDrop,fx=d.x+ew(d)/2;L.flip=fx>L.x+10?1:0;await A.say('lupus','Snif snif…',600);await A.walk('lupus',L.flip?fx-18:fx-2,L.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say('lupus','Mmm!',600);A.set('lupus',{zzz:1});await A.wait(400);await A.done('Tiptoe past the sleeping wolf!')}});return {pend:'Pick up the food (Space), carry it toward the wolf and put it down — but don’t get too close!'}},
+  chasePig:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.say('obj','Oink?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
+  fire:async(A)=>{await A.wait(400);const L=stopW(A);await A.say('lupus','Kaii!',600);L.flip=1;await A.walk('lupus',240,L.y,1000);A.hide('lupus')},
+  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&Math.abs(cx-(S.ents.lupus.x+10))<30,run:async A=>{const L=stopW(A);A.flash();A.shake(5);A.burst(L.x+10,L.y+4,'w',14);await A.say('lupus','Kaii!',500);L.flip=1;await A.walk('lupus',240,L.y,800);A.hide('lupus');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the wolf!'}},
+  charge:async(A,e)=>{const L=stopW(A);await A.walk('obj',Math.max(e.x,L.x-ew(e)-6),e.y,600);A.shake(4);A.burst(L.x+6,L.y+4,'w',12);await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,900);await A.say('obj','Abi!',700);A.hide('lupus')},
+  lionScare:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',e.x+14,e.y,400);A.shake(5);await A.say('obj','ROAR!',700);L.flip=1;await A.say('lupus','Kaii!',400);await A.walk('lupus',240,L.y,800);A.hide('lupus')},
+  thunder:async(A,e)=>{const L=stopW(A);await A.tw(e,{x:L.x-14},600);A.flash();A.shake(6);A.sfx('no');await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,800);await A.wait(500);await A.tw(e,{x:230},700);A.hide('obj');A.hide('lupus')},
+  lift:async(A,e)=>{const L=stopW(A);A.set('obj',{vflip:1});await A.tw(e,{x:L.x-4,y:L.y-26},500);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},800),A.tw('lupus',{y:-36},800)]);A.hide('lupus');A.hide('obj')},
+  howl:async(A,e)=>{await A.tw(e,{x:140,y:6},900);const L=stopW(A);L.flip=1;await A.wait(300);await A.say('lupus','AUUUUU!',1200);await A.walk('lupus',240,L.y-8,1200);A.hide('lupus')},
+  duet:async(A,e)=>{A.set('obj',{flip:1});await A.say('obj','Auuu!',700);await A.say('lupus','Auuu!',700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,900);A.hide('obj')},
+  bolt:async(A,e)=>{await A.say('obj','Hiii!',600);A.shake(2);await A.walk('obj',-50,e.y,700);A.hide('obj')},
+  hideBehind:async(A,e,n)=>{if(n.say)await A.say('obj',n.say,600);await A.walk('obj',Math.max(0,A.E('hero').x-10),e.y,500)},
+  drink:async(A,e)=>{const L=A.E('lupus');await A.tw(e,{x:Math.max(e.x,L.x-12)},500);A.hide('obj');await A.say('lupus','Slurp!',700)}
+ }},
+{id:'vesuvius',la:'Vesuvius',en:'Escape the falling rocks',bg:'pompeii',ground:90,spawn:20,
+ goal:'Vesuvius is erupting! Rocks are raining down on Pompeii. Get to the harbour without getting bonked!',
+ setup(S){S.erupt=1;S.rocks=[];S.rt=0;S.rn=0;S.cover=null;S.ents={hero:ent({spr:'hero',x:4,y:72}),corona:ent({spr:'corona',x:174,y:81,glint:1})}},
+ intro:async A=>{A.shake(6);A.flash();A.sfx('no');await A.say('hero','Eheu! Vesuvius!',1200)},
+ tick(S,dt){const h=S.ents.hero;
+  if(S.cover){const c=S.ents[S.cover];if(c&&c.vis&&h){c.x=h.x+HW/2-ew(c)/2;c.flip=S.coverFlip?(h.flip?0:1):h.flip;c.walking=h.walking}}
+  if(S.erupt>.5){S.rt+=dt;if(S.rt>=15){S.rt=0;S.rn++;let x=34+Math.random()*152;
+    if(h&&S.rn%3===0&&h.x+6>30){const dir=(K.r?1:0)-(K.l?1:0);x=h.x+6+dir*(S.mount?1.5:1.05)*36}
+    if(x>=32&&x<=188)S.rocks.push({x,y:-8,vy:1.1,land:0,age:0})}}
+  for(let i=S.rocks.length-1;i>=0;i--){const r=S.rocks[i];
+   if(!r.land){r.vy+=.06*dt;r.y+=r.vy*dt;if(r.y>=84){r.y=84;r.land=1;burst(r.x,90,'G',5);
+     if(h&&h.vis&&!busy&&!dead&&!solvedNow&&Math.abs(h.x+6-r.x)<9){if(holding('scutum')||S.cover){burst(r.x,h.y-3,'y',8);sfx('tap')}else die('squash')}}}
+   else if((r.age+=dt)>45)S.rocks.splice(i,1)}},
+ hints:['Something to hold over your head','Roman soldiers have a famous trick','Something that could stop a volcano'],
+ secret:'testudo',secretHint:'What do Roman soldiers call their shield-roof?',
+ rules:[
+  ['scutum','s','A big Roman shield! Hold it over your head and the rocks bounce right off.','shield'],
+  ['milites','s','“Testudo!” The soldiers lock their shields into a roof over your head.','cover'],
+  ['testudo','s','A giant tortoise! You crawl under its shell and shuffle along.','cover'],
+  ['tempestas','s','A huge rainstorm pours down on the volcano. Hissss… the eruption stops!','rainStop'],
+  ['mare','s','The sea pours over the volcano. HISSSSS! The eruption stops.','seaStop'],
+  ['manus','s','A giant hand pushes a cork into the volcano. Pop! No more rocks.','cork'],
+  ['miles','f','One soldier can only hold his shield over his own head. No room for you!','solo'],
+  ['navis','f','A ship! But it’s stuck in the street. Ships need water.','stay'],
+  ['equus','f','The horse is far too scared of the rocks to move.','stay'],
+  ['arbor','f','You hide under the tree… and it catches fire. Not a good umbrella!','burnTree'],
+  ['aqua','f','A cup of water against a volcano? Nice try.','fizz'],
+  ['saxum','f','More rocks! Just what Pompeii needed.','moreRock'],
+  ['ignis','f','More fire? The volcano has plenty.','stay'],
+  ['gladius','f','You can’t fight a volcano with a sword!','stay'],
+  ['avis','f','The bird flies far away from the volcano. Smart bird.','flyAway']
+ ],
+ anims:{
+  shield:async(A,e)=>{e.grab=1;A.trig({test:()=>holding('scutum'),run:async A=>{await A.say('hero','Bene!',500);await A.done('Keep the shield over your head and run to the harbour!')}});return {pend:'Quick! Press Space to pick up the shield and hold it over your head!'}},
+  cover:async(A,e,n)=>{const t=n.la==='testudo';A.set('obj',{z:t?2:.9});A.trig({test:(S,h,cx)=>Math.abs(cx-(e.x+ew(e)/2))<10,run:async A=>{A.S.cover='obj';A.S.coverFlip=t?1:0;await A.say('obj',t?'…':'Testudo!',800);await A.done(t?'Shuffle to the harbour under the shell!':'March to the harbour under the shields!')}});return {pend:t?'Crawl under the tortoise’s shell!':'Walk in between the soldiers!'}},
+  rainStop:async(A,e)=>{await A.tw(e,{x:40,y:4},700);await A.wait(900);await A.tw(A.S,{erupt:0},1200);A.S.erupt=0;await A.say('hero','Euge!',700);await A.tw(e,{x:230},800);A.hide('obj')},
+  seaStop:async(A)=>{await A.tw(A.S,{flood:1.3},900);await A.tw(A.S,{erupt:0},700);A.S.erupt=0;await A.tw(A.S,{flood:0},900)},
+  cork:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:48,y:-8},700);A.S.cork=1;A.shake(4);A.sfx('pop');await A.tw(A.S,{erupt:0},700);A.S.erupt=0;await A.tw(e,{y:-70},500);A.hide('obj')},
+  solo:async(A,e)=>{await A.walk('obj',e.x+12,e.y,400);await A.say('obj','Meum scutum est!',1000)},
+  burnTree:async(A,e)=>{for(let i=0;i<4;i++){A.burst(e.x+13,e.y+8,i%2?'#ff8a1e':'y',8);await A.wait(250)}A.burst(e.x+13,e.y+14,'G',18);A.hide('obj')},
+  fizz:async(A,e)=>{await A.tw(e,{x:58,y:16},600);A.burst(62,20,'c',10);A.hide('obj');A.burst(62,18,'G',8)},
+  moreRock:async(A,e)=>{await A.tw(e,{x:60,y:-20},500);A.hide('obj');for(let i=0;i<6;i++)A.S.rocks.push({x:40+Math.random()*140,y:-8-i*10,vy:1.1,land:0,age:0});await A.wait(900)},
+  flyAway:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:220,y:0},1200);A.hide('obj')}
+ }},
+{id:'spelunca',floor:(S,cx)=>{for(const [a,b] of S.pits||[])if(cx>a+3&&cx<b-3)return null;return S.gy},fall:'fall',la:'Spelunca',en:'Cross the dark cave',bg:'spelunca',ground:88,spawn:24,
+ goal:'The golden wreath is at the back of a pitch-black cave — and the floor is full of holes. Find a way to see!',
+ setup(S){S.lit=0;S.bolt=0;S.guide=null;S.pits=[[46,16],[90,18],[134,16]].map(([x,w])=>{const o=Math.round(Math.random()*8-4);return [x+o,x+o+w]});S.ents={hero:ent({spr:'hero',x:4,y:70}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
+ intro:async A=>{await A.say('hero','Quam obscurum!',1200)},
+ tick(S,dt){const c=S.guide&&S.ents[S.guide],h=S.ents.hero;if(!c||!h||!c.vis)return;const tx=Math.min(176,h.x+24);if(Math.abs(tx-c.x)>1){const v=Math.sign(tx-c.x)*Math.min(1.3*dt,Math.abs(tx-c.x));c.x+=v;c.flip=v>0?1:0;c.walking=1}else c.walking=0;
+  let over=false;for(const [a,b] of S.pits)if(c.x+6>a&&c.x+6<b)over=true;c.y=S.cy0-(over?7:0)},
+ hints:['Something that gives light','Something you can carry','An animal that can see in the dark'],
+ secret:'felis',secretHint:'Who can see in the dark?',
+ rules:[
+  ['lucerna','s','A little oil lamp! Its warm light shows the way.','lamp'],
+  ['ignis','s','You make a torch from the fire. Now you can see!','torch'],
+  ['sol','s','A tiny sun floats into the cave and lights up every corner!','sun'],
+  ['manus','s','A giant hand carries you safely over the dark holes.','carry'],
+  ['felis','s','Cats can see in the dark! Its glowing eyes light the way.','catGuide'],
+  ['luna','f','The moon is lovely… but it can’t shine through solid rock.','stay'],
+  ['tempestas','f','Lightning flashes outside! For a moment you can see the holes… then it’s dark again.','lightning'],
+  ['pons scala via terra','f','That fills one hole… but there are more somewhere in the dark!','oneHole'],
+  ['saxum','f','You drop the rock into the dark… plink… plonk… plunk. Those holes are DEEP.','deep'],
+  ['avis','f','The bird flaps around in the dark and bonks into the wall.','bonkBird'],
+  ['canis','f','The dog sniffs the darkness and whimpers. It doesn’t want to go in either.','stay'],
+  ['liber epistula','f','It’s too dark to read!','stay'],
+  ['aqua','f','Drip, drip. The cave has plenty of water already.','stay']
+ ],
+ anims:{
+  lamp:async(A,e)=>{e.light=38;e.grab=1;A.trig({test:()=>holding('lucerna'),run:async A=>{await A.done('Carry the lamp and jump over the holes!')}});return {pend:'Press Space to pick up the lamp and carry it!'}},
+  torch:async(A,e)=>{e.light=26;await A.wait(300);const t=A.add('torch',{spr:'fax',noun:'ignis',x:e.x+16,y:80,grab:1,light:38,z:1.2});A.burst(t.x+2,t.y,'y',8);A.trig({test:()=>holding('ignis'),run:async A=>{await A.done('Carry the torch and jump over the holes!')}});return {pend:'Press Space to pick up the torch!'}},
+  sun:async(A,e)=>{await A.tw(e,{x:86,y:2},700);await A.tw(A.S,{lit:1},800);return {go:'Now you can see the holes — jump over them!'}},
+  carry:async(A,e)=>{await A.tw(e,{x:18,y:89},500);A.plat({id:'obj',l:-2,r:26,dy:-19,carry:1,x0:18,x1:148});return {go:'Step onto the giant hand and it will carry you across!'}},
+  catGuide:async(A,e)=>{e.light=24;A.S.cy0=e.y;A.S.guide='obj';await A.say('obj','Miau!',700);return {go:'Follow the cat’s glowing eyes and jump over the holes!'}},
+  lightning:async(A,e)=>{A.hide('obj');for(let i=0;i<3;i++){A.S.bolt=1;A.flash();A.sfx('no');await A.wait(160);A.S.bolt=0;await A.wait(700)}},
+  oneHole:async(A,e)=>{const [a,b]=A.S.pits[0];await A.tw(e,{x:(a+b)/2-ew(e)/2,y:70},500);A.burst((a+b)/2,88,'w',12);A.sfx('pop');A.hide('obj');A.S.pits.shift();await A.wait(400)},
+  deep:async(A,e)=>{const [a,b]=A.S.pits[0];await A.tw(e,{x:(a+b)/2-5,y:80},400);await A.tw(e,{y:120},500);A.hide('obj');for(const m of ['plink…','plonk…','plunk.']){A.sfx('tap');await A.say('hero',m,600)}},
+  bonkBird:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:70,y:12},700);A.shake(2);A.sfx('no');await A.say('obj','Piu?!',600);await A.tw(e,{x:-30,y:30},700);A.hide('obj')}
+ }},
+{id:'circus',la:'Circus',en:'Win the chariot race',bg:'circus',ground:92,spawn:24,
+ goal:'Race day at the Circus Maximus! Beat the rival charioteer to the golden wreath. The race starts when you cross the white line.',
+ setup(S){S.race=0;S.rStop=0;S.snag=0;S.ents={rival:ent({spr:'rival',x:2,y:58,flip:1,z:.8}),hero:ent({spr:'hero',x:4,y:74}),corona:ent({spr:'corona',x:174,y:83,glint:1})}},
+ intro:async A=>{await A.say('rival','Ha! Vincam!',1200)},
+ tick(S,dt){const r=S.ents.rival,h=S.ents.hero;if(!r||!h)return;
+  if(!S.race&&h.x+6>=44&&!busy&&!dead){S.race=1;bubble(r,'Ite!',700);showCard('Ite!','go!',900);sfx('jump')}
+  if(S.race===1&&r.vis&&!S.rStop){r.x+=1.3*dt;r.walking=1;
+   if(S.snag&&r.x+ew(r)>=S.snag){S.rStop=1;r.walking=0;A0snag(S)}}
+  else if(r.walking&&S.rStop)r.walking=0;
+  if(S.race===1&&r.vis&&!S.rStop&&r.x+ew(r)>=180&&!busy&&!dead&&!solvedNow){S.race=2;r.walking=0;die('lose')}},
+ hints:['Something fast to ride','Something that would block the track','Something tasty for the rival’s horse'],
+ secret:'currus',secretHint:'What do real racers stand in?',
+ rules:[
+  ['equus','s','A fast horse! Jump on and gallop to the finish.','ride'],
+  ['currus','s','Your own chariot! Hop in — it’s the fastest thing in the Circus.','ride'],
+  ['saxum','s','A big rock rolls onto the track, right in your rival’s way!','block'],
+  ['porcus','s','A pig trots onto the track and sits down in your rival’s way!','block'],
+  ['cibus panis','s','You drop the snack on the track. The rival’s horse stops to eat it!','snack'],
+  ['canis leo lupus','s','{X} chases the rival’s horse — it runs off the wrong way!','spook'],
+  ['manus','s','A giant hand lifts the rival’s chariot right off the track!','liftR'],
+  ['pecunia','s','“Pecunia? Gratias!” Your rival takes the money and lets you win. Very naughty!','bribe'],
+  ['gladius','f','No swords in the Circus! A guard takes it away.','confiscate'],
+  ['avis','f','The bird flies over the finish line first. Birds don’t count.','flyWin'],
+  ['rex','f','The king waves from his box… and cheers for your rival!','stay2',{say:'Euge, auriga!',reply:'Gratias, rex!',who:'rival'}],
+  ['tempestas','f','Rain turns the track to mud — for both of you.','storm'],
+  ['via','f','A road appears… going the same way as the track.','stay'],
+  ['aqua','f','The horse has a quick drink and keeps racing.','stay'],
+  ['mus felis','f','{X} scurries across the track. The rival’s horse doesn’t even notice.','scurry']
+ ],
+ anims:{
+  ride:async(A,e,n)=>{A.set('obj',{flip:1,z:.9});const c=n.la==='currus';A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj',c?1.8:1.5);await A.done(c?'Race to the wreath!':'Gallop to the wreath before your rival!')}});return {pend:c?'Walk to the chariot to hop in!':'Walk to the horse to hop on!'}},
+  block:async(A,e,n)=>{const r=A.E('rival'),x=Math.min(150,Math.max(112,r.x+ew(r)+24)),pig=n.la==='porcus';A.set('obj',{z:.85});
+   if(pig){A.set('obj',{flip:1});await A.walk('obj',x,79,800);await A.say('obj','Oink!',500)}else{await A.tw(e,{x,y:40},400);await A.tw(e,{y:80},300);A.burst(x+5,87,'b',10);A.shake(2);A.sfx('pop')}
+   A.S.snag=x;A.S.snagKind=pig?'pig':'rock';return {go:'Now race to the wreath!'}},
+  snack:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&d.x+ew(d)/2>S.ents.rival.x+ew(S.ents.rival),run:async A=>{const d=A.S.lastDrop;await A.tw(d,{y:80},250);d.z=.85;A.S.snag=d.x;A.S.snagKind='food';A.S.snagFood=d;await A.done('Now race to the wreath!')}});return {pend:'Pick up the snack (Space) and drop it on the track ahead of your rival!'}},
+  spook:async(A,e,n)=>{const r=A.E('rival');A.S.rStop=1;r.walking=0;A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,r.x+ew(r)-10),e.y,500);if(n.say)await A.say('obj',n.say.toUpperCase(),600);A.set('rival',{flip:0});await A.say('rival','Eheu!',500);A.walk('rival',-60,r.y,900);await A.walk('obj',-50,e.y,1000);A.hide('obj');A.hide('rival')},
+  liftR:async(A,e)=>{const r=A.E('rival');A.S.rStop=1;r.walking=0;A.set('obj',{vflip:1});await A.tw(e,{x:r.x+2,y:r.y-26},500);A.sfx('pop');await Promise.all([A.tw(e,{y:-70},800),A.tw('rival',{y:-40},800)]);await A.say('hero','Ha ha!',600);A.hide('rival');A.hide('obj')},
+  bribe:async(A,e)=>{const r=A.E('rival');await A.tw(e,{x:r.x+20,y:r.y+14},500);A.sfx('coin');A.hide('obj');A.S.rStop=1;r.walking=0;await A.say('rival','Pecunia? Gratias!',1000)},
+  confiscate:async(A,e)=>{A.add('guard',{spr:'miles',x:200,y:62});await A.walk('guard',e.x+6,62,800);A.hide('obj');await A.say('guard','Non licet!',800);await A.walk('guard',210,62,800);A.hide('guard')},
+  flyWin:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:182,y:40},1000);await A.say('obj','Piu piu!',700);await A.tw(e,{x:220,y:0},500);A.hide('obj')},
+  scurry:async(A,e,n)=>{A.set('obj',{flip:1,z:.9});await A.walk('obj',140,80,900);if(n.say)await A.say('obj',n.say,500);await A.walk('obj',230,80,500);A.hide('obj')}
+ }},
+{id:'rus',prize:['agricola',58],la:'Porcus',en:'Catch the runaway pig',bg:'rus',ground:90,spawn:96,
+ goal:'The farmer’s pig has escaped and it’s far too fast to catch! Get it back into its pen.',
+ setup(S){const pig=ent({spr:'porcus',noun:'porcus',x:140,y:83,wt:40,tx:140});S.pig=pig;S.ents={agricola:ent({spr:'agricola',x:18,y:72}),hero:ent({spr:'hero',x:62,y:72}),porcus:pig}},
+ intro:async A=>{await A.say('agricola','Porcus meus fugit!',1300);await A.say('porcus','Oink!',700)},
+ win:async A=>{bubble(A.S.pig,'Oink…',800);await A.say('agricola','Gratias!',1000)},
+ tick(S,dt){const p=S.pig,h=S.ents.hero;if(!p||!h)return;
+  if(S.scoop&&S.mount&&!held()&&!p.held&&p.vis&&!busy&&!dead&&Math.abs(p.x+7-(h.x+6))<14&&Math.abs(p.y-S.gy-11)<14){pickUp(pid(S),h);bubble(h,'Got it!',700);setFb('Got the pig! Now carry it back to the pen and press Space to put it down.','ok');return}
+  if(!p.vis||p.held||p.calm||p.busy||dead||busy&&!p.hop)return;
+  if(p.hop){p.hop.t+=dt/28;const k=Math.min(1,p.hop.t);p.x=p.hop.x0+(p.hop.x1-p.hop.x0)*k;p.y=p.hop.y0-Math.sin(Math.PI*k)*18;if(k>=1){p.y=p.hop.y0;p.hop=null}return}
+  const d=p.x+7-(h.x+6);let v=0;
+  if(Math.abs(d)<38){const dir=d>=0?1:-1,nx=p.x+dir*1.25*dt;
+   if((nx<52||nx>W-16)&&Math.abs(d)<22){const x1=dir>0?Math.max(52,h.x-24):Math.min(W-16,h.x+HW+10);p.hop={x0:p.x,x1,y0:p.y,t:0};p.flip=x1>p.x?1:0;bubble(p,'Oink!',600);sfx('jump');return}
+   v=dir*1.25}
+  else{p.wt=(p.wt||0)-dt;if(p.wt<=0){p.wt=60+Math.random()*90;p.tx=60+Math.random()*120}if(Math.abs(p.tx-p.x)>2)v=Math.sign(p.tx-p.x)*.35}
+  if(v){p.x=Math.max(52,Math.min(W-16,p.x+v*dt));p.flip=v>0?1:0;p.walking=1}else p.walking=0},
+ hints:['Something a hungry pig would come running for','An animal that is good at herding','Something faster than a pig'],
+ secret:'lutum',secretHint:'What does every pig love to roll around in?',
+ rules:[
+  ['cibus panis','s','Snack time! The pig trots over, gobbles it up and gets very sleepy.','feed'],
+  ['lutum','s','MUD! The pig flops into it with a happy “Oink!” and won’t budge.','mud'],
+  ['canis','s','The dog rounds up the pig and herds it straight into the pen!','herd'],
+  ['manus','s','A giant hand scoops up the pig and pops it back in the pen.','pluck'],
+  ['porcus','s','Another pig trots into the pen. The runaway follows its friend home!','friend'],
+  ['equus','s','The horse is faster than the pig. Giddy up!','ride'],
+  ['agricola','f','Another farmer! Now two farmers shout “Porce!” The pig ignores them both.','stay2',{say:'Porce! Veni!',reply:'Oink!',who:'porcus'}],
+  ['puer puella filius filia','f','{X} chases the pig round and round… it’s too fast!','chase'],
+  ['lupus leo','f','The pig squeals and runs even faster! {X} wanders off.','panicPig'],
+  ['felis mus','f','{X} watches the pig run around. Not very helpful.','stay'],
+  ['clavis','f','The pen isn’t locked — the problem is the pig!','stay'],
+  ['aqua','f','The pig has a quick drink and runs off again.','stay'],
+  ['fabula','f','Pigs don’t listen to stories. Oink.','stay']
+ ],
+ anims:{
+  feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&!S.pig.held&&Math.abs(d.x+ew(d)/2-(S.pig.x+7))<80,run:async A=>{const p=A.S.pig,d=A.S.lastDrop,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;p.flip=d.x>p.x?1:0;bubble(p,'Oink?!',600);await A.walk(id,d.x+ew(d)/2-(p.flip?14:0),83,500);A.burst(d.x+4,d.y+2,'f',10);d.vis=0;await A.wait(500);sleepPig(p);penTrig(A);setFb('The pig is full and sleepy. Press Space to pick it up, then carry it to the pen!','ok')}});return {pend:'Pick up the food (Space) and put it down near the pig!'}},
+  mud:async(A,e)=>{const p=A.S.pig,id=pid(A.S);A.set('obj',{z:.5});p.busy=1;p.hop=null;p.y=83;await A.wait(300);bubble(p,'OINK!!',700);p.flip=e.x>p.x?1:0;await A.walk(id,e.x+8,83,700);A.burst(e.x+15,86,'#6a4626',14);sleepPig(p);penTrig(A);return {pend:'The pig is happy in the mud. Press Space to pick it up and carry it to the pen!'}},
+  herd:async(A,e)=>{const p=A.S.pig,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;A.set('obj',{flip:1});await A.walk('obj',Math.min(176,p.x+22),e.y,700);A.set('obj',{flip:0});await A.say('obj','BAU!',500);p.flip=0;A.walk('obj',70,e.y,1100);await A.walk(id,56,83,1000);await A.hop(id,26,83,500);sleepPig(p);p.grab=0;await A.say('obj','Bau!',500)},
+  pluck:async(A,e)=>{const p=A.S.pig,id=pid(A.S);p.busy=1;p.hop=null;A.set('obj',{vflip:1});await A.tw(e,{x:p.x-6,y:p.y-26},500);await Promise.all([A.tw(e,{x:20,y:p.y-30},900),A.tw(id,{x:26,y:70},900)]);await A.tw(id,{y:83},200);sleepPig(p);p.grab=0;await A.tw(e,{y:-70},500);A.hide('obj')},
+  friend:async(A,e)=>{const p=A.S.pig,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;await A.say('obj','Oink!',500);await A.say(id,'Oink!',500);A.set('obj',{flip:0});p.flip=0;A.walk('obj',56,e.y,900);await A.walk(id,62,83,1000);A.hop('obj',8,e.y,500);await A.hop(id,26,83,500);sleepPig(p);p.grab=0},
+  ride:async(A,e)=>{A.set('obj',{flip:1,z:.9});A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj');A.S.scoop=1;penTrig(A);setFb('Now ride up to the pig to scoop it up!','ok')}});return {pend:'Walk to the horse to hop on, then chase the pig!'}},
+  chase:async(A,e)=>{const p=A.S.pig,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;for(let i=0;i<2;i++){const tx=i%2?70:170;p.flip=tx>p.x?1:0;A.set('obj',{flip:p.flip?0:1});A.walk(id,tx,83,700);await A.walk('obj',tx+(i%2?16:-22),e.y,800)}await A.say('obj','Eheu… fessus sum!',900);p.busy=0},
+  panicPig:async(A,e,n)=>{const p=A.S.pig,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;A.set('obj',{flip:1});if(n.say)await A.say('obj',n.say,600);await A.say(id,'OINK!!',500);p.flip=1;await A.walk(id,176,83,500);A.set('obj',{flip:0});await A.walk('obj',-50,e.y,900);A.hide('obj');p.busy=0}
  }}
 ];
 const ANIM={
@@ -851,11 +1152,20 @@ const ANIM={
 };
 const FXMSG={flood:'The sea floods in… and drains away again.',storm:'A storm passes over. Everyone is wet now.',shout:'You shout as loud as you can. Nothing else happens.',year:'A whole year passes… and nothing has changed.',journey:'You go on a little journey and come back. Nice trip!',fizzle:'A small fire crackles… and goes out.'};
 const HELPERS=['miles','faber','nauta','agricola','amicus'];
+const stopW=A=>{const L=A.E('lupus');L.pat=0;L.walking=0;return L};
+const pid=S=>Object.keys(S.ents).find(k=>S.ents[k]===S.pig);
+function sleepPig(p){p.busy=0;p.calm=1;p.zzz=1;p.grab=1;p.walking=0;p.hop=null}
+function penTrig(A){A.trig({drop:1,test:(S,d)=>d===S.pig&&d.x+7<46,run:async A=>{const p=A.S.pig;p.calm=1;p.zzz=1;p.grab=0;bubble(p,'Oink!',800);A.S.scoop=0;await A.wait(500);await A.done('The pig is home! Go and get your reward.')}})}
+function A0snag(S){const r=S.ents.rival,k=S.snagKind;if(k==='rock'){burst(r.x+ew(r)-4,r.y+24,'b',14);shakeA=4;bubble(r,'Eheu! Rota!',1100);sfx('no')}else if(k==='pig')bubble(r,'Eheu! Porcus!',1100);else{bubble(r,'Mmm… cibus!',1100);if(S.snagFood)S.snagFood.vis=0}}
 const DEATH={
   chomp:['CHOMP! The lion ate you. Summon something to deal with it first!',async(A,h)=>{const L=A.E('leo'),lx=L.x;A.set('leo',{bob:0});await A.tw('leo',{x:h.x-6},160);A.hide('hero');A.burst(h.x+6,h.y+8,'w',18);A.shake(5);await A.say('leo','CHOMP!',700);await A.tw('leo',{x:lx},400);await A.say('leo','Mmm…',600)}],
   bite:['The snake bit you! Get rid of it first.',async(A,h)=>{const L=A.E('serpens'),lx=L.x;await A.tw('serpens',{x:h.x-4},150);A.set('hero',{tint:'#5aa83f'});await A.say('serpens','SSS!',500);await A.tw('serpens',{x:lx},300);A.set('hero',{vflip:1});await A.wait(500);A.burst(h.x+6,h.y+10,'w',16);A.hide('hero');await A.wait(400)}],
   bonk:['BONK! The guard sent you flying. Find a way to open the gate first.',async(A,h)=>{await A.say('guard','ABI!',500);A.shake(4);A.flash();const fly=A.tw('hero',{x:-30,y:-40},700);for(let i=0;i<6;i++){A.set('hero',{flip:i%2});await A.wait(110)}await fly;A.hide('hero');await A.wait(300)}],
   burn:['Too hot! You got burnt to a crisp. Put the fire out first.',async(A,h)=>{A.set('hero',{tint:'#1b1020'});A.burst(h.x+6,h.y+2,'#5a5a5a',16);await A.say('hero','…',700);A.burst(h.x+6,h.y+12,'G',18);await A.tw('hero',{a:0},500);await A.wait(300)}],
+  maul:['The wolf got you! Deal with it before you try to sneak past.',async(A,h)=>{const L=A.E('lupus');L.pat=0;L.walking=0;await A.tw('lupus',{x:h.x-4},160);A.hide('hero');A.shake(5);for(let i=0;i<6;i++){A.burst(h.x+6+(Math.random()-.5)*10,h.y+12,i%2?'w':'G',5);await A.wait(90)}await A.say('lupus','Auuuu!',800)}],
+  squash:['BONK! A rock landed on your head. Find something to protect you first.',async(A,h)=>{A.shake(5);A.burst(h.x+6,h.y,'G',14);await A.tw('hero',{sq:.7},140);await A.say('hero','Ouch…',800);await A.tw('hero',{a:0},400)}],
+  fall:['Aaaah… you fell down a hole! It’s too dark to see. Find some light first.',async(A,h)=>{await A.tw('hero',{y:H+10},400);A.hide('hero');await A.wait(300);A.shake(2);await A.wait(600)}],
+  lose:['Your rival wins the race! Find a way to be faster — or to slow him down.',async(A,h)=>{await A.say('rival','Vici! Vici!',1100);await A.say('hero','Eheu…',800)}],
   splash:['SPLASH! It’s too far to swim. Summon something to get you across.',async(A,h)=>{A.hide('hero');A.burst(h.x+6,h.y,'c',22);A.burst(h.x+6,h.y,'w',8);await A.wait(500);A.burst(h.x+6,h.y-4,'w',5);await A.wait(500)}]
 };
 
@@ -888,7 +1198,7 @@ function physics(dt){
   {const g=held()?null:grabbable(h);if(g&&!ut)S.grabHint=1;if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h)}}}
   let on=null;
   if(!S.air&&!M)for(const p of S.plats){const e=S.ents[p.id];if(p.carry&&e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5&&Math.abs(h.y-(e.y+p.dy))<.6){on=p;break}}
-  if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?1.5:1.05)*dt)),nf=floorAt(nx+HW/2);
+  if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?(M.spd||1.5):1.05)*dt)),nf=floorAt(nx+HW/2);
     if(!(nf!=null&&nf<h.y-3)){
       if(on){const e=S.ents[on.id],ex=Math.max(on.x0,Math.min(on.x1,e.x+nx-h.x)),d=ex-e.x;e.x=ex;for(const id of on.ride||[])if(S.ents[id])S.ents[id].x+=d}
       h.x=nx}
@@ -901,8 +1211,8 @@ function physics(dt){
   else h.y=fy;
   h.walking=dir&&!S.air&&!M?1:0;
   if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
-  if(fy==null&&h.y>S.gy+9){die('splash');return}
-  const tr=S.trig.find(t=>!t.up&&t.test(S,h,cx));if(tr){runTrig(tr);return}
+  if(fy==null&&h.y>S.gy+9){die(s.fall||'splash');return}
+  const tr=S.trig.find(t=>!t.up&&!t.drop&&t.test(S,h,cx));if(tr){runTrig(tr);return}
   const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
   if(S.cleared&&(s.reached?s.reached(S,h,cx):touching(h,cx)))finish();
 }
@@ -915,7 +1225,7 @@ async function runTrig(tr){
   if(my!==tok||solvedNow||dead)return;
   busy=false;render();
 }
-const GRIP={gladius:'swordV'};
+const GRIP={gladius:'swordV',scutum:'scutumH'},OVER={scutum:1};
 const held=()=>{const e=S.ents.held;return e&&e.vis?e:null};
 const holding=n=>{const e=held();return !!e&&e.noun===n};
 function canGrab(n){if(!n||n.fx||!(n.cat==='t'||n.cat==='a')||n.draw||!n.spr||!SPR[n.spr])return false;const k=n.sc||1;return SPR[n.spr].width*k<=18&&SPR[n.spr].height*k<=18}
@@ -928,15 +1238,16 @@ function pickUp(id,h){const e=S.ents[id];delete S.ents[id];if(S.ents.held&&S.ent
   e.held=1;e.walking=0;e.bob=0;e.zzz=0;if(GRIP[e.noun]){e.spr0=[e.spr,e.w,e.h];e.spr=GRIP[e.noun];e.w=SPR[e.spr].width;e.h=SPR[e.spr].height}
   burst(e.x+ew(e)/2,e.y+2,'y',8);sfx('pop');syncHeld()}
 function syncHeld(){const e=held(),h=S.ents.hero;if(!e||!h)return;const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);
-  e.flip=h.flip;e.z=(h.z||1)+.1;e.x=(h.flip?h.x+2:h.x+HW-2)-w/2;e.y=h.y+11-eh/2}
+  e.flip=h.flip;e.z=(h.z||1)+.1;if(OVER[e.noun]){e.x=h.x+HW/2-w/2;e.y=h.y-eh+3;return}e.x=(h.flip?h.x+2:h.x+HW-2)-w/2;e.y=h.y+11-eh/2}
 function putDown(h){const e=held();if(!e)return;if(e.spr0){[e.spr,e.w,e.h]=e.spr0;e.spr0=null}
   const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);let x=Math.max(0,Math.min(W-w,h.flip?h.x-w+3:h.x+HW-3));
   let f=surf(x+w/2);const hf=surf(h.x+HW/2);if(f!=null&&hf!=null&&f<hf-3){x=Math.max(0,Math.min(W-w,h.x+HW/2-w/2));f=hf}
   delete S.ents.held;e.held=0;const id='d'+(++S.drops);S.ents[id]=e;e.x=x;e.z=1.5;
   if(f==null){e.y=h.y+HH-eh;e.vis=0;burst(x+w/2,h.y+HH,'c',16);sfx('back');setFb(`Splash! The <b>${e.noun}</b> sinks into the water.`,'no');return}
-  e.y=f+HH-eh;sfx('tap');
+  e.y=f+HH-eh;sfx('tap');S.lastDrop=e;
+  {const dt=S.trig.find(t=>t.drop&&t.test(S,e));if(dt)runTrig(dt)}
   for(const p of S.plats){const pe=S.ents[p.id];if(p.carry&&pe&&pe.vis&&x+w/2>=pe.x+p.l&&x+w/2<=pe.x+p.r&&Math.abs(pe.y+p.dy-f)<1){(p.ride||(p.ride=[])).push(id);break}}}
-async function mountOn(A,id){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y};S.air=0;S.vy=0}
+async function mountOn(A,id,spd){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
@@ -978,7 +1289,7 @@ function drawEnt(S,e,t){
   G.globalAlpha=Math.max(0,Math.min(1,e.a));
   if(e.draw)e.draw(e,x,y,t);
   else{const s=e.tint?tinted(e.spr,e.tint):SPR[e.spr],k=e.sc||1,w=s.width*k,h=s.height*k;
-    G.save();G.translate(x+(e.flip?w:0),y+(e.vflip?h:0));G.scale(e.flip?-1:1,e.vflip?-1:1);G.drawImage(s,0,0,w,h);G.restore();
+    const sq=e.sq||0;G.save();G.translate(x+(e.flip?w:0),y+(e.vflip?h:0)+h*sq);G.scale(e.flip?-1:1,(e.vflip?-1:1)*(1-sq));G.drawImage(s,0,0,w,h);G.restore();
     for(const it of e.items)G.drawImage(SPR[it.spr],x+it.dx,y+it.dy);
     if(e.glint&&(t%1400)<220){R('w',x+w-3,y-1,1,3);R('w',x+w-4,y,3,1)}
     if(e.cry){const p=Math.floor(t/130)%5;R('c',x+3,y+7+p,1,1);R('c',x+8,y+7+(p+2)%5,1,1)}
@@ -992,7 +1303,8 @@ function drawScene(S,sc,t){
   if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',x+((t/60)%10),top,5,1)}
 }
 function frame(now){
-  physics(Math.min(3,lastT?(now-lastT)/16.67:1));lastT=now;
+  const dt=Math.min(3,lastT?(now-lastT)/16.67:1);physics(dt);lastT=now;
+  {const tk=SCENES[si].tick;if(tk&&S.ents.hero&&modal.hidden&&!solvedNow)tk(S,dt,now)}
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
     if(p>=1){anims.splice(i,1);a.res()}}
