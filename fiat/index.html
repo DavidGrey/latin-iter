@@ -1258,7 +1258,10 @@ function refuse(e){const [say,msg]=NORIDE[kind(e)];bubble(e,e.zzz?'Zzz…':say,9
 function rideUp(id,h){const e=S.ents[id],cx=e.x+ew(e)/2,t=S.trig.find(t=>!t.up&&!t.drop&&!t.now&&t.test(S,h,cx));
   if(t){runTrig(t);return}
   runTrig({run:async A=>{await mountOn(A,id,RIDE[e.noun]);setFb(`You hop onto the <b>${e.noun}</b>! Press Space to hop off.`,'ok')}})}
-function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking=0;e.z=.9}S.air=1;S.vy=-1.6;sfx('jump')}
+function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking=0;e.z=.9}
+  let tx=null,ty=null;if(e){const w=ew(e),fw=e.x+w+2,bk=e.x-HW-2;for(const x of h.flip?[bk,fw]:[fw,bk]){if(x<0||x>W-HW)continue;const f=surf(x+HW/2);if(f!=null&&f>=h.y){tx=x;ty=f;break}}}
+  if(tx==null){S.air=1;S.vy=-1.6;sfx('jump');return}
+  sfx('jump');runTrig({run:async A=>{await A.hop('hero',tx,ty,320);S.air=0;S.vy=0;setFb(`You hop off the <b>${e.noun||'horse'}</b>. Press Space next to it to get back on.`,'ok')}})}
 async function mountOn(A,id,spd){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
