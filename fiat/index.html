@@ -142,7 +142,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
       <button class="btn" id="hnt">Auxilium <small>hint</small></button>
     </div>
   </div>
-  <p class="keys">Walk with the arrow keys &#8592; &#8594;, jump or climb with &#8593;, and pick things up or put them down with Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
+  <p class="keys">Walk with the arrow keys &#8592; &#8594;, jump or climb with &#8593;, pick things up, put them down or hop on a horse with Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
 </main>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
@@ -1195,7 +1195,8 @@ function physics(dt){
   let cx=h.x+HW/2;
   const ut=S.trig.find(t=>t.up&&t.test(S,h,cx));
   if(ut){S.upHint=1;if(jumpQ){jumpQ=0;runTrig(ut);return}}
-  {const g=held()?null:grabbable(h);if(g&&!ut)S.grabHint=1;if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h)}}}
+  {const g=held()?null:grabbable(h),r=g||held()||M||S.air?null:rideable(h);if((g||r)&&!ut)S.grabHint=1;
+   if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h);else if(M){hopOff(h);return}else if(r){rideUp(r,h);return}else{const f=refuser(h);if(f)refuse(f)}}}}
   let on=null;
   if(!S.air&&!M)for(const p of S.plats){const e=S.ents[p.id];if(p.carry&&e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5&&Math.abs(h.y-(e.y+p.dy))<.6){on=p;break}}
   if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?(M.spd||1.5):1.05)*dt)),nf=floorAt(nx+HW/2);
@@ -1247,6 +1248,17 @@ function putDown(h){const e=held();if(!e)return;if(e.spr0){[e.spr,e.w,e.h]=e.spr
   e.y=f+HH-eh;sfx('tap');S.lastDrop=e;
   {const dt=S.trig.find(t=>t.drop&&t.test(S,e));if(dt)runTrig(dt)}
   for(const p of S.plats){const pe=S.ents[p.id];if(p.carry&&pe&&pe.vis&&x+w/2>=pe.x+p.l&&x+w/2<=pe.x+p.r&&Math.abs(pe.y+p.dy-f)<1){(p.ride||(p.ride=[])).push(id);break}}}
+const RIDE={equus:1.5,currus:1.8};
+const NORIDE={leo:['ROAR! Non!','The lion won’t let you ride him! (Lucky you still have a head.)'],lupus:['Grrr!','The wolf snaps at you. Nobody rides a wolf!'],serpens:['Ssss!','You can’t ride a snake — there’s nothing to sit on!'],testudo:['…','The tortoise pulls its head into its shell. Too slow to ride anyway!'],canis:['Bau?','The dog is far too small to ride.'],porcus:['Oink?!','The pig squeals. Pigs are not for riding!']};
+const kind=e=>e.noun||e.spr;
+function near(h,e,pad){const cx=h.x+HW/2,w=ew(e);return Math.abs(e.x+w/2-cx)<=w/2+pad&&Math.abs(e.y+(e.h||SPR[e.spr].height*(e.sc||1))-(h.y+HH))<=12}
+function rideable(h){for(const id in S.ents){const e=S.ents[id];if(e.vis&&!e.held&&e.spr&&RIDE[e.noun]&&near(h,e,5))return id}return null}
+function refuser(h){for(const id in S.ents){const e=S.ents[id];if(id!=='hero'&&e.vis&&!e.held&&!e.grab&&e.spr&&NORIDE[kind(e)]&&near(h,e,12))return e}return null}
+function refuse(e){const [say,msg]=NORIDE[kind(e)];bubble(e,e.zzz?'Zzz…':say,900);if(!e.zzz){shakeA=3;sfx('no')}setFb(e.zzz?'Shh! Better not wake it up.':msg,'no')}
+function rideUp(id,h){const e=S.ents[id],cx=e.x+ew(e)/2,t=S.trig.find(t=>!t.up&&!t.drop&&!t.now&&t.test(S,h,cx));
+  if(t){runTrig(t);return}
+  runTrig({run:async A=>{await mountOn(A,id,RIDE[e.noun]);setFb(`You hop onto the <b>${e.noun}</b>! Press Space to hop off.`,'ok')}})}
+function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking=0;e.z=.9}S.air=1;S.vy=-1.6;sfx('jump')}
 async function mountOn(A,id,spd){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
@@ -1406,7 +1418,8 @@ function spawnEnt(n){
   e.x=Math.round(sc().spawn-e.w/2);
   e.y=n.fly!=null?n.fly:Math.round(sc().ground-e.h+2);
   if(n.cat==='l')e.z=0;
-  if(S.ents.obj&&S.ents.obj.vis){const o=S.ents.obj;burst(o.x+ew(o)/2,o.y+8,'w',8)}
+  if(S.mount&&S.mount.id==='obj'){const k='m'+(++S.drops);S.ents[k]=S.ents.obj;S.mount.id=k}
+  else if(S.ents.obj&&S.ents.obj.vis){const o=S.ents.obj;burst(o.x+ew(o)/2,o.y+8,'w',8)}
   S.ents.obj=e;burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');
   return e;
 }
@@ -1520,7 +1533,7 @@ function showBook(){
 }
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
-  <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up and put them down (or the buttons in the scene on a tablet).</p>
+  <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up, put them down, or hop on and off a horse (or the buttons in the scene on a tablet).</p>
   <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
   <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
