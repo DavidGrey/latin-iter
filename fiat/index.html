@@ -944,7 +944,7 @@ const VICUS=qLevel({id:'vicus',la:'Vicus',en:'Through the village',bg:'vicus',ww
     for(let x=0;x<W;x++){const wx=x+c*.3,y=Math.round(56+Math.sin(wx*.031)*5+Math.sin(wx*.011+2)*6);R('#9cc98a',x,y,1,H-y)}
     for(let x=0;x<W;x++){const wx=x+c*.55,y=Math.round(66+Math.sin(wx*.05+1)*3);R('#7fb26c',x,y,1,H-y)}},
   rules:[]});
-BG.vicus=(S,t)=>{const L=VICUS,c=Math.floor(S.cam||0);
+BG.vicus=(S,t)=>{const L=VICUS,c=Math.round(S.cam||0);
   tree(44,40,78,9);tree(118,52,84,7);
   for(let x=c;x<c+W+1;x++){const g=qG(L,x);if(g!=null){const y=Math.round(g);
       if(x>=556){R('#c9b48a',x,y,1,H-y);if(((x-556)%14)===0)for(let r=y;r<H;r+=12)R('#a8946c',x,r,1,6);}
@@ -2048,7 +2048,9 @@ function frame(now){
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
     if(p>=1){anims.splice(i,1);a.res()}}
-  {const h=S.ents.hero;if(SCENES[si].quest&&h){const t=Math.max(0,Math.min(S.ww-W,h.x+6-W*.42+(h.flip?-16:16)));S.cam=S.cam==null?t:S.cam+(t-S.cam)*Math.min(1,.1*dt)}else S.cam=0}
+  {const h=S.ents.hero;if(SCENES[si].quest&&h){const hc=h.x+HW/2,mv=S.camX==null?0:hc-S.camX;S.camX=hc;S.look=S.look||0;
+    if(Math.abs(mv)>.05&&Math.abs(mv)<8)S.look+=((mv>0?8:-8)-S.look)*Math.min(1,.03*dt);
+    const t=Math.max(0,Math.min(S.ww-W,hc-W/2+S.look));S.cam=S.cam==null||Math.abs(t-S.cam)>W?t:S.cam+(t-S.cam)*Math.min(1,.12*dt)}else S.cam=0}
   G=cx;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   cx.save();
   if(shakeA>0){cx.translate(Math.round((Math.random()-.5)*shakeA),Math.round((Math.random()-.5)*shakeA));shakeA*=.88;if(shakeA<.4)shakeA=0}
@@ -2179,7 +2181,7 @@ lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||bus
 function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
   si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;actQ=0;
-  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;S.ww=SCENES[i].ww||W;S.cam=null;S.leaves=S.leaves||0;lastTalk=null;qHud();
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;S.ww=SCENES[i].ww||W;S.cam=null;S.camX=null;S.look=0;S.leaves=S.leaves||0;lastTalk=null;qHud();
   closeModal();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
