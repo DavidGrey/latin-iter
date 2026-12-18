@@ -13,9 +13,9 @@ Each one keeps its exact layout (ground height, river, platforms, goal), so puzz
 - ☑ B2 · Flumen: river crossing
 - ☑ B3 · Felis (`pratum`): meadow and tree
 - ☑ B4 · Porcus (`rus`): farm
-- ☐ B5 · Ignis (`villa`): burning villa
-- ☐ B6 · Aquaeductus
-- ☐ B7 · Porta: city gate
+- ☑ B5 · Ignis (`villa`): burning villa
+- ☑ B6 · Aquaeductus
+- ☑ B7 · Porta: city gate
 - ☐ B8 · Templum, Regia, Schola, Fur (`tecta`): town and indoor scenes, if time allows
 - ☐ B9 · Mare, Vesuvius, Spelunca, Circus and the five myth levels: these need new art from ChatGPT first (sea, volcano, cave, arena, underworld, labyrinth)
 

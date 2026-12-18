@@ -539,7 +539,57 @@ function hiRus(S,t){HI(()=>{hiDay(t,{c:182,cx:320});
   hiGround(LAY.rus,S,t,0);hiFenceRun(SAEPES,90,150,180);
   /* haystack */{const cx=342,B=182;for(let y=0;y<36;y++){const w=Math.round(Math.sqrt(Math.max(0,1-((36-y)/36)**2))*30)+(y>30?1:0);R(y<2?'#2a1a14':'#e9c25a',cx-w,B-36+y,2*w,1);if(w>2){R('#2a1a14',cx-w-1,B-36+y,1,1);R('#2a1a14',cx+w,B-36+y,1,1)}}
     for(let i=0;i<30;i++){const x=cx-24+Math.floor(hh(i,71)*48),y=B-30+Math.floor(hh(i,72)*28);R(hh(i,73)<.5?'#c9a03a':'#f8dc7a',x,y,1,3)}}})}
-const HIBG={nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus};
+/* ---- Ignis (villa): the house on fire. Walls x 103-177, roof from y 34, windows at x 112 and 156, door x 134-146, ground 88 ---- */
+LAY.villa={terrain:[[0,192,88]]};
+function hiVillaHouse(S,t){const fire=S.fire>0,X=206,X1=354,top=88,B=176;
+  /* roof */for(let i=0;i<22;i++){const w=(X1-X)+28-i*6;if(w<6)break;const x=X-14+i*3;R(i===0?'#2a1a14':'#2a1a14',x-1,top-i,w+2,1);R(i%4===0?'#8a2a1c':i%2?'#c4482e':'#b03c26',x,top-i,w,1)}
+  R('#2a1a14',X-16,top-1,X1-X+32,4);R('#7a2418',X-15,top,X1-X+30,2);
+  /* walls */R('#2a1a14',X-1,top+3,X1-X+2,B-top-3);R('#efe6d0',X,top+3,X1-X,B-top-3);R('#d6cbb0',X,top+3,X1-X,3);R('#f8f2e2',X,top+6,3,B-top-6);R('#cfc3a6',X1-4,top+6,4,B-top-6);
+  for(let i=0;i<30;i++)R('#e2d8bf',X+6+Math.floor(hh(i,81)*(X1-X-12)),top+10+Math.floor(hh(i,82)*(B-top-16)),3,1);
+  /* windows */for(const wx of [224,312]){R('#2a1a14',wx-2,106,28,22);R(fire?((Math.floor(t/120)%2)?'#ff9a3a':'#ffb84a'):'#3a2a1a',wx,108,24,18);R('#7a4f2e',wx+11,108,2,18);R('#7a4f2e',wx,116,24,2);if(fire){R('#fff0a0',wx+3,118,5,4);R('#fff0a0',wx+15,110,5,4)}R('#5a3720',wx-2,128,28,3)}
+  /* door */R('#2a1a14',266,126,28,50);R('#7a4f2e',268,128,24,48);for(let x=272;x<292;x+=5)R('#5a3720',x,128,1,48);R('#e9c25a',286,150,2,3);R('#9c6a3e',268,128,24,2)}
+function hiVilla(S,t){HI(()=>{hiDay(t,{c:178,cx:140});const k=S.dusk||0;
+  if(k>0){G.fillStyle=`rgba(60,30,90,${.4*k})`;G.fillRect(0,0,384,150);G.fillStyle=`rgba(255,140,70,${.25*k})`;G.fillRect(0,96,384,54)}
+  hiVillaHouse(S,t);hiGround(LAY.villa,S,t,0);
+  for(let i=0;i<5;i++)hiLeaves(30+i*13,166-(i%2)*4,9,'#1e4a1c','#2f7a2a','#4e9a36','#8fd160',20+i)})}
+function hiVillaFG(S,t){if(!(S.fire>0))return;HI(()=>{const k=S.fire,pts=[[224,80],[248,72],[276,70],[304,72],[332,80],[236,108],[324,108]];
+  pts.forEach(([x,y],i)=>{const f=(Math.floor(t/90)+i)%3,r=Math.round((6+f*2)*k);if(r<1)return;
+    for(let yy=-r*2;yy<=r;yy++){const w=Math.round(yy<0?r*(1+yy/(r*2))*(.8+.2*Math.sin((t/80+i+yy)*.7)):Math.sqrt(Math.max(0,r*r-yy*yy)));if(w<1)continue;R('#e8401a',x-w,y+yy,2*w+1,1);if(w>2)R('#ff8a24',x-w+2,y+yy,2*w-3,1);if(w>4&&yy>-r)R('#ffd040',x-w+4,y+yy,2*w-7,1)}
+    R('#fff3b0',x,y-r*2+1,1,2)});
+  if(!S.thumb&&Math.random()<.25*Math.min(k,1))pfx.push({x:112+Math.random()*56,y:30,vx:(Math.random()-.5)*.2,vy:-.5,c:'#5a5a5a',life:40,g:-.002})})}
+/* ---- Aquaeductus: walking along the broken aqueduct (segments AQ, deck top = (y+20)*2 fine), ground y 92 ---- */
+function hiAqSeg(a,b,s){const A=a*2,B=b*2;
+  for(let X=A;X<B;X++){const p=(X-A)%44;let open=0;if(p>=10&&B-A>=28){const k=(p-10)/34,q=Math.abs(k-.5)*2;open=Math.round(8+18*q*q)}
+    const bot=open?s+14+open:184;R(p<10||B-A<28?(p<2?'#e8d8b0':p>7?'#a8916a':'#c9b38a'):'#c2ab80',X,s+14,1,bot-s-14);
+    if(open){R('#8f7a55',X,bot-2,1,2)}
+    if((p<10||B-A<28)&&X%2===0)for(let y=s+22+((X>>3)%2)*6;y<184;y+=12)R('#a8916a',X,y,1,1)}
+  R('#2a1a14',A,s-1,B-A,1);R('#e8d8b0',A,s,B-A,2);R('#cdb88f',A,s+2,B-A,4);R('#b59d72',A,s+6,B-A,5);R('#8f7a55',A,s+11,B-A,2);R('#6e5c3e',A,s+13,B-A,1);
+  for(let x=A+((s>>1)%8);x<B;x+=16){R('#a8916a',x,s+2,1,4);R('#9c8660',x+8,s+6,1,5)}
+  R('#2a1a14',A-1,s-1,1,186-s);R('#2a1a14',B,s-1,1,186-s)}
+function hiAquae(S,t){HI(()=>{hiDay(t,{m:120,mx:150,c:null});hiStrip(tintImg(BGN.colles,'haze:colles','#c8d8e8'),176,40);
+  /* Rome on the horizon */for(let i=0;i<7;i++){const x=292+i*12,hgt=16+(i*7)%18;R('#2a1a14',x-1,148-hgt-1,14,hgt+1);R(i%2?'#efe3c8':'#dccfb0',x,148-hgt,12,hgt);R('#c4482e',x,148-hgt,12,2);for(let y=148-hgt+5;y<146;y+=6)R('#b5a585',x+3,y,2,3)}
+  R('#2a1a14',322,113,26,12);R('#e8dcc4',324,114,22,12);for(let yy=0;yy<12;yy++){const w=Math.round(Math.sqrt(144-yy*yy));R('#e8dcc4',336-w,112-yy,2*w,1)}
+  /* ground and river */R('#5a9a42',0,184,384,32);R('#7cc04e',0,184,384,2);R('#3f7a32',0,190,384,2);R('#2f6eb4',0,198,384,10);R('#4a90c8',0,198,384,3);for(let x=Math.round((t/30)%16);x<384;x+=16)R('#a8d8f8',x,200,6,1);R('#4e8a36',0,208,384,8);
+  for(const [a,b,y] of AQ)if(a!==62)hiAqSeg(a,b,(y+20)*2);
+  R('#2a1a14',171,124,4,60);R('#b59d72',172,126,2,58);
+  if(S.crum<2||S.cy<70){const sh=S.crum===1?(Math.floor(t/50)%2?2:-2):0,dy=S.crum===2?S.cy:0;G.globalAlpha=S.crum===2?Math.max(0,1-S.cy/70):1;
+    for(let i=0;i<4;i++){const x=Math.round(124+i*12+(i%2?sh:-sh)),yy=128+Math.round(dy*2*(1+i*.15));R('#2a1a14',x,yy,12,12);R(i%2?'#c8b690':'#b8a47c',x+1,yy+1,10,10);R('#e2d2a8',x+1,yy+1,10,2);R('#8a7656',x+1,yy+9,10,2);R('#7a6a4c',x+4,yy+4,2,3)}G.globalAlpha=1}
+  for(const rx of [80,284,320]){R('#2a1a14',rx-13,176,26,8);R('#9c8c70',rx-12,177,24,7);R('#b8a88a',rx-10,177,14,2)}})}
+/* ---- Porta: the town wall (crenels at y 24-30) with a gate at x 122-150 that slides open (S.door) ---- */
+function hiPorta(S,t){HI(()=>{hiDay(t,{c:null,m:null});
+  if(imgOK(MURUS)){for(let x=0;x<384;x+=32){G.drawImage(MURUS,x,50);for(let y=50+47;y<168;y+=14)G.drawImage(MURUS,0,19,32,14,x,y,32,14)}}
+  for(const bx of [60,148]){R('#2a1a14',bx-1,70,26,38);R('#c4372b',bx,72,24,34);R('#e9c25a',bx,72,24,3);R('#e9c25a',bx+8,84,8,8);R('#c4372b',bx+10,86,4,4);for(let i=0;i<4;i++)R('#c4372b',bx+i*6,106,3,3+(i%2)*2)}
+  const gx=244,gw=56,gy=116,ar=gw/2;
+  for(let yy=-ar-6;yy<=0;yy++){const w=Math.round(Math.sqrt(Math.max(0,(ar+6)**2-yy*yy)));R('#2a1a14',gx+ar-w-1,gy+yy,2*w+2,1);R(yy>-ar-3?'#d8c08c':'#e8d8b0',gx+ar-w,gy+yy,2*w,1)}
+  R('#2a1a14',gx-7,gy,gw+14,52);R('#d8c08c',gx-6,gy,6,52);R('#d8c08c',gx+gw,gy,6,52);
+  for(let yy=-ar;yy<=0;yy++){const w=Math.round(Math.sqrt(ar*ar-yy*yy));R('#1f140c',gx+ar-w,gy+yy,2*w,1)}R('#1f140c',gx,gy,gw,52);
+  R('#e3c98f',gx,156,gw,12);R('#c9a46a',gx,156,gw,2);R('#d4b06c',gx+8,140,12,16);R('#c4372b',gx+32,144,16,12);R('#efe3c8',gx+20,118,18,22);R('#c4482e',gx+18,116,22,3);
+  const dw=Math.round(gw/2*(1-S.door));
+  if(dw>0){for(const [x0,dir] of [[gx,1],[gx+gw-dw,-1]]){R('#2a1a14',x0,gy-18,dw,70);R('#7a4a2c',x0+1,gy-17,dw-2,68);for(let i=1;i<dw-1;i+=6){R('#5a3422',x0+i,gy-17,1,68);R('#93603a',x0+i+1,gy-17,1,68)}R('#3e3a46',x0+1,gy-8,dw-2,3);R('#3e3a46',x0+1,gy+30,dw-2,3)}
+    if(S.door<.1){R('#e9c25a',gx+24,gy+10,8,10);R('#2a1a14',gx+26,gy+14,4,4)}}
+  for(let y=gy-30;y<gy;y++)R('#2a1a14',gx-7,y,1,1);
+  R('#2a1a14',0,168,384,2);R('#9d9184',0,170,384,46);for(let y=172;y<216;y+=10){const off=((y/10)|0)%2*12;for(let x=-off;x<384;x+=24){R('#877b6e',x,y,24,1);R('#877b6e',x,y,1,10);R('#b4a99a',x+1,y+1,22,1)}}})}
+const HIBG={nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta},HIFG={villa:hiVillaFG};
 const BG={
   forest(S,t){
     bands(['#5fb4e8','#7cc6ee','#a3d8f2','#c9ebf6'],0,62);
@@ -2490,7 +2540,7 @@ function drawScene(S,sc,t){
   if(sc.sky){G.save();G.translate(G===cx?snap(S.cam||0):Math.round(S.cam||0),0);sc.sky(S,t);G.restore()}
   (!OLDART&&HIBG[sc.bg]||BG[sc.bg])(S,t);
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
-  if(FG[sc.bg])FG[sc.bg](S,t);
+  {const fg=!OLDART&&HIBG[sc.bg]&&HIFG[sc.bg]||FG[sc.bg];if(fg)fg(S,t)}
   {const w=held();if(w&&w.noun==='alae')w.vflip=S.air&&S.vy<0&&Math.floor(t/90)%2?1:0;
    const h=S.ents.hero;if(S.sandals&&sc.bg!=='creta'&&h&&h.vis){const f=S.air&&Math.floor(t/90)%2?1:0;R('w',h.x-2,h.y+15-f,4,2);R('m',h.x-3,h.y+14-f,2,1);R('w',h.x+10,h.y+15-f,4,2);R('m',h.x+13,h.y+14-f,2,1)}}
   if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(S.cam||0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',(S.cam||0)+x+((t/60)%10),top,5,1)}
