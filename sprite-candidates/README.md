@@ -43,8 +43,8 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 
 | File | Subject | Status |
 | --- | --- | --- |
-| [backgrounds/montes.webp](backgrounds/montes.webp) | Distant mountain ranges | Converted; previewed in Vicus with `?bg` |
-| [backgrounds/aquaeductus.webp](backgrounds/aquaeductus.webp) | Aqueduct, hill town and temple | Converted; previewed in Vicus with `?bg` |
-| [backgrounds/colles.webp](backgrounds/colles.webp) | Vineyard hills with villas | Converted; previewed in Vicus with `?bg` |
+| [backgrounds/montes.webp](backgrounds/montes.webp) | Distant mountain ranges | **Selected:** the Vicus background |
+| [backgrounds/aquaeductus.webp](backgrounds/aquaeductus.webp) | Aqueduct, hill town and temple | **Selected:** the Vicus background |
+| [backgrounds/colles.webp](backgrounds/colles.webp) | Vineyard hills with villas | **Selected:** the Vicus background |
 
 Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format the next layers should use.
