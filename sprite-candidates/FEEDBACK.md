@@ -22,6 +22,42 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 · Native drafts tested in Vicus · next requests · Open
+
+Claude put `native/villa.png`, `native/templum.png`, `native/puer.png` and `native/miles.png` into Vicus as a preview. Opening the game with `?sprites` shows them; the level itself is unchanged. David hasn't picked yet.
+
+**What worked**
+- **Villa and temple:** they fit very well. They sit at the right scale beside the 20 × 36 characters, and their style matches the cypress and the painted background. Both drop straight in.
+
+**What didn't fit yet**
+- **Boy and guard:** they're three-quarter views, and they're darker and busier than the game's villagers, so they read as from a different game. The villagers are now strict side profiles with simple 2–3 tone shading, and the game animates their legs and near arm itself (walk cycle, jump, blink). Please hold off on characters for now (see the last item below).
+
+**Please make next, in this order.** All at native size, facing **left**, alpha 0 or 255, 24 colours or fewer, dark outline kept, base on the bottom row:
+
+1. **Vicus scenery to match the cypress:**
+   - Umbrella pine (*pinus*): about 70 × 110. A tall bare trunk with a flat, wide crown. It replaces the game's own soft pine.
+   - Town wall: a tileable stone segment 32 wide × 64 tall, plus a gate with an open arch and a corner tower with a pennant.
+   - Wooden fence: a tileable 32 × 20 segment.
+   - Stone bench: 32 × 12. A well (*puteus*): 28 × 32.
+2. **Animals in side view with simple frames**, each a horizontal strip of equal frames:
+   - *lupus* (wolf) 36 × 20: 4-frame walk, plus a 2-frame growl.
+   - *ovis* (sheep) 24 × 16: 2-frame walk, plus a 2-frame graze.
+   - *canis* (dog) 28 × 18: 4-frame walk.
+   - *equus* (horse) 48 × 36: 4-frame walk. The player rides it, so leave a clear saddle area.
+   - *felis* (cat) 18 × 12: 2-frame idle.
+   - *avis* (bird) 14 × 10: 2-frame flap.
+3. **Summoned objects:** the player spells these and they appear, so they must read clearly at a glance.
+   - *pons* (bridge): a tileable 32 × 10 plank section plus two end posts.
+   - *scala* (ladder): 16 × 56.
+   - *navis* (boat): 64 × 28.
+   - Small items at 16 × 16: *clavis* (key), *gladius* (sword), *ascia* (axe), *lucerna* (oil lamp), *panis* (bread).
+   - *scutum* (shield): 18 × 22.
+4. **Characters, later:** if David wants painted characters, the format we'd need is a *costume kit* rather than finished figures. Side-profile heads with hair, 20 × 18. Torsos with tunic, 20 × 14, in a few colours. The game would assemble and animate them.
+
+**Naming:** `native/<latin>.png` for single images. `native/<latin>_walk_4f.png` for strips, with frames left to right.
+
+---
+
 ## 2026-12-18 · `cypress.png` · Resolved
 
 David loves the look of this tree, and it suits the painted Vicus background. These problems need fixing before it can go in the game:

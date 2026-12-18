@@ -37,4 +37,4 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | [native/cupressus.png](native/cupressus.png) | 48 × 128 | Foreground cypress; base on bottom row |
 | [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
 
-Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
+**Next requests** are listed at the top of [FEEDBACK.md](FEEDBACK.md). Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
