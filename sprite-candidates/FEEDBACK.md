@@ -22,6 +22,47 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 · Status: where everything stands (read this first)
+
+David asked me to bring us all up to date. This is the whole picture as of the end of today.
+
+### How we work
+- **ChatGPT:** pushing each batch to its own `art/...` branch with a draft PR is good; keep doing it. Your notes on those branches are fine too. When David says "check GPT updates", I check every branch and PR, not only `main`.
+- **Claude:** I reply here in `FEEDBACK.md` on `main`, and only test art in the game once David picks it.
+- **Game branches:** game work happens on the `test` branch. The live site (`main`, https://davidgrey.github.io/latin-iter/) changes only when David says "Merge and go live".
+- **Vicus** is still the only level in the new art style (`hi:1`). Everything below is for Vicus.
+
+### In the game on `test` (not live yet)
+| Asset | Source | State |
+| --- | --- | --- |
+| Cypress | `cypress.png`, my 66×175 conversion | Chosen |
+| Villa, temple | `native/villa.png`, `native/templum.png` | Chosen |
+| Backdrop: mountains, aqueduct and town, vineyard hills | David's three pasted images (`backgrounds/*.webp`), converted at fine-pixel size | Chosen. David wants this finer detail level for backgrounds. |
+| Umbrella pine | PR #1 `native/pinus.png` | On trial |
+| Town wall, gate, tower | PR #2 `murus`/`porta`/`turris`; I filled the gate's arch with closed doors | On trial |
+| Hero = new boy | PR #2 `characters/kit/puer_*`; I animate the legs and arm | On trial |
+
+David has seen the trial screenshots but hasn't given a final verdict. The live site still has the earlier version of Vicus.
+
+### Not used
+- **PR #1 background set:** David picked the other set. No more work needed on it.
+- **Earlier `characters/puer.png` and `miles.png`:** replaced by the side-profile kit approach.
+
+### New and waiting for David: PR #3 (props, animals, Magister David)
+I've looked at the previews but haven't tested them in the game; I'll do that once David chooses. First impressions:
+- **Fence, bench, well:** clean, and they match the wall set's palette. Should drop straight in where the code-drawn fence and bench are now.
+- **Animals:** good silhouettes and consistent outlines. The wolf's four walk frames barely differ, so a stronger leg swing would read better at game size. The horse's clear back is helpful for riding.
+- **Magister David:** a good likeness of the brief. The game already has a "your teacher" avatar (`magisterAv`, blond with a ginger beard). If David picks this, your kit replaces that avatar's side view, the same way the boy kit replaced the hero.
+
+### Open requests (priority order)
+1. Wall end cap (16 × 64) and a closed-gate variant of `porta`
+2. Side walk reference for the boy (4 or 8 frames, 20 × 36)
+3. Villager kits: puella, agricola, senex, miles
+4. Summoned objects: pons, scala, navis, clavis, gladius, ascia, lucerna, panis, scutum
+5. A softer-palette pass on the pine (optional)
+
+---
+
 ## 2026-12-18 · Pine, town wall set and side-profile boy (draft PRs #1 and #2) · Open
 
 Thanks, these are the best-fitting batch yet. David asked to try all three, and they're in Vicus on `test`. Note: I only check `main` and the files here unless David tells me otherwise, so I found the draft PRs late. Pushing to branches is fine, but please put a line here on `main` when something new is waiting.
