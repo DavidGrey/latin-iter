@@ -998,21 +998,67 @@ const VP={sky:['#2448d0','#2c64ec','#4086f8','#60a8fc','#88c8fc','#b4e0fc'],cl:'
   rH:'#f88c48',rM:'#d85020',rD:'#982810',pL:'#fcf0d8',pM:'#ecd4ac',pD:'#c0a078',oL:'#c87838',oM:'#8c4c20',oD:'#5c2c10',ink:'#24141c',
   shL:'#3c8cd8',shD:'#1c4c88',bnR:'#e02818',bnD:'#981008',bnY:'#f8b800',irn:'#5c5c64',irL:'#9c9ca8'};
 /* -- sky layers, drawn in screen space (0..384 x 0..216) -- */
-function hiSky(S,t){const c=(S.cam||0)*2,b=VP.sky,bh=26;
-  for(let i=0;i<b.length;i++){const y0=i*bh;R(b[i],0,y0,384,i===b.length-1?216-y0:bh);if(i){G.fillStyle=b[i-1];for(let x=0;x<384;x+=2){G.fillRect(x,y0,1,1);if(x%4===0)G.fillRect(x+1,y0+2,1,1)}}}
-  for(let i=0;i<5;i++){const span=384+220,x=((i*137-c*.06-t/220)%span+span)%span-110;hiCloud(x,22+(i%3)*16+(i%2)*6,i%2?1:1.35)}
-  for(let x=0;x<384;x++){const wx=x+c*.12,h=40*Math.pow(1-Math.abs(Math.sin(wx*.0075)),1.6)+12*(1-Math.abs(Math.sin(wx*.019+1.3))),y=Math.round(138-h),
-      hn=40*Math.pow(1-Math.abs(Math.sin((wx+1)*.0075)),1.6)+12*(1-Math.abs(Math.sin((wx+1)*.019+1.3)));
-    R(VP.mt,x,y,1,216-y);if(hn>h)R(VP.mtL,x,y,1,Math.min(10,216-y));if(h>40)R(VP.mtS,x,y,1,Math.round((h-40)*.7)+1)}
-  for(let x=0;x<384;x++){const wx=x+c*.3,y=Math.round(150-10*Math.sin(wx*.017)-6*Math.sin(wx*.043+2));R(VP.h2,x,y,1,216-y);R(VP.h2L,x,y,1,2)}
-  {const off=c*.3,k0=Math.floor(off/34)-1;for(let k=k0;k<k0+14;k++){if(hh(k,7)<.45)continue;const wx=k*34+Math.floor(hh(k,8)*20),x=Math.round(wx-off),gy=Math.round(150-10*Math.sin(wx*.017)-6*Math.sin(wx*.043+2)),ht=22+Math.floor(hh(k,9)*18);
-    for(let j=0;j<ht;j++){const p=j/ht,half=Math.max(1,Math.round(4.5*Math.pow(Math.sin(Math.PI*Math.min(.98,p*1.05+.02)),.75)));R(VP.cy,x-half,gy-j,half*2,1);R(VP.cyL,x-half,gy-j,1,1)}R(VP.oD,x-1,gy,2,3)}}
-  for(let x=0;x<384;x++){const wx=x+c*.55,y=Math.round(166-7*Math.sin(wx*.025+1)-4*Math.sin(wx*.06));R(VP.h3,x,y,1,216-y);R(VP.h3L,x,y,1,2)}
-  {const off=c*.55,k0=Math.floor(off/46)-1;for(let k=k0;k<k0+11;k++){if(hh(k,11)<.4)continue;const wx=k*46+Math.floor(hh(k,12)*30),x=Math.round(wx-off),gy=Math.round(166-7*Math.sin(wx*.025+1)-4*Math.sin(wx*.06));
-    disc(VP.bu,x,gy+2,7);disc(VP.bu,x+8,gy+3,5);disc(VP.h3L,x-2,gy-1,3)}}}
-function hiCloud(x,y,s){const r=[9,13,10,7].map(v=>Math.round(v*s)),dx=[0,14,30,42].map(v=>Math.round(v*s));
-  for(let i=0;i<4;i++)disc(VP.clD,x+dx[i],y+3,r[i]);for(let i=0;i<4;i++)disc(VP.clS,x+dx[i],y+1,r[i]);for(let i=0;i<4;i++)disc(VP.cl,x+dx[i]-1,y-1,r[i]-2);
-  R(VP.clS,x-r[0],y+3,dx[3]+r[3]+r[0],Math.round(4*s));R(VP.clD,x-r[0]+2,y+3+Math.round(4*s),dx[3]+r[3]+r[0]-4,2)}
+/* -- background: detailed layers painted once, then slid at different speeds (parallax) -- */
+const BGC={};
+function bgLayer(key,w,h,paint){if(!BGC[key]){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');paint(g,w,h,(col,x,y,ww=1,hh2=1)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh2)});BGC[key]=c}return BGC[key]}
+const SKY={b:['#1c3cb4','#2450d4','#2c68ec','#4084f8','#58a0fc','#78bcfc','#9cd2fc','#c0e4fc','#dcf0fc'],
+  cl:['#fcfcfc','#e4f2fc','#b8dcf8','#88b8ec','#6894d8'],
+  m1:{lit:'#a4b4f0',shad:'#7080d0',crease:'#6070c0',snow:'#f8fcfc',snowS:'#b4c4f0',haze:'#b8ccf4'},
+  m2:{lit:'#7890dc',shad:'#5060b0',crease:'#4454a4',snow:'#e8f0fc',snowS:'#a0b0e4',haze:'#98b4ec'},
+  aq:{st:'#a4b8e0',hi:'#c4d4f4',dk:'#8098c8',hill:'#7ca4c8',hillL:'#94bcd8',town:'#c4d4ec',roof:'#b07c8c'},
+  h2:{b:'#3c9c8c',l:'#5cbca4',d:'#2c7c70',vine:'#4cac78',vineD:'#2c846c',cy:'#1c5c54',cyL:'#2c7c6c',wall:'#e8e0d0',roof:'#c85030'},
+  h3:{b:'#2c8c3c',l:'#4cb04c',d:'#1c6c2c',ol:'#7c9c6c',olL:'#a0bc88',olD:'#4c6c48',tr:'#5c4430'}};
+function paintSky(g,w,h,px){const b=SKY.b,bh=19;
+  for(let i=0;i<b.length;i++){const y0=i*bh;px(b[i],0,y0,w,i===b.length-1?h-y0:bh);
+    if(i)for(let x=0;x<w;x++){if((x&1)===0)px(b[i-1],x,y0,1,1);if((x&3)===0)px(b[i-1],x+1,y0+2,1,1);if((x&7)===0)px(b[i-1],x+3,y0+4,1,1)}}
+  const sx=306,sy=34;for(const [r,col] of [[30,b[4]],[22,b[5]],[15,'#e8f4fc']]){for(let y=-r;y<=r;y++){const hw=Math.round(Math.sqrt(r*r-y*y));for(let x=-hw;x<=hw;x++)if(((x+y)&1)===0||r<20)px(col,sx+x,sy+y,1,1)}}
+  for(let y=-11;y<=11;y++){const hw=Math.round(Math.sqrt(121-y*y));px('#fcf8d8',sx-hw,sy+y,2*hw+1,1)}for(let y=-8;y<=8;y++){const hw=Math.round(Math.sqrt(64-y*y));px('#fcfcfc',sx-hw,sy+y,2*hw+1,1)}
+  for(let i=0;i<7;i++){const y=118+i*5+Math.floor(hh(i,71)*3),x0=Math.floor(hh(i,72)*w*.8),len=30+Math.floor(hh(i,73)*90);px('#e8f4fc',x0,y,len,1);px('#c8e4fc',x0+6,y+1,len-12,1)}}
+function paintClouds(g,w,h,px){
+  for(let k=0;k<6;k++){const cx0=k*(w/6)+hh(k,81)*40,base=44+hh(k,82)*46,big=.7+hh(k,83)*.7,n=5+Math.floor(hh(k,84)*4),circ=[];
+    for(let i=0;i<n;i++){const p=i/(n-1),r=(8+Math.sin(p*Math.PI)*16*big)*(.75+hh(k*9+i,85)*.5);circ.push([cx0+(p-.5)*70*big,base-r*.55-Math.sin(p*Math.PI)*8*big,r])}
+    const xs=Math.floor(cx0-60*big-20),xe=Math.ceil(cx0+60*big+20),ys=Math.floor(base-60*big),bot=Math.round(base+2);
+    for(let x=xs;x<xe;x++)for(let y=ys;y<=bot;y++){let best=-9;for(const [cx,cy,r] of circ){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy<=r*r){const l=((cx-x)*.45+(cy-y))/r;if(l>best)best=l}}
+      if(best<-8)continue;let t=best>.62?0:best>.25?1:best>-.15?2:3;if(bot-y<3)t=Math.max(t,3);if(bot-y<1)t=4;
+      if(t===1&&((x+y)&1)&&best>.55)t=0;if(t===2&&((x+y)&1)&&best>.2)t=1;px(SKY.cl[t],((x%w)+w)%w,y,1,1)}}}
+function ridges(w,seed,base,hmin,hmax,gap){const pk=[];for(let x=-80;x<w+80;){pk.push({x,tip:base-(hmin+hh(x|0,seed)*(hmax-hmin)),sl:.5+hh(x|0,seed+1)*.55,sr:.45+hh(x|0,seed+2)*.5});x+=gap*(.6+hh(x|0,seed+3)*.8)}return pk}
+function paintRange(g,w,h,px,m,seed,base,hmin,hmax,gap,snowK){const pk=ridges(w,seed,base,hmin,hmax,gap);
+  for(let x=0;x<w;x++){let top=1e9,P=null;for(const p of pk){const y=p.tip+(x<p.x?(p.x-x)*p.sl:(x-p.x)*p.sr);if(y<top){top=y;P=p}}top=Math.round(top);const lit=x<P.x,snowTo=P.tip+(base-P.tip)*snowK+Math.floor(hh(x,seed+9)*5)-2;
+    for(let y=top;y<h;y++){let col=lit?m.lit:m.shad;
+      if(y<snowTo)col=lit?m.snow:m.snowS;
+      else if(lit){const d=(P.x-x)-(y-P.tip)*.55;if(Math.abs(d%17)<1&&y>snowTo&&y<snowTo+16)col=m.crease}
+      else{const d=(x-P.x)-(y-P.tip)*.4;if(Math.abs(d%19)<1&&y>snowTo&&y<snowTo+12)col=m.lit}
+      if(y===top)col=lit?(y<snowTo?'#fcfcfc':m.lit):(y<snowTo?m.snow:m.lit);
+      const hz=y-(base-14);if(hz>8||(hz>4&&((x+y)&1)===0)||(hz>0&&(x&1)===0&&(y&1)===0))col=m.haze;
+      px(col,x,y,1,1)}}}
+function paintAqueduct(g,w,h,px){const A=SKY.aq;
+  for(let x=0;x<w;x++){const y=Math.round(140-8*Math.sin(x*.012+1)-5*Math.sin(x*.031));px(A.hill,x,y,1,h-y);px(A.hillL,x,y,1,1)}
+  const ax0=Math.round(w*.14),ax1=Math.round(w*.5),top=124,bot=146;
+  for(let x=ax0;x<ax1;x++){const k=(x-ax0)%14;px(A.st,x,top,1,bot-top);px(A.hi,x,top,1,1);px(A.dk,x,top+4,1,1);
+    if(k>=3){const r=5.5,cxa=ax0+Math.floor((x-ax0)/14)*14+8.5,dx=x-cxa;const ay=top+8+Math.round(r-Math.sqrt(Math.max(0,r*r-dx*dx)));px(A.dk,x,ay,1,bot-ay);if(k===3)px(A.hi,x-1,ay,1,bot-ay)}
+    const k2=(x-ax0)%7;if(k2>=2){px(A.dk,x,top+2,1,2)}}
+  const tx=Math.round(w*.74);for(let i=0;i<9;i++){const bx=tx+i*9+Math.floor(hh(i,91)*4),bw=7+Math.floor(hh(i,92)*5),bt=124+Math.floor(hh(i,93)*10);px(A.town,bx,bt,bw,150-bt);px(A.roof,bx-1,bt-2,bw+2,2);px(A.dk,bx+2,bt+4,2,2)}
+  const tp=tx+34;px(A.town,tp,112,26,14);px(A.hi,tp-2,108,30,4);for(let i=0;i<5;i++)px(A.dk,tp+2+i*5,116,2,10);for(let i=0;i<8;i++)px(A.town,tp+2+i*3,104-Math.min(i,7-i),26-i*6>0?3:3,1)}
+function paintVines(g,w,h,px){const C=SKY.h2,hy=x=>Math.round(150-10*Math.sin(x*.017)-6*Math.sin(x*.043+2));
+  for(let x=0;x<w;x++){const y=hy(x),yn=hy(x+1);px(C.b,x,y,1,h-y);px(yn<y?C.l:C.b,x,y,1,2);px(C.d,x,y+14+Math.floor(hh(x,51)*2),1,h)}
+  for(let v=0;v<3;v++){const vx=Math.floor(w*(.12+v*.33)+hh(v,52)*40),vw=50+Math.floor(hh(v,53)*30);for(let x=vx;x<vx+vw;x++){const y=hy(x);for(let r=0;r<5;r++){const ry=y+3+r*3;if(((x+r*2)&3)!==3)px(C.vine,x,ry,1,1);px(C.vineD,x,ry+1,1,1)}}}
+  for(let k=0;k<Math.floor(w/26);k++){if(hh(k,57)<.35)continue;const x=k*26+Math.floor(hh(k,58)*16),gy=hy(x),ht=20+Math.floor(hh(k,59)*20);
+    for(let j=0;j<ht;j++){const p=j/ht,half=Math.max(1,Math.round(4.5*Math.pow(Math.sin(Math.PI*Math.min(.98,p*1.05+.02)),.75)));px(C.cy,x-half,gy-j,half*2,1);px(C.cyL,x-half,gy-j,1,1);if(j%4===1)px(C.cyL,x+half-2,gy-j,1,1)}}
+  for(let v=0;v<2;v++){const vx=Math.floor(w*(.3+v*.42)),gy=hy(vx+8);px(C.wall,vx,gy-12,18,13);px(C.roof,vx-2,gy-15,22,3);px('#a03c24',vx-1,gy-13,20,1);px('#6c5c54',vx+4,gy-8,3,4);px('#6c5c54',vx+11,gy-8,3,3)}}
+function paintOlives(g,w,h,px){const C=SKY.h3,hy=x=>Math.round(166-7*Math.sin(x*.025+1)-4*Math.sin(x*.06));
+  for(let x=0;x<w;x++){const y=hy(x),yn=hy(x+1);px(C.b,x,y,1,h-y);px(yn<y?C.l:C.b,x,y,1,2);if(hh(x,61)<.15)px(C.l,x,y-1,1,1)}
+  for(let k=0;k<Math.floor(w/38);k++){const x=k*38+Math.floor(hh(k,62)*24),gy=hy(x);
+    if(hh(k,63)<.55){px(C.tr,x,gy-8,2,9);px(C.tr,x-2,gy-6,2,1);for(const [dx,dy,r] of [[-5,-10,5],[3,-12,6],[9,-9,4]]){for(let y=-r;y<=r;y++){const hw=Math.round(Math.sqrt(r*r-y*y)*1.25);px(y>r*.3?C.olD:C.ol,x+dx-hw,gy+dy+y,hw*2+1,1)}px(C.olL,x+dx-r+1,gy+dy-r+1,r,1)}for(let i=0;i<6;i++)px(C.olL,x-8+Math.floor(hh(k*7+i,64)*20),gy-18+Math.floor(hh(k*7+i,65)*10),1,1)}
+    else{for(const [dx,r] of [[0,7],[8,5],[-6,4]]){for(let y=-r;y<=0;y++){const hw=Math.round(Math.sqrt(r*r-y*y));px(y<-r*.5?C.l:C.d,x+dx-hw,gy+2+y,hw*2+1,1)}}}}}
+function hiSky(S,t){const c=(S.cam||0)*2,trav=Math.max(0,(S.ww||W)-W)*2,L=(f,key,paint,hgt=216)=>{const w=384+Math.ceil(trav*f)+2,cv=bgLayer(key+w,w,hgt,paint);G.drawImage(cv,-Math.round(c*f),0)};
+  G.drawImage(bgLayer('sky',384,216,paintSky),0,0);
+  {const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=((c*.05+t/160)%cw+cw)%cw;G.drawImage(cl,-off,0);G.drawImage(cl,cw-off,0)}
+  L(.06,'m1',(g,w,h,px)=>paintRange(g,w,h,px,SKY.m1,301,140,44,86,70,.2));
+  L(.12,'m2',(g,w,h,px)=>paintRange(g,w,h,px,SKY.m2,402,150,24,54,52,.12));
+  for(let i=0;i<3;i++){const span=520,bx=((t/40*(1+i*.3)+i*170-c*.1)%span+span)%span-60,by=70+i*9+Math.round(Math.sin(t/900+i)*3),fl=Math.floor(t/160+i)%2;R('#2c3c74',bx,by,1,1);R('#2c3c74',bx-1,by-1+fl,1,1);R('#2c3c74',bx+1,by-1+fl,1,1);R('#2c3c74',bx-2,by-fl,1,1);R('#2c3c74',bx+2,by-fl,1,1)}
+  L(.2,'aq',paintAqueduct);
+  L(.32,'h2',paintVines);
+  L(.5,'h3',paintOlives)}
 /* -- props, drawn in world fine pixels (world x * 2) -- */
 function hiPine(x,ground,top,r){const X=x*2,GY=ground*2,TY=top*2,R2=r*2;
   for(let y=TY;y<GY;y++){const lean=Math.round(Math.sin((GY-y)/(GY-TY)*1.6)*4);R(VP.oD,X-2+lean,y,5,1);R(VP.oL,X-1+lean,y,1,1)}
