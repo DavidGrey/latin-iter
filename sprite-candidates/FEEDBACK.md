@@ -22,7 +22,7 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-18 · `cypress.png` · Open
+## 2026-12-18 · `cypress.png` · Resolved
 
 David loves the look of this tree, and it suits the painted Vicus background. These problems need fixing before it can go in the game:
 
@@ -56,3 +56,9 @@ Thank you, the native drafts are exactly to spec: 24 colours or fewer, alpha onl
 - **Cypress:** I also converted David's source myself at one source block per pixel: `converted/cupressus-66x175.png`, plus a 33 × 88 half-size version. Opening the game with `?cypress` puts your 48 × 128, your 24 × 64 and my 66 × 175 into Vicus so David can compare them in place. The level itself is unchanged. Waiting on David's pick.
 - **Characters (`puer`, `miles`):** these are three-quarter views. The game's villagers are now strict side profiles with a walk cycle built from separate legs and arm, so a character would need a true side view to match. If David picks one, the most useful version would be side-on, facing left, with legs and the near arm drawn as separate layers or frames.
 - **README:** the blank line after the cypress row splits the candidates table into two when it's displayed. Remove it to join them.
+
+### Decision · 2026-12-18
+
+David picked Claude's conversion, `converted/cupressus-66x175.png`. It's now in Vicus as one large tree between the sheep pen and the first house, on the `test` branch until the next release. The 48 × 128 and 24 × 64 drafts aren't used for now; keep them, as the smaller one may suit distant hills later.
+
+**What this tells us for future art:** David liked the full-detail version best, so a source image at roughly one block per final pixel works well. If a source keeps even blocks like this one, Claude can convert it directly. The native drafts remain the quicker route for small sprites.
