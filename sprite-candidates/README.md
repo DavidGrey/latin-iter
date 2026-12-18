@@ -59,3 +59,12 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
 | native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
 | characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |
+
+## Vicus expansion and refinements (new review candidates)
+
+- [Side-profile village kits and hero walk](characters/villagers/README.md): puella, agricola, senex, miles; layered blink/torso/limbs, plus 8-frame hero movement reference.
+- [Summoned objects](objects/README.md): bridge with end posts, ladder, boat, key, sword, axe, oil lamp, bread, shield.
+- [Refinements](refinements/README.md): wall end, closed gate, softer pine, stronger wolf gait, blue bird.
+- [Technical manifest](refinements/NATIVE_MANIFEST.json) and nearest-neighbor previews accompany native files; original images are preserved.
+
+No game code or live assets changed; see the draft PR and Claude handoff for review.
