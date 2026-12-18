@@ -56,3 +56,11 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/pinus.png (PR #1) | On trial: replaces the umbrella pines |
 | native/murus.png, porta.png, turris.png (PR #2) | On trial: the town wall; arch filled with doors ([converted/porta-clausa.png](converted/porta-clausa.png)) |
 | characters/kit/puer_* (PR #2) | On trial: the default hero |
+
+## Native village props, animals and Magister David (new review candidates)
+
+- [Village props](scenery/VILLAGE_PROPS.md): tileable 32 × 20 wooden fence, 32 × 12 stone bench, and 28 × 32 well.
+- [Animals](animals/README.md): six species, eight native animation sequences, standalone idle fallbacks, and [animation preview](animals/animation-preview.gif).
+- [Magister David](characters/MAGISTER_DAVID.md): David's requested blond, ginger-bearded, grey-suited 20 × 36 teacher cameo, plus modular costume pieces and blink head.
+
+The native assets were drawn directly at exact pixel dimensions, not scaled from source illustrations. Original visual concepts and enlarged previews are retained for review. No game assets or code have been changed.
