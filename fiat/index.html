@@ -205,6 +205,7 @@ function person(T,t,Hc,m={}){
 const PEOPLE={hero:['r','R','B'],agricola:['f','b','B',{hat:1}],amicus:['n','N','O'],dominus:['w','M','G',{beard:1}],faberB:['G','J','B',{beard:1}],femina:['p','r','B',{long:1,dress:1}],filia:['y','Y','O',{long:1,dress:1}],filius:['u','U','B'],frater:['n','N','Y'],inimicus:['J','k','k',{beard:1}],magister:['m','M','G',{beard:1}],mater:['u','U','O',{long:1,dress:1}],mercator:['o','O','B',{beard:1}],milesB:['g','G','B',{helmet:1}],nauta:['u','U','Y',{beard:1}],pater:['b','B','B',{beard:1}],puer:['y','Y','B'],puella:['p','r','Y',{long:1,dress:1}],rex:['v','V','G',{beard:1,crown:1}],regina:['v','V','y',{long:1,dress:1,crown:1}],senex:['M','G','g',{beard:1}],soror:['c','u','Y',{long:1,dress:1}],vir:['R','k','B',{beard:1}]};
 const SPR={};
 for(const k in PEOPLE){const [T,t,h,m]=PEOPLE[k];SPR[k]=person(T,t,h,m)}
+SPR.magisterAv=mk(["..........","..........","..yyyyyy..",".yyyyyyyy.",".yYsssssY.",".osksskso.",".osssSsso.","..oooooo..","...oOOo...",".jjjwwjjj.","sjjjwrjjjs","sjjjwrjjjs","s.jjwrjj.s","..JJJJJJ..","..JJ..JJ..","...JJ.JJ..","...JJ.JJ..","..kkk.kkk."]);
 SPR.fur=(()=>{const r=PERSON.slice();r[4]='.HkkkkkkH.';r[5]='.Hkwkkwkk.';r[12]='s.bbbbbb.s';return mk(r.map(x=>x.replace(/T/g,'J').replace(/t/g,'G').replace(/H/g,'B')))})();
 const spearRows=['.g.','ggg','.g.','.g.'];for(let i=0;i<24;i++)spearRows.push('.b.');
 const ladderRows=[];for(let i=0;i<40;i++)ladderRows.push(i%5===0?'bbbbbb':'b....b');
@@ -1496,7 +1497,7 @@ function award(id){if(st.badges[id]||!BADGE[id])return;const b=BADGE[id];st.badg
 let toastAt=0;
 function wordBadges(){const n=Object.keys(st.used).filter(k=>NB[k]).length;if(n>=1)award('primum');if(n>=10)award('decem');if(n>=25)award('xxv');if(n>=50)award('l');
   const ks=Object.keys(NB);if(ks.every(k=>st.used[k]))award('omnia');if(ks.filter(k=>NB[k].cat==='a').every(k=>st.used[k]))award('bestiae')}
-const AVATARS=[['hero','heros','the hero'],['puer','puer','boy'],['filia','filia','daughter'],['filius','filius','son'],['frater','frater','brother'],['soror','soror','sister'],['femina','femina','woman'],['mater','mater','mother'],['nauta','nauta','sailor'],['mercator','mercator','merchant'],['regina','regina','queen'],['senex','senex','old man']];
+const AVATARS=[['hero','heros','the hero'],['magisterAv','magister','your teacher'],['puer','puer','boy'],['filia','filia','daughter'],['filius','filius','son'],['frater','frater','brother'],['soror','soror','sister'],['femina','femina','woman'],['mater','mater','mother'],['nauta','nauta','sailor'],['mercator','mercator','merchant'],['regina','regina','queen'],['senex','senex','old man']];
 function avKey(){return AVATARS.some(a=>a[0]===st.avatar)?st.avatar:'hero'}
 function avSrc(k){if(!SPR.hero0)SPR.hero0=SPR.hero;return sprURL(k==='hero'?'hero0':k)}
 function applyAvatar(){if(!SPR.hero0)SPR.hero0=SPR.hero;const k=avKey();SPR.hero=k==='hero'?SPR.hero0:SPR[k];for(const t in TINT)if(t.startsWith('hero'))delete TINT[t]}
