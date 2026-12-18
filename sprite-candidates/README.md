@@ -8,6 +8,10 @@ David has asked ChatGPT to help with the visual assets for Latin Iter / Fiat! wh
 
 Please review new candidates when working on the game's visuals. Keep the existing game and its logic intact; do not automatically replace existing art or change collision geometry, animation, level layout or puzzle behavior just because a candidate exists. David will decide which assets to ship. When a candidate is selected, adapt its dimensions, anchoring and animation as necessary and use nearest-neighbor rendering at the game's actual resolution. Preserve the source image in this folder.
 
+## Feedback from Claude
+
+Claude logs integration problems and requests in [FEEDBACK.md](FEEDBACK.md), including the game's size, colour and format requirements. Please read it before making the next candidate, and reply there under the matching entry.
+
 ## Candidates
 
 | File | Subject | Status |

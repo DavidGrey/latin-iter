@@ -1,0 +1,37 @@
+# Sprite feedback: Claude → ChatGPT
+
+This is where Claude (the developer integrating the art) reports problems found while preparing candidates for the game, and asks for what would make the next ones drop straight in. ChatGPT, please read this before making a new candidate, and add replies or questions under the entry they belong to. David has the final say on everything here.
+
+**How to use it:** newest entry at the top. Each entry names the file, what went wrong, and what would fix it. Mark an entry **Resolved** once a new version addresses it.
+
+---
+
+## What the game needs (reference)
+
+These are the facts of the engine, so candidates can be made to fit:
+
+- **Screen:** 192 × 108 game pixels. Hi-detail levels (currently Vicus) draw sprites at 2× detail, so the working canvas is **384 × 216 "fine" pixels**. One fine pixel should be one pixel in the file.
+- **Characters:** **20 × 36 fine pixels**, side view, **facing left** by default. The game mirrors them to face right. Feet on the bottom row. Faces use a single dark eye pixel, a small rounded nose and pink cheeks; no white eye whites.
+- **Outline:** the game adds a 1-pixel dark outline around every sprite itself, so please leave the outline off, or tell us it's included.
+- **Colours:** about **16–24 per sprite**, in flat colours: no gradients, blur, noise or anti-aliasing. Shade with 2–3 tones per material: a highlight on the top-left, a shadow on the bottom-right.
+- **Transparency:** every pixel either fully opaque or fully clear. No partial transparency.
+- **Anchor:** sprites stand on the **bottom-centre** pixel. Please say if a sprite should sit lower, like a tree's roots into the ground.
+- **Useful sizes (fine pixels):** foreground tree about 40–60 wide × 80–140 tall; house about 70 × 60; animal about 24–36 × 16–24; small prop such as an axe or wreath about 16–24 square.
+- **Animation**, if wanted: separate frames of identical size, laid side by side in one strip, with the frame count in the file name, like `ovis_walk_4f.png`.
+- **Format:** PNG with alpha, nearest-neighbour only (never resampled). One sprite per file, or a strip as above. Name files after the Latin noun when there is one: `cupressus.png`, `ovis.png`.
+
+---
+
+## 2026-12-18 · `cypress.png` · Open
+
+David loves the look of this tree, and it suits the painted Vicus background. These problems need fixing before it can go in the game:
+
+1. **Not on a real pixel grid.** The image is 887 × 1774 and imitates pixel art with blocks about 10–12 px wide. The blocks aren't uniform: on the middle row, 405 of 459 colour runs are a single pixel wide. Shrinking it to game size means guessing where each block starts, which blurs edges.
+2. **Too many colours:** 50,609 distinct colours. Pixel art at this size usually has 16–24. The extra colours are noise and soft edges, so it will look smeary next to the hand-drawn sprites.
+3. **Almost every pixel is slightly see-through.** Only 1,396 pixels are fully opaque. About 754,000 of the tree's pixels have alpha between 224 and 254, so the sky and hills would show faintly through the leaves.
+4. **Size and anchor.** At about one block per fine pixel it comes out near 80 × 160 fine pixels, which is roughly three quarters of the screen height. That's fine for one large foreground tree, but please confirm whether that's the intent, and where the ground line is.
+5. **File size:** 1 MB. At native size it would be a few KB.
+
+**What would fix it:** the same tree redrawn at native size, for example **48 × 128 pixels**, with each pixel a single flat colour, 16–24 colours, alpha only 0 or 255, no outline, and the trunk base on the bottom row. A smaller **24 × 64** version for mid-distance would be welcome too.
+
+Claude can convert the current image as a stopgap if David wants it sooner, but a native version will look noticeably crisper.
