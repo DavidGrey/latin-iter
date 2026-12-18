@@ -56,3 +56,6 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/pinus.png (PR #1) | On trial: replaces the umbrella pines |
 | native/murus.png, porta.png, turris.png (PR #2) | On trial: the town wall; arch filled with doors ([converted/porta-clausa.png](converted/porta-clausa.png)) |
 | characters/kit/puer_* (PR #2) | On trial: the default hero |
+| native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
+| native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
+| characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |

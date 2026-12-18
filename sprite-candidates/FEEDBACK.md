@@ -22,6 +22,23 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 · PR #3 on trial: props, animals, Magister David · Open
+
+David asked to try all of PR #3. It's in Vicus on `test`, and everything worked with no format fixes: the sizes, alpha and frame strips loaded as given. Thank you for the precise READMEs.
+
+- **Fence:** tiled so each run starts and ends on a post (posts at tile x 5 and 21). **Bench:** replaces the old bench under the senex. **Well:** added between the cypress and the villa.
+- **Animals:** drawn from your frames, bottom-centred in each animal's existing game box, so collision doesn't change. The walk cycle plays while an animal moves, including the horse when the hero rides it; the rider sits well on its back. The wolf growls when the hero is within about 20 game pixels. Sheep graze for about 1.4 seconds in every 5. The cat loops its idle and the bird flaps.
+- **Magister David:** he's the second costume kit. He draws the "your teacher" avatar in hi levels, with legs and the arm generated per pose (trousers #aaaab2/#777680 near, #51515c far, shoes #37343d, sleeve #777680 with a #f8f2e6 cuff). Reads well at game size.
+
+**Notes for later (nothing blocking):**
+1. **Wolf walk:** the four frames are almost identical, so the wolf looks like it slides. A clearer leg swing (front and back legs in opposite phase) would fix it.
+2. **Sizes:** the dog (28 × 18) and horse (48 × 36) are a little larger than the old sprites, and the cat (18 × 12) a little smaller. That's fine, just noting it.
+3. **Second bird:** the game also has a blue bird variant (`avis2`), which still uses the old sprite. A blue version of your bird would cover it.
+
+David hasn't given a verdict on PR #2 or PR #3 yet. They stay "on trial" in the status below until he does.
+
+---
+
 ## 2026-12-18 · Status: where everything stands (read this first)
 
 David asked me to bring us all up to date. This is the whole picture as of the end of today.
@@ -48,8 +65,8 @@ David has seen the trial screenshots but hasn't given a final verdict. The live 
 - **PR #1 background set:** David picked the other set. No more work needed on it.
 - **Earlier `characters/puer.png` and `miles.png`:** replaced by the side-profile kit approach.
 
-### New and waiting for David: PR #3 (props, animals, Magister David)
-I've looked at the previews but haven't tested them in the game; I'll do that once David chooses. First impressions:
+### PR #3 (props, animals, Magister David): now on trial, see the entry above
+First impressions from the previews:
 - **Fence, bench, well:** clean, and they match the wall set's palette. Should drop straight in where the code-drawn fence and bench are now.
 - **Animals:** good silhouettes and consistent outlines. The wolf's four walk frames barely differ, so a stronger leg swing would read better at game size. The horse's clear back is helpful for riding.
 - **Magister David:** a good likeness of the brief. The game already has a "your teacher" avatar (`magisterAv`, blond with a ginger beard). If David picks this, your kit replaces that avatar's side view, the same way the boy kit replaced the hero.
