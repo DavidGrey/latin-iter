@@ -73,6 +73,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .mbox h3{margin:16px 0 8px;font:700 19px Cinzel,serif;color:var(--gold)}
 .mbox p{margin:4px 0}
 .x{position:absolute;right:8px;top:6px;width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:30px}
+.qhud{position:absolute;left:6px;top:24px;background:#1b1020cc;color:#e9f5d8;border:1px solid #5aa83f;border-radius:4px;padding:1px 6px;font:600 13px/1.4 'Pixelify Sans',sans-serif;pointer-events:none;display:flex;align-items:center;gap:4px}.qhud img{width:14px;height:14px;image-rendering:pixelated}.qhud[hidden]{display:none}
 .wh{font:700 18px/1.2 Cinzel,serif;color:var(--gold);margin:14px 0 6px}.wh small{font:12px/1 inherit;color:var(--mute);margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sc{display:grid;gap:4px;text-align:left;background:var(--red3);border:2px solid rgba(247,234,208,.25);border-radius:8px;padding:8px;color:var(--ink)}
@@ -151,7 +152,7 @@ details.how{margin-top:16px}
   <div class="screen">
     <canvas id="cv" width="192" height="108" aria-label="Game scene"></canvas>
     <div class="hud"><span id="where"></span><span id="hstars"></span></div>
-    <div id="ov"></div>
+    <div id="ov"><div id="qhud" class="qhud" hidden></div></div>
     <div class="card" id="card"></div>
     <div class="pad" aria-hidden="true"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><div><button data-k="g" aria-label="Pick up or put down">&#9995;</button><button data-k="j">&#9650;</button></div></div>
   </div>
@@ -425,7 +426,7 @@ N('alae','wings','t',{spr:'alae',art:'A pair of',isNew:1});
 N('ovis','sheep','a',{spr:'ovis',say:'Baa!',isNew:1});
 const GODLIST=['iuppiter','neptunus','mercurius','minerva','venus','apollo','diana'];
 const CAT_ORDER=[['p','Personae','people'],['a','Animalia','animals'],['d','Di et Monstra','gods, heroes & monsters'],['l','Loca','places'],['t','Res','things']];
-const art=n=>n.art||(/^[aeiou]/i.test(n.en)?'An':'A');
+const art=n=>n.art||(/^[aeiou]/i.test(n.la)?'An':'A');
 
 /* accusatives & other known words */
 const ACC={};
@@ -729,6 +730,234 @@ const MYA={
 
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
+Object.assign(SPR,{folium:mk(["....n","..nNn",".nNn.","nNn..","b...."])});
+/* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
+const WW=()=>S.ww||W;
+const TR={};
+function tag(ws,ts){for(const w of ws.split(' '))for(const t of ts.split(' '))(TR[w]||(TR[w]=new Set())).add(t)}
+tag('cibus panis','food');tag('vinum','drink');
+tag('leo lupus serpens cerberus minotaurus cyclops medusa','scary');
+tag('miles milites hercules diana canis','guard');tag('gladius','weapon');
+tag('ignis','fire light warm');tag('sol','light warm');tag('lucerna','light');tag('luna apollo','light');
+tag('aqua tempestas mare neptunus','water');tag('vox iuppiter tempestas','loud');
+tag('saxum testudo terra hercules cyclops','heavy');tag('saxum testudo terra','solid');
+tag('scala arbor manus hercules silva','tall');tag('pons scala arbor via','bridge');tag('navis insula','floats');
+tag('pegasus alae mercurius','flier');
+tag('canis felis equus porcus ovis avis mus testudo amicus mater pater frater soror filius filia puer puella femina vir magister','companion');
+tag('liber fabula epistula lyra','story');tag('lyra apollo','music');tag('pecunia','money');tag('porcus ovis mus felis','prey');
+tag('faber fabri','builder');tag('nauta','sailor');
+function traits(noun){const n=NB[noun],s=new Set(TR[noun]||[]);if(n){if(n.cat==='a')s.add('animal');if(n.cat==='p')s.add('person');if(n.cat==='l'&&n.draw===dBuilding){s.add('building');s.add('tall')}}return s}
+const GODS1=['iuppiter','neptunus','mercurius','minerva','venus','apollo','diana','hercules'];
+const Xof=o=>fill('{X}',NB[o.noun]),xof=o=>fill('{x}',NB[o.noun]);
+const ctr=e=>e.x+ew(e)/2,pl=(o,a,b)=>PLURAL.includes(o.noun)?b:a;
+
+/* terrain: [x0,x1,groundY] or a ramp [x0,x1,y0,y1]; water: [x0,x1,surfaceY] */
+function qG(L,x){for(const s of L.terrain)if(x>=s[0]&&x<s[1]){const b=s[3]??s[2];return s[2]+(b-s[2])*(x-s[0])/(s[1]-s[0])}return null}
+function qWater(L,x){for(const w of L.water||[])if(x>=w[0]&&x<w[1])return w;return null}
+function qLevel(L){L.quest=1;L.world=L.world||'nova';
+  L.floor=(S,cx)=>{if(cx<0||cx>L.ww)return null;const g=qG(L,cx);if(g!=null)return g-18;const w=qWater(L,cx);return w&&S.ice?w[2]-18:null};
+  L.danger=(S,h,cx)=>qDanger(S,h,cx);
+  const t0=L.tick;L.tick=(S,dt,now)=>{qTick(S,dt);if(t0)t0(S,dt,now)};
+  return L}
+function qFallY(L,cx){const w=qWater(L,cx);return w?w[2]-12:H}
+function qGap(h,max){const L=sc(),c=h.x+HW/2;for(const d of h.flip?[-1,1]:[1,-1]){let a=null;
+  for(let i=0;i<=max;i++){const x=c+d*i;if(x<0||x>L.ww)break;const g=qG(L,x);if(a==null&&g==null)a=x;if(a!=null&&g!=null){const lo=Math.min(a,x),hi=Math.max(a,x);return {a:lo,b:hi,w:qWater(L,(lo+hi)/2)}}}}return null}
+function qCliff(h,max){const L=sc(),c=h.x+HW/2;for(const d of h.flip?[-1,1]:[1,-1]){
+  for(let i=4;i<=max;i++){const x=c+d*i,g0=qG(L,x-d*3),g1=qG(L,x+d*3);if(g0!=null&&g1!=null&&g1<g0-12){let k=x;while(qG(L,k+d)!=null&&qG(L,k+d)>g1+2)k+=d;return {x:k+d,dir:d,base:g0,top:g1}}}}return null}
+
+/* how a blocker (wolf, snake…) reacts to a thing near it */
+function qBlk(B,o){
+  const T=traits(o.noun),b=B.blk,nm=b.name,isHeld=o===S.ents.held;
+  const sp=b.special&&b.special[o.noun];if(sp)return sp;
+  const flee=(msg,tip)=>async A=>{await qFlee(A,B,o);return msg+(tip?` <small>(${tip})</small>`:'')};
+  if(T.has('scary')&&o.noun!==B.noun)return flee(`${Xof(o)} ${/serpens|medusa/.test(o.noun)?'hisses':pl(o,'roars','roar')} at the ${nm}. It runs for its life!`,'Scary things scare animals.');
+  if(T.has('prey')&&b.eats&&!isHeld)return async A=>{B.pat=0;o.used=1;await A.say(o,NB[o.noun].say,500);await A.say(B,'!!!',400);o.flip=1;o.walking=1;B.flip=1;B.walking=1;A.tw(o,{x:S.ww+20},1300);await A.tw(B,{x:S.ww+40},1500);o.vis=0;B.vis=0;b.off=1;return `The ${nm} spots ${xof(o)} and chases it far away! (Don’t worry — it’s very fast.) <small>(Wolves chase their prey.)</small>`};
+  if(T.has('fire'))return flee(`The ${nm} sees the fire and backs away into the trees!`,'Animals are afraid of fire.');
+  if(T.has('guard'))return flee(`${Xof(o)} ${pl(o,'chases','chase')} the ${nm} away!`,'Guards and hunters chase off wild animals.');
+  if(T.has('weapon')&&isHeld)return flee(`You wave the sword — the ${nm} runs off!`);
+  if(T.has('loud'))return flee(`What a noise! The ${nm} runs off.`,'Loud noises scare animals.');
+  if(T.has('music'))return async A=>{B.pat=0;B.walking=0;for(let i=0;i<4;i++){A.burst(ctr(o),o.y+4,'y',4);A.sfx('tap');await A.wait(200)}await A.say(B,'Yaaawn…',700);B.zzz=1;b.off=1;if(GODS1.includes(o.noun))await godOut(A,o);return `${NB[o.noun].cat==='t'?`You play ${xof(o)}`:`${Xof(o)} plays`} a soft tune. The ${nm} curls up and falls asleep. <small>(Music makes animals sleepy.)</small>`};
+  if(T.has('food')&&!isHeld&&b.eats)return async A=>{B.pat=0;await A.say(B,'Snif snif…',600);B.flip=ctr(o)>ctr(B)?1:0;B.walking=1;await A.tw(B,{x:ctr(o)-ew(B)/2},500);B.walking=0;A.burst(ctr(o),o.y+2,'f',10);o.vis=0;o.used=1;await A.say(B,'Mmm!',600);B.zzz=1;b.off=1;return `The ${nm} gobbles up ${xof(o)}… and falls fast asleep. <small>(Hungry animals eat food.)</small>`};
+  return null}
+async function qFlee(A,B,o){const b=B.blk;B.pat=0;b.off=1;o.used=1;const away=ctr(B)>=ctr(o)?1:-1;
+  if(o!==S.ents.held&&o.vis&&!o.draw&&(traits(o.noun).has('animal')||traits(o.noun).has('person')||NB[o.noun].cat==='d')){o.flip=away>0?1:0;o.walking=1;await A.tw(o,{x:ctr(B)-ew(o)/2-away*10},400);o.walking=0}
+  if(NB[o.noun]&&NB[o.noun].say&&o!==S.ents.held)A.say(o,NB[o.noun].say.toUpperCase(),600);
+  A.shake(3);await A.say(B,b.cry||'!!',500);B.flip=away>0?1:0;B.walking=1;await A.tw(B,{x:away>0?S.ww+30:-60},900);B.vis=0;
+  if(GODS1.includes(o.noun))await godOut(A,o)}
+/* does this thing solve a person's problem? */
+function qNeed(N,o){const p=N.npc,T=traits(o.noun),sp=p.special&&p.special[o.noun];
+  const win=(how,m)=>async A=>{await qGive(A,N,o,how);await qThanks(A,N);return m+` <b>Folium!</b> (${S.leaves}/${sc().leaves})`};
+  if(sp){if(sp.ok)return win(sp.give,sp.ok);if(o.joked)return null;return async A=>{o.joked=1;if(sp.say)await A.say(N,sp.say,900);return sp.no}}
+  if(T.has('scary')&&!o.joked)return async A=>{o.joked=1;await A.say(N,'Eek!',700);return `${Xof(o)} frightens the ${p.name}! That’s not helping.`};
+  const t=(p.need||[]).find(x=>T.has(x));if(!t)return null;
+  return win(t==='companion'?'stay':'take',fill(p.ok[t],NB[o.noun]))}
+async function qGive(A,N,o,how){o.used=1;
+  if(how==='stay'){o.flip=ctr(N)>ctr(o)?1:0;o.walking=1;await A.tw(o,{x:ctr(N)+(ctr(o)<ctr(N)?-ew(o)-4:6)},500);o.walking=0;if(NB[o.noun].say)await A.say(o,NB[o.noun].say,700)}
+  else if(how!=='none'){if(o===S.ents.held){delete S.ents.held;o.held=0}await A.tw(o,{x:ctr(N)-ew(o)/2,y:N.y+8},400);A.burst(ctr(N),N.y+10,'y',8);o.vis=0}}
+async function qThanks(A,N){const p=N.npc;p.done=1;N.cry=0;await A.say(N,p.thanks[0],1000);
+  const f=A.add('leaf'+(++S.on),{spr:'folium',x:ctr(N)-3,y:N.y-4,z:4});await A.tw(f,{y:N.y-22},500);A.sfx('coin');A.burst(ctr(N),N.y-18,'n',10);f.vis=0;S.leaves++;qHud();if(S.leaves>=sc().leaves)award('auxil')}
+function qFind(range){
+  const cand=Object.entries(S.ents).filter(([k,e])=>e.vis&&e.noun&&!e.used&&!e.npc&&!e.blk&&!e.decor&&k!=='hero'&&k!=='corona').map(x=>x[1]);
+  for(const B of Object.values(S.ents))if(B.blk&&B.vis&&!B.blk.off&&!B.zzz&&!B.stone)for(const o of cand)if(Math.abs(ctr(o)-ctr(B))<Math.min(range,80)){const r=qBlk(B,o);if(r)return r}
+  for(const N of Object.values(S.ents))if(N.npc&&!N.npc.done&&N.vis&&!N.npc.cond)for(const o of cand)if(Math.abs(ctr(o)-ctr(N))<(o.oid?44:30)){const r=qNeed(N,o);if(r)return r}
+  return null}
+function qCond(){for(const N of Object.values(S.ents))if(N.npc&&!N.npc.done&&N.vis&&N.npc.cond&&N.npc.cond(S))return async A=>{await qThanks(A,N);return `${N.npc.okCond} <b>Folium!</b> (${S.leaves}/${sc().leaves})`};return null}
+const QBAD=/doesn’t|Not much|sinks|too heavy|frightens|Nobody|not the kind|too young|not food|still hungry/;
+async function qReact(A,range){const f=qFind(range);let m=f?await f(A):null;const c=qCond();if(c){const m2=await c(A);m=m?m+' '+m2:m2}return m}
+function qTick(S,dt){
+  const L=sc();if(!S.ents.hero)return;
+  for(const k in S.ents){const B=S.ents[k];if(!B.blk||!B.vis||B.blk.off||B.zzz||B.stone||!B.pat)continue;const b=B.blk;
+    B.x+=B.dir*b.spd*dt;if(B.x<=b.a){B.x=b.a;B.dir=1}if(B.x>=b.b){B.x=b.b;B.dir=-1}B.flip=B.dir>0?1:0;B.walking=1;
+    const h=S.ents.hero;if(!dead&&!busy){const d=Math.abs(h.x+6-ctr(B));if(d<44&&!B.growl){B.growl=1;bubble(B,b.cry||'Grrr…',700)}if(d>64)B.growl=0}}
+  if(busy||dead||solvedNow||!modal.hidden)return;
+  for(const k in S.ents){const g=S.ents[k];if(g.ghost&&performance.now()>g.ghost){delete S.ents[k]}}
+  if(qFind(64)||qCond())runTrig({run:async A=>{const m=await qReact(A,64);if(m)setFb(m,QBAD.test(m)?'no':'ok')}})}
+function qDanger(S,h,cx){for(const k in S.ents){const B=S.ents[k];if(!B.blk||!B.vis||B.blk.off||B.zzz||B.stone)continue;
+  if(Math.abs(cx-ctr(B))<(B.blk.r||13)&&h.y+HH>B.y-16){S.killer=k;DEATH.qmaul[0]=B.blk.death||`The ${B.blk.name} got you! Deal with it first.`;return 'qmaul'}}return null}
+function qHud(){const el=$('#qhud');if(!el)return;const L=sc();el.hidden=!L.quest;if(L.quest)el.innerHTML=`<img alt="" src="${sprURL('folium')}"> Folia ${S.leaves||0}/${L.leaves}`}
+
+/* summoning in a big level: the thing appears in front of you, then the world reacts */
+async function qSummon(n,w,my){
+  const L=sc(),h=S.ents.hero;h.walking=0;
+  if(S.air){const f=floorAt(h.x+HW/2);if(f!=null&&f>=h.y-1){h.y=f;S.air=0}}
+  if(n.fx==='help'){n=NB[HELPERS[Math.floor(Math.random()*HELPERS.length)]]}
+  const T=traits(n.la);let A=api(my,'-'),e=null,msg=null;
+  /* effect nouns that don't appear as a thing */
+  if(n.fx&&!n.spawn){
+    if(n.fx==='year'&&L.water&&!S.ice){await ANIM.year(A);S.ice=1;setFb('A year passes… it’s winter! The river has frozen solid. <small>(Water freezes in winter.)</small>','ok');return}
+    if(ANIM[n.fx])await ANIM[n.fx](A,null,n);
+    if(T.size){const g=ent({noun:n.la,draw:()=>{},x:h.x,y:h.y,w:12,h:20,ghost:performance.now()+400});S.ents['fx'+(++S.on)]=g;msg=await qReact(api(my,null),110)}
+    setFb(msg||FXMSG[n.fx]||'Nothing happens.',msg?'ok':'no');return}
+  e=qSpawn(n);A=api(my,e.oid);const sp=L.special&&L.special[n.la];
+  const gap=qGap(h,70),cliff=qCliff(h,80);
+  if(sp){msg=await sp(A,e,n)}
+  if(msg==null&&gap&&gap.w&&(T.has('bridge')||T.has('builder'))){
+    const g=qG(L,gap.a-2);if(T.has('builder')){await A.say(e,'Clang clang!',700)}
+    const b=T.has('builder')?A.add('br'+(++S.on),{noun:'pons',used:1,x:gap.a-6,y:g-24,a:0}):e;
+    Object.assign(b,{draw:dSpan,style:b.noun==='via'?'via':b.noun,w:gap.b-gap.a+12,h:6,spr:null,grab:0,a:1});await A.tw(b,{x:gap.a-6,y:g},450);A.burst(ctr(b),g,'w',12);A.sfx('pop');
+    S.plats.push({id:Object.keys(S.ents).find(k=>S.ents[k]===b),l:0,r:b.w,dy:-18,x0:-99,x1:9999});e.used=1;
+    msg=T.has('builder')?`${Xof(e)} ${pl(e,'hammers','hammer')} a bridge across the river!`:n.la==='arbor'?'TIMBER! The tree crashes down across the river — a log bridge!':`${Xof(e)} stretches right across the river!`}
+  else if(msg==null&&gap&&gap.w&&(T.has('floats')||T.has('sailor'))){
+    const left=h.x+HW/2<gap.a,ws=gap.w[2];
+    if(n.la==='insula'){Object.assign(e,{x:(gap.a+gap.b)/2-e.w/2,y:ws-14});A.plat({id:e.oid,l:4,r:e.w-4,dy:-13});msg='An island pops up in the middle of the river. Hop across!'}
+    else{let boat=e;if(T.has('sailor')){boat=A.add('bt'+(++S.on),{noun:'navis',draw:dNavis,w:42,h:29,used:1,x:0,y:0,z:.5})}
+      const bid=Object.keys(S.ents).find(k=>S.ents[k]===boat);Object.assign(boat,{z:.5,x:left?gap.a-6:gap.b-36,y:ws-25});
+      S.plats.push({id:bid,l:6,r:36,dy:2,carry:1,x0:gap.a-6,x1:gap.b-36,ride:T.has('sailor')?[e.oid]:[]});
+      if(T.has('sailor')){Object.assign(e,{x:boat.x+20,y:boat.y+2,z:.7})}
+      msg=T.has('sailor')?`${Xof(e)} brings a boat. Step aboard and walk to sail across!`:'The ship floats on the river. Step aboard and walk to sail across!'}
+    e.used=1}
+  else if(msg==null&&gap&&gap.w&&T.has('heavy')){
+    Object.assign(e,{x:(gap.a+gap.b)/2-ew(e)/2});await A.tw(e,{y:gap.w[2]-e.h+5},350);A.burst(ctr(e),gap.w[2],'c',16);A.sfx('pop');A.plat({id:e.oid,l:-1,r:ew(e)+1,dy:-18});e.used=1;
+    msg=n.la==='testudo'?'The tortoise swims out into the river. Hop across on its shell!':n.cat==='p'||n.cat==='d'?`${Xof(e)} wades into the river. Hop across on his shoulders!`:`${Xof(e)} plops into the river — a stepping stone! <small>(Heavy things sink to the bottom.)</small>`}
+  else if(msg==null&&cliff&&T.has('tall')){
+    const god=GODS1.includes(n.la),x=cliff.dir>0?cliff.x-ew(e)+1:cliff.x;Object.assign(e,{x:Math.round(x),y:Math.round(cliff.base-e.h+2),z:.6});A.burst(ctr(e),cliff.base-10,'w',10);
+    const climb={up:1,oid:e.oid,test:(S,h,cx)=>e.vis&&!S.air&&Math.abs(cx-ctr(e))<ew(e)/2+8,run:async A=>{const tx=cliff.dir>0?cliff.x+4:cliff.x-HW-4;if(n.la==='manus'){await A.tw(e,{y:cliff.top-e.h+6},300)}await A.hop('hero',tx,cliff.top-18,600);S.air=0;S.vy=0;if(n.la==='manus')await A.tw(e,{y:cliff.base-e.h+2},300);if(god)await godOut(A,e);else S.trig.push(climb)}};
+    S.trig.push(climb);e.used=1;
+    msg=n.la==='manus'?'A giant hand waits by the wall. Stand next to it and press ↑ for a lift!':god?`${Xof(e)} offers you a boost. Stand next to him and press ↑!`:`${Xof(e)} stands against the wall. Walk up to it and press ↑ to climb!`}
+  else if(msg==null&&T.has('flier')){
+    if(n.la==='alae'){e.grab=1;msg='A pair of wings! Press <b>Space</b> to put them on, then flap with ↑.'}
+    else if(n.la==='mercurius'){const r=await MYA.sandals(A,e);msg='Mercury lends you his winged sandals! Flap with ↑ to fly.'}
+    else msg='Pegasus, the winged horse! Press <b>Space</b> to climb on, then flap with ↑.'}
+  else if(msg==null&&n.la==='avis'){await A.tw(e,{x:h.x,y:h.y-10},400);await A.say(e,'Piu… piu…!',700);await A.tw(e,{y:h.y-26},500);msg='The little bird tries to lift you… far too heavy! <small>(Only big fliers can carry you.)</small>'}
+  if(msg==null&&T.has('solid')&&!e.inWater){A.plat({id:e.oid,l:1,r:ew(e)-1,dy:-18})}
+  if(msg==null&&e.inWater){if(T.has('animal')){await A.tw(e,{x:h.x+(h.flip?14:-14),y:qG(L,h.x+6)-e.h+2},700);msg=`${Xof(e)} paddles back to the bank. Not much help!`}else{A.burst(ctr(e),e.y+e.h,'c',14);A.sfx('back');e.vis=0;msg=`${Xof(e)} sinks to the bottom of the river.`}}
+  if(msg==null)msg=await qReact(A,110);else{const c=qCond();if(c)msg+=' '+await c(A)}
+  if(msg==null){if(NB[n.la].say&&n.cat!=='t'&&n.cat!=='l')await A.say(e,NB[n.la].say,900);else await A.wait(300);
+    msg=`${Xof(e)} appears.`+(RIDE[n.la]?' Press <b>Space</b> next to it to climb on — riders can jump much further!':canGrab(n)?' Pick it up with <b>Space</b> and carry it to where it’s needed.':n.cat==='p'||n.cat==='a'||n.cat==='d'?' Nobody needs them here — yet.':' It doesn’t do anything here.')}
+  if(GODS1.includes(n.la)&&e.vis&&!pinned(e.oid))await godOut(A,e);
+  if(e.vis&&canGrab(n)&&!e.used)e.grab=1;
+  setFb(msg,QBAD.test(msg)?'no':'ok')}
+function qSpawn(n){const L=sc(),h=S.ents.hero,e=ent({noun:n.la,paid:1});
+  if(n.draw){e.draw=n.draw;e.style=n.style;e.w=n.w;e.h=n.h}else{e.spr=n.spr;e.sc=n.sc||1;e.w=SPR[n.spr].width*e.sc;e.h=SPR[n.spr].height*e.sc}
+  const front=h.flip?h.x-6-e.w:h.x+HW+6,back=h.flip?h.x+HW+6:h.x-6-e.w;let x=Math.max(0,Math.min(L.ww-e.w,front));
+  if(n.fly!=null)e.y=n.fly;else{let g=qG(L,x+e.w/2);const T=traits(n.la),hg=qG(L,h.x+HW/2);
+    if(g!=null&&hg!=null&&g<hg-6){const d=h.flip?1:-1;while(Math.abs(x-h.x)>2&&qG(L,x+e.w/2)!=null&&qG(L,x+e.w/2)<hg-6)x+=d;const cl=qCliff(h,90);if(cl)x=cl.dir>0?Math.min(x,cl.x-e.w):Math.max(x,cl.x);g=qG(L,x+e.w/2)}
+    if(g==null&&!T.has('bridge')&&!T.has('floats')&&!T.has('heavy')&&!T.has('builder')&&!T.has('sailor')){const xb=Math.max(0,Math.min(L.ww-e.w,back)),gb=qG(L,xb+e.w/2);if(gb!=null){x=xb;g=gb}}
+    if(g==null){const wt=qWater(L,x+e.w/2);e.inWater=!!wt;g=wt?wt[2]+2:qG(L,h.x+6)}
+    e.y=Math.round(g-e.h+2)}
+  e.x=Math.round(x);if(n.cat==='l')e.z=.4;
+  const id='o'+(++S.on);S.ents[id]=e;S.last=id;e.oid=id;if(summons().filter(o=>o.e.vis).length>=6)award('turba');
+  const free=summons().filter(o=>o.e.vis&&o.id!==id&&!pinned(o.id));if(summons().filter(o=>o.e.vis).length>MAXOBJ&&free.length){const o=free[0].e;burst(ctr(o),o.y+8,'w',10);o.vis=0}
+  burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');return e}
+
+/* click a character to hear their problem (click again for English) */
+let lastTalk=null;
+function talkAt(wx,wy){if(busy&&!S.ents.hero)return;let best=null;
+  for(const k in S.ents){const e=S.ents[k];if(!e.vis||k==='hero'||k==='held'||e.ghost||!(e.npc||e.blk||e.talk||(e.noun&&NB[e.noun]&&NB[e.noun].say)))continue;const w=ew(e),hh=e.h||(e.spr&&SPR[e.spr]?SPR[e.spr].height*(e.sc||1):10);
+    if(wx>=e.x-3&&wx<=e.x+w+3&&wy>=e.y-4&&wy<=e.y+hh+3){best=e;if(e.npc||e.blk)break}}
+  if(!best)return;const e=best;let la,en;
+  if(e.npc){[la,en]=e.npc.done?e.npc.thanks:e.npc.talk}else if(e.blk){[la,en]=e.blk.off||e.zzz?['Zzz…','(fast asleep)']:e.blk.talk}else if(e.talk){[la,en]=e.talk}else{la=NB[e.noun].say;en=`(${NB[e.noun].en})`}
+  const again=lastTalk&&lastTalk.e===e&&performance.now()-lastTalk.t<8000;
+  bubble(e,la,1800);sfx('tap');
+  setFb(again?`<b>“${la}”</b> = <i>${en}</i>`:`<b>“${la}”</b> <small>— click again for the English</small>`,'hint');lastTalk={e,t:again?0:performance.now()}}
+
+async function qFinish(){
+  if(solvedNow)return;solvedNow=true;busy=true;K.l=K.r=0;const s=sc(),my=tok,A=api(my);S.ents.hero.walking=0;render();
+  try{const c=S.ents.corona;if(c&&c.vis){A.hide('corona');A.burst(c.x+6,c.y+4,'y',24);await A.hop('hero',S.ents.hero.x,S.ents.hero.y,350)}}catch(e){if(e==='abort')return}
+  sfx('win');const Q=st.quest||(st.quest={}),r=Q[s.id]||(Q[s.id]={won:0,leaves:0,secret:0});const lines=[];let earned=0;
+  if(!r.won){earned+=15;lines.push(['Level complete',15])}else{earned+=3;lines.push(['Finished again',3])}r.won=1;
+  if(S.leaves>r.leaves){const v=5*(S.leaves-r.leaves);earned+=v;lines.push([`Folia — you helped ${S.leaves} of ${s.leaves}`,v]);r.leaves=S.leaves}
+  if(S.secretHit&&!r.secret){r.secret=1;earned+=10;lines.push(['Secretum! You found the secret',10]);award('secretum')}
+  (st.solved[s.id]||(st.solved[s.id]=[])).includes(OWN)||st.solved[s.id].push(OWN);
+  if(st.chal.on&&!st.chal.won[s.id])st.chal.won[s.id]=OWN;
+  st.coins+=earned;save();render();award('vict');if(starsOf(s.id)===3)award('stellae');
+  await A.wait(900);
+  const said=S.said||[];
+  openModal(`<h2 id="mh">Optime!</h2><p class="big">You reached the golden wreath${said.length?` using <b>${said.join(', ')}</b>`:''}!</p>
+  <p>You helped <b>${S.leaves}</b> of <b>${s.leaves}</b> people.</p>
+  <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
+  <p>★ reach the wreath · ★★ help everyone (all the folia) · ★★★ find the secret</p>
+  <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
+  ${r.secret?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
+  <div class="row"><button class="btn go" data-act="again">Iterum <small>try other words</small></button><button class="btn" data-act="map">Tabula <small>all scenes</small></button></div>`)}
+
+/* ---------- Vicus: the village (prototype big level) ---------- */
+const VICUS=qLevel({id:'vicus',la:'Vicus',en:'Through the village',bg:'vicus',ww:720,ground:88,spawn:40,leaves:3,
+  terrain:[[0,100,78],[100,130,78,88],[130,160,88],[204,556,88],[556,720,60]],water:[[160,204,92]],
+  goal:'Cross the village to the golden wreath on top of the town wall. <b>Click people</b> to hear their problems — help them to earn <b>folia</b>!',
+  setup(S){const oy=88-SPR.ovis.height+2,ly=88-SPR.lupus.height+2;
+    S.ents={
+      puella:ent({spr:'puella',x:66,y:60,flip:1,npc:{name:'girl',need:['food'],talk:['Esurio! Cibum volo.','I’m hungry! I want food.'],thanks:['Gratias! Bonum est!','Thank you! It’s good!'],
+        ok:{food:'The girl eats {x} happily. “Bonum est!”'},
+        special:{taberna:{ok:'A shop! The girl buys some fresh bread. “Bonum est!”',give:'none'},mater:{ok:'“Mater!” Her mother gives her some supper.',give:'stay'},agricola:{ok:'The farmer shares his lunch with the girl.',give:'stay'},
+          vinum:{no:'Wine? She’s far too young for wine!',say:'Non!'},porcus:{no:'The pig is not food — it’s a friend! (The girl is horrified.)',say:'Non!'},ovis:{no:'The girl pats the sheep. Cute — but she’s still hungry.'}}}}),
+      ov1:ent({spr:'ovis',x:262,y:oy,decor:1}),ov2:ent({spr:'ovis',x:280,y:oy,flip:1,decor:1}),ov3:ent({spr:'ovis',x:268,y:oy-3,decor:1,z:.9}),
+      agricola:ent({spr:'agricola',x:236,y:70,flip:1,cry:1,npc:{name:'farmer',talk:['Lupus! Oves meae in periculo sunt!','A wolf! My sheep are in danger!'],thanks:['Gratias! Oves meae tutae sunt!','Thank you! My sheep are safe!'],
+        cond:S=>S.ents.lupus.blk.off||!S.ents.lupus.vis,okCond:'The farmer’s sheep are safe!'}}),
+      lupus:ent({spr:'lupus',x:346,y:ly,pat:1,dir:-1,blk:{name:'wolf',a:304,b:384,spd:.55,eats:1,cry:'Grrr…',talk:['Grrr! Esurio! Oves volo!','Grrr! I’m hungry! I want sheep!'],death:'The wolf got you! Deal with it before you try to sneak past.',
+        special:{
+          luna:async A=>{const L=S.ents.lupus;L.pat=0;L.walking=0;L.blk.off=1;S.secretHit=1;const m=S.ents[S.last];if(m)await A.tw(m,{x:L.x+10,y:6},700);await A.say('lupus','AUUUUUU!',1100);L.flip=1;L.walking=1;await A.tw(L,{x:S.ww+30,y:L.y-20},1300);L.vis=0;return 'The moon rises — in the middle of the day! The wolf howls “AUUUU!” and trots off over the hill to sing to it. <b>Secretum!</b>'},
+          ovis:async A=>{const L=S.ents.lupus,o=S.ents[S.last];L.pat=0;await A.say(o,'Baa?',500);await A.say('lupus','!!!',400);o.flip=1;o.walking=1;L.flip=1;L.walking=1;A.tw(o,{x:S.ww+20},1300);await A.tw(L,{x:S.ww+40},1500);o.vis=0;L.vis=0;L.blk.off=1;return 'The wolf spots the new sheep and chases it over the hill! (Don’t worry — this sheep is very fast.)'},
+          medusa:async A=>{const L=S.ents.lupus,m=S.ents[S.last];L.pat=0;await A.say(m,'Specta me!',800);petrify(A,'lupus');L.blk.off=1;await A.wait(400);await godOut(A,m);return 'Medusa stares at the wolf. It turns to stone, mid-growl!'},
+          venus:async A=>{const L=S.ents.lupus,v=S.ents[S.last];L.pat=0;for(let i=0;i<5;i++){A.burst(ctr(L),L.y+2,'p',5);await A.wait(150)}await A.say('lupus','<3 <3 <3',800);L.blk.off=1;v.flip=1;L.flip=1;v.walking=L.walking=1;A.tw(v,{x:S.ww+20},1500);await A.tw(L,{x:S.ww+40},1700);v.vis=0;L.vis=0;return 'Venus smiles at the wolf. It falls in love and follows her away, wagging its tail.'}}}}),
+      senex:ent({spr:'senex',x:496,y:70,flip:1,npc:{name:'old man',need:['companion','story'],talk:['Solus sum. Tristis sum.','I’m alone. I’m sad.'],thanks:['Gratias! Laetus sum!','Thank you! I’m happy!'],
+        ok:{companion:'{X} sits down next to the old man. He isn’t lonely any more!',story:'The old man settles down with {x}. He’s smiling again!'},
+        special:{inimicus:{no:'An enemy? That’s not the kind of company he wanted!',say:'Abi!'},magister:{ok:'The teacher sits down for a long chat about Latin grammar. The old man is delighted!',give:'stay'}}}}),
+      hero:ent({spr:'hero',x:12,y:60}),
+      corona:ent({spr:'corona',x:692,y:51,glint:1})};
+    S.leaves=0;S.ice=0},
+  intro:async A=>{await A.say('puella','Esurio!',900)},
+  hints:['Something to get across the river','Something wolves are afraid of','Something tall to climb'],
+  secret:'luna',secretHint:'What does a wolf love to sing to?',
+  sky(S,t){const c=S.cam||0;bands(['#7ec8f0','#97d3f3','#b4e0f6','#cdeefa'],0,72);disc('#fff3b0',160,16,7);disc('#ffe680',160,16,5);
+    for(let i=0;i<5;i++){const x=((i*71-c*.12)%(W+60)+W+60)%(W+60)-30;cloud(x,10+(i%3)*7)}
+    for(let x=0;x<W;x++){const wx=x+c*.3,y=Math.round(56+Math.sin(wx*.031)*5+Math.sin(wx*.011+2)*6);R('#9cc98a',x,y,1,H-y)}
+    for(let x=0;x<W;x++){const wx=x+c*.55,y=Math.round(66+Math.sin(wx*.05+1)*3);R('#7fb26c',x,y,1,H-y)}},
+  rules:[]});
+BG.vicus=(S,t)=>{const L=VICUS,c=Math.floor(S.cam||0);
+  tree(44,40,78,9);tree(118,52,84,7);
+  for(let x=c;x<c+W+1;x++){const g=qG(L,x);if(g!=null){const y=Math.round(g);
+      if(x>=556){R('#c9b48a',x,y,1,H-y);if(((x-556)%14)===0)for(let r=y;r<H;r+=12)R('#a8946c',x,r,1,6);}
+      else{R('#7a5232',x,y+3,1,H-y);R('#5aa83f',x,y,1,3);if(x%7===0)R('#3f8a2e',x,y-1,1,1)}}
+    const w=qWater(L,x);if(w){if(S.ice){R('#d9f0fb',x,w[2],1,H-w[2]);if(x%9===0)R('#ffffff',x,w[2]+1,3,1)}else{R('#3a8fd0',x,w[2]+1,1,H-w[2]);R('#5fb0e8',x,w[2],1,2);if((x+Math.floor(t/120))%11===0)R('#e8f6ff',x,w[2]+1,3,1)}
+      R('#7a5232',x,H-4,1,4)}}
+  for(let y=60;y<H;y+=6)R('#a8946c',556,y,164,1);R('#8f7b55',556,60,2,H-60);
+  for(let x=560;x<720;x+=14)R('#c9b48a',x,52,7,8),R('#a8946c',x,52,7,1);
+  R('#5a3a22',600,72,22,16);R('#3a2414',601,73,20,15);R('#7a5232',611,73,1,15);
+  R('#cdb88f',676,26,30,34);R('#a8946c',676,26,30,2);for(let x=676;x<706;x+=8)R('#cdb88f',x,20,5,6);R('#3a2414',688,36,6,10);R('B',698,8,1,14);R('r',699,8,7,5);
+  for(let x=256;x<306;x+=6)R('#8a5a2b',x,76,2,12);R('#8a5a2b',256,78,50,2);R('#8a5a2b',256,83,50,2);
+  house(420,58,36,30,'#b5482e');house(514,60,28,28,'#9a3a24');R('#8a5a2b',488,84,22,2);R('#5a3a22',490,86,2,3);R('#5a3a22',506,86,2,3);tree(470,50,88,8)};
+
 const SCENES=[
 {id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz||L.stone)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
  goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
@@ -1609,6 +1838,7 @@ const SCENES=[
   islandF:async(A,e)=>{await A.tw(e,{x:86,y:74},600);A.burst(100,80,'c',14)}
  })}
 ];
+SCENES.push(VICUS);
 const ANIM={
   stay:async(A,e,n)=>{if(n.say)await A.say('obj',n.say,1100);else await A.wait(600)},
   stay2:async(A,e,n,x)=>{if(x.say)await A.say('obj',x.say,1000);if(x.reply)await A.say(x.who||'guard',x.reply,1100)},
@@ -1656,6 +1886,7 @@ const DEATH={
   grab:['The Cyclops grabbed you! (“Who are you?” “Nobody!” …it didn’t work.) Deal with him first.',async(A,h)=>{const c=A.E('cyc');await A.say('cyc','Quis es?',700);await A.say('hero','Nemo!',600);await A.tw('hero',{x:c.x+10,y:c.y+4},300);A.hide('hero');A.shake(4);await A.say('cyc','Mmm… Nemo!',900)}],
   melt:['Too close to the sun! The wax melted, just like Icarus. Fly lower next time.',async(A,h)=>{const w=held();for(let i=0;i<5;i++){A.burst(h.x+6,h.y+6,i%2?'y':'w',5);await A.wait(90)}if(w)w.vis=0;await A.say('hero','Eheu!',500);await A.tw('hero',{y:H+10},700);A.burst(h.x+6,96,'c',18);A.sfx('back');A.hide('hero');await A.wait(400)}]
 };
+DEATH.qmaul=['',async(A,h)=>{const id=S.killer,L=A.E(id);L.pat=0;L.walking=0;await A.tw(id,{x:h.x-4},160);A.hide('hero');A.shake(5);for(let i=0;i<6;i++){A.burst(h.x+6,h.y+8,i%2?'w':'G',6);await A.wait(90)}await A.say(id,(L.blk&&L.blk.cry)||'Grrr…',700)}];
 
 /* ---------- save ---------- */
 const KEY='fiat-v1';
@@ -1687,14 +1918,14 @@ function physics(dt){
    if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h);else if(M){hopOff(h);return}else if(r){rideUp(r,h);return}else{const f=refuser(h);if(f)refuse(f)}}}}
   let on=null;
   if(!S.air&&!M)for(const p of S.plats){const e=S.ents[p.id];if(p.carry&&e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5&&Math.abs(h.y-(e.y+p.dy))<.6){on=p;break}}
-  if(dir){const nx=Math.max(0,Math.min(W-HW,h.x+dir*(M?(M.spd||1.5):1.05)*dt)),nf=floorAt(nx+HW/2);
+  if(dir){const nx=Math.max(0,Math.min(WW()-HW,h.x+dir*(M?(M.spd||1.5):1.05)*dt)),nf=floorAt(nx+HW/2);
     if(!(nf!=null&&nf<h.y-3)){
       if(on){const e=S.ents[on.id],ex=Math.max(on.x0,Math.min(on.x1,e.x+nx-h.x)),d=ex-e.x;e.x=ex;for(const id of on.ride||[])if(S.ents[id])S.ents[id].x+=d}
       h.x=nx}
     h.flip=dir<0?1:0}
   cx=h.x+HW/2;let fy=floorAt(cx);
   const FL=S.flap||S.sandals||holding('alae')||(M&&S.ents[M.id]&&S.ents[M.id].noun==='pegasus');
-  if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=-2.75;S.air=1;sfx('jump')}else if(jumpQ&&FL&&S.air&&h.y>-4){S.vy=-1.8;sfx('jump')}
+  if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=M&&s.quest?-3.1:-2.75;S.air=1;sfx('jump')}else if(jumpQ&&FL&&S.air&&h.y>-4){S.vy=-1.8;sfx('jump')}
   jumpQ=0;
   if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=(FL?.09:.17)*dt;if(FL&&S.vy>1.1)S.vy=1.1;h.y+=S.vy*dt;
     if(fy!=null&&S.vy>=0&&h.y>=fy&&h.y-fy<7){h.y=fy;S.vy=0;S.air=0}}
@@ -1702,7 +1933,7 @@ function physics(dt){
   if(!S.air&&s.bounce){const bz=s.bounce(S,cx);if(bz){S.vy=-bz;S.air=1;sfx('jump')}}
   h.walking=dir&&!S.air&&!M?1:0;
   if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
-  if(fy==null&&h.y>S.gy+9){die(s.fall||'splash');return}
+  if(fy==null&&h.y>(s.quest?qFallY(s,h.x+HW/2):S.gy+9)){die(s.fall||'splash');return}
   const tr=S.trig.find(t=>!t.up&&!t.drop&&t.test(S,h,cx));if(tr){runTrig(tr);return}
   const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
   if(S.cleared?(s.reached?s.reached(S,h,cx):touching(h,cx)):touching(h,cx))finish();
@@ -1731,8 +1962,8 @@ function pickUp(id,h){const e=S.ents[id];delete S.ents[id];if(S.ents.held&&S.ent
 function syncHeld(){const e=held(),h=S.ents.hero;if(!e||!h)return;const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);
   e.flip=h.flip;e.z=(h.z||1)+.1;if(BACK[e.noun]){e.z=(h.z||1)-.1;e.x=h.x+HW/2-w/2;e.y=h.y+4;return}if(OVER[e.noun]){e.x=h.x+HW/2-w/2;e.y=h.y-eh+3;return}e.x=(h.flip?h.x+2:h.x+HW-2)-w/2;e.y=h.y+11-eh/2}
 function putDown(h){const e=held();if(!e)return;if(e.spr0){[e.spr,e.w,e.h]=e.spr0;e.spr0=null}
-  const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);let x=Math.max(0,Math.min(W-w,h.flip?h.x-w+3:h.x+HW-3));
-  let f=surf(x+w/2);const hf=surf(h.x+HW/2);if(f!=null&&hf!=null&&f<hf-3){x=Math.max(0,Math.min(W-w,h.x+HW/2-w/2));f=hf}
+  const w=ew(e),eh=e.h||SPR[e.spr].height*(e.sc||1);let x=Math.max(0,Math.min(WW()-w,h.flip?h.x-w+3:h.x+HW-3));
+  let f=surf(x+w/2);const hf=surf(h.x+HW/2);if(f!=null&&hf!=null&&f<hf-3){x=Math.max(0,Math.min(WW()-w,h.x+HW/2-w/2));f=hf}
   delete S.ents.held;e.held=0;const id='d'+(++S.drops);S.ents[id]=e;e.x=x;e.z=1.5;
   if(f==null){e.y=h.y+HH-eh;e.vis=0;burst(x+w/2,h.y+HH,'c',16);sfx('back');setFb(`Splash! The <b>${e.noun}</b> sinks into the water.`,'no');return}
   e.y=f+HH-eh;sfx('tap');S.lastDrop=e;
@@ -1749,10 +1980,10 @@ function rideUp(id,h){const e=S.ents[id],cx=e.x+ew(e)/2,t=S.trig.find(t=>!t.up&&
   if(t){runTrig(t);return}
   runTrig({run:async A=>{await mountOn(A,id,RIDE[e.noun]);setFb(`You hop onto the <b>${e.noun}</b>! Press Space to hop off.`,'ok')}})}
 function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking=0;e.z=.9}
-  let tx=null,ty=null;if(e){const w=ew(e),fw=e.x+w+2,bk=e.x-HW-2;for(const x of h.flip?[bk,fw]:[fw,bk]){if(x<0||x>W-HW)continue;const f=surf(x+HW/2);if(f!=null&&f>=h.y){tx=x;ty=f;break}}}
+  let tx=null,ty=null;if(e){const w=ew(e),fw=e.x+w+2,bk=e.x-HW-2;for(const x of h.flip?[bk,fw]:[fw,bk]){if(x<0||x>WW()-HW)continue;const f=surf(x+HW/2);if(f!=null&&f>=h.y){tx=x;ty=f;break}}}
   if(tx==null){S.air=1;S.vy=-1.6;sfx('jump');return}
   sfx('jump');runTrig({run:async A=>{await A.hop('hero',tx,ty,320);S.air=0;S.vy=0;setFb(`You hop off the <b>${e.noun||'horse'}</b>. Press Space next to it to get back on.`,'ok')}})}
-async function mountOn(A,id,spd){id=A.id(id);award('eques');const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
+async function mountOn(A,id,spd){id=A.id(id);award('eques');const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:(sc().quest?(sc().floor(S,h.x+HW/2)??S.gy):S.gy)-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();st.deaths=(st.deaths||0)+1;save();if(st.deaths>=10)award('fortis');
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
@@ -1803,12 +2034,13 @@ function drawEnt(S,e,t){
   G.globalAlpha=1;
 }
 function drawScene(S,sc,t){
+  if(sc.sky){G.save();G.translate(Math.round(S.cam||0),0);sc.sky(S,t);G.restore()}
   BG[sc.bg](S,t);
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
   if(FG[sc.bg])FG[sc.bg](S,t);
   {const w=held();if(w&&w.noun==='alae')w.vflip=S.air&&S.vy<0&&Math.floor(t/90)%2?1:0;
    const h=S.ents.hero;if(S.sandals&&sc.bg!=='creta'&&h&&h.vis){const f=S.air&&Math.floor(t/90)%2?1:0;R('w',h.x-2,h.y+15-f,4,2);R('m',h.x-3,h.y+14-f,2,1);R('w',h.x+10,h.y+15-f,4,2);R('m',h.x+13,h.y+14-f,2,1)}}
-  if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',x+((t/60)%10),top,5,1)}
+  if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(S.cam||0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',(S.cam||0)+x+((t/60)%10),top,5,1)}
 }
 function frame(now){
   const dt=Math.min(3,lastT?(now-lastT)/16.67:1);physics(dt);lastT=now;
@@ -1816,9 +2048,11 @@ function frame(now){
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
     if(p>=1){anims.splice(i,1);a.res()}}
+  {const h=S.ents.hero;if(SCENES[si].quest&&h){const t=Math.max(0,Math.min(S.ww-W,h.x+6-W*.42+(h.flip?-16:16)));S.cam=S.cam==null?t:S.cam+(t-S.cam)*Math.min(1,.1*dt)}else S.cam=0}
   G=cx;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   cx.save();
   if(shakeA>0){cx.translate(Math.round((Math.random()-.5)*shakeA),Math.round((Math.random()-.5)*shakeA));shakeA*=.88;if(shakeA<.4)shakeA=0}
+  cx.translate(-Math.round(S.cam||0),0);
   syncHeld();drawScene(S,SCENES[si],now);
   if(S.grabHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)-1,y=Math.round(h.y)-11-(Math.floor(now/250)%2);R('#1b1020',x,y,14,8);R('w',x+2,y+4,10,2);R('w',x+2,y+2,1,2);R('w',x+11,y+2,1,2)}
   if(S.upHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)+1,y=Math.round(h.y)-13-(Math.floor(now/250)%2);R('#1b1020',x,y,11,10);R('w',x+5,y+2,1,1);R('w',x+4,y+3,3,1);R('w',x+3,y+4,5,1);R('w',x+2,y+5,7,1);R('w',x+4,y+6,3,2)}
@@ -1828,7 +2062,7 @@ function frame(now){
   if(flashA>0){cx.fillStyle=`rgba(255,255,255,${flashA})`;cx.fillRect(0,0,W,H);flashA=Math.max(0,flashA-.07)}
   for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];
     if(now>b.until||!b.e.vis||S.ents[b.id]!==b.e){b.el.remove();bubbles.splice(i,1);continue}
-    const e=b.e,sw=cv.clientWidth,half=b.el.offsetWidth/2;b.el.style.left=Math.max(half+3,Math.min(sw-half-3,(e.x+ew(e)/2)/W*sw))+'px';b.el.style.top=Math.max(14,e.y/H*100)+'%'}
+    const e=b.e,sw=cv.clientWidth,half=b.el.offsetWidth/2;b.el.style.left=Math.max(half+3,Math.min(sw-half-3,(e.x+ew(e)/2-(S.cam||0))/W*sw))+'px';b.el.style.top=Math.max(14,e.y/H*100)+'%'}
   requestAnimationFrame(frame);
 }
 function bubble(e,txt,ms){
@@ -1921,7 +2155,7 @@ function showAvatar(){const cur=avKey();
 const WEAPONS=['gladius','miles','milites'],PLURAL=['milites','fabri'],PRICE=10;
 function showCard(a,b,ms=1800){card.innerHTML=`<b>${a}</b><span>${b}</span>`;card.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>card.classList.remove('on'),ms)}
 const sc=()=>SCENES[si];
-function starsOf(id){const s=SCENES.find(x=>x.id===id),sol=st.solved[id]||[];return (sol.length>0?1:0)+(sol.length>1?1:0)+(sol.includes(s.secret)?1:0)}
+function starsOf(id){const s=SCENES.find(x=>x.id===id),sol=st.solved[id]||[];if(s.quest){const r=(st.quest||{})[id]||{};return (r.won?1:0)+(r.won&&r.leaves>=s.leaves?1:0)+(r.secret?1:0)}return (sol.length>0?1:0)+(sol.length>1?1:0)+(sol.includes(s.secret)?1:0)}
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function stats(){$('#chalchip').hidden=!st.chal.on;$('#chaln').textContent=`${Object.keys(st.chal.won).length}/${SCENES.length}`;$('#coins').textContent=st.coins;$('#lcount').textContent=total();$('#where').innerHTML=`<b>${sc().la}</b> — ${sc().en}`;$('#hstars').textContent=starStr(starsOf(sc().id))}
 const inLine=ch=>line.filter(c=>c===ch).length;
@@ -1945,7 +2179,7 @@ lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||bus
 function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
   si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;actQ=0;
-  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;S.ww=SCENES[i].ww||W;S.cam=null;S.leaves=S.leaves||0;lastTalk=null;qHud();
   closeModal();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
@@ -2000,6 +2234,7 @@ async function summon(){
   save();render();
   setFb(`${art(n)} <b>${n.la}</b> — “${n.en}”.${bonus}`,'ok');
   const my=tok;let A=api(my);
+  if(sc().quest){try{await qSummon(n,w,my)}catch(err){if(err==='abort')return;console.error(err)}if(my!==tok)return;busy=false;render();return}
   {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){const f=floorAt(h.x+HW/2);if(f!=null&&f>=h.y-1){h.y=f;S.air=0}}}
   const done=!!S.cleared;let noun=n,rule=done?null:findRule(w),e=null;
   A=api(my,'-');/* a noun that doesn't appear has no 'obj' of its own */
@@ -2038,6 +2273,7 @@ async function clear(A,w,rule,noun,go){
   setFb(`${fill(rule[2],noun)} <b>${go||s.go||'Now go and grab the golden wreath!'}</b>`,'ok');
 }
 async function finish(){
+  if(sc().quest)return qFinish();
   if(solvedNow)return;
   solvedNow=true;busy=true;K.l=K.r=0;
   const own=!S.cleared,s=sc(),my=tok,A=api(my),{w,rule,noun}=S.cleared||{w:OWN,rule:null,noun:null};S.ents.hero.walking=0;render();
@@ -2097,7 +2333,7 @@ function showMap(w){
   const card=i=>{const s=SCENES[i];return `<button class="sc" data-scene="${i}"><img alt="" src="${thumb(i)}"><b>${s.la}</b><span>${s.en}</span><em aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</em>${st.chal.on&&st.chal.won[s.id]?`<span class="cw">Provocatio ✓ ${st.chal.won[s.id]==='*'?'your own way':st.chal.won[s.id]}</span>`:''}</button>`};
   const sec=(k,t,sub)=>`<h3 class="wh" id="w-${k}">${t} <small>${sub}</small></h3><div class="grid">${SCENES.map((s,i)=>i).filter(i=>(SCENES[i].world||'roma')===k).map(card).join('')}</div>`;
   openModal(`<h2 id="mh">Tabula</h2><p>Pick a scene. Each one has many solutions and one secret.${st.chal.on?` <b>Provocatio</b> is on: ${Object.keys(st.chal.won).length} of ${SCENES.length} won.`:''}</p>
-  ${sec('roma','Roma','everyday Roman life')}${sec('myth','Mythologia','gods, heroes &amp; monsters')}
+  ${sec('nova','Nova — new!','big levels to explore (prototype)')}${sec('roma','Roma','everyday Roman life')}${sec('myth','Mythologia','gods, heroes &amp; monsters')}
   <div class="row"><button class="btn" data-act="reset">Start over <small>${FREE?'wipe stars &amp; coins':'wipe letters &amp; stars'}</small></button></div>`);
   if(w)setTimeout(()=>{const el=document.getElementById('w-'+w);if(el)el.scrollIntoView({block:'start'})},40);
 }
@@ -2214,6 +2450,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){line=[];render()}
 });
 
+cv.addEventListener('pointerdown',ev=>{if(!modal.hidden)return;const r=cv.getBoundingClientRect();talkAt((ev.clientX-r.left)/r.width*W+(S.cam||0),(ev.clientY-r.top)/r.height*H)});
 load();
 if(/[?&]test/.test(location.search))window.DIC={SPR,PAL,start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},act:()=>{actQ=1},canGrab,floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,held:held()&&held().noun,grab:!!S.grabHint,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()},ev:x=>eval(x)};
 startScene(0);
