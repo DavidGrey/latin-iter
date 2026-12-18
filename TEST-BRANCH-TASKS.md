@@ -16,7 +16,7 @@ Each one keeps its exact layout (ground height, river, platforms, goal), so puzz
 - ☑ B5 · Ignis (`villa`): burning villa
 - ☑ B6 · Aquaeductus
 - ☑ B7 · Porta: city gate
-- ☐ B8 · Templum, Regia, Schola, Fur (`tecta`): town and indoor scenes, if time allows
+- ☑ B8 · Templum, Regia, Schola, Fur (`tecta`): town and indoor scenes, if time allows
 - ☐ B9 · Mare, Vesuvius, Spelunca, Circus and the five myth levels: these need new art from ChatGPT first (sea, volcano, cave, arena, underworld, labyrinth)
 
 ## C. ChatGPT
