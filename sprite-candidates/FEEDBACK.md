@@ -22,6 +22,26 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 · Pine, town wall set and side-profile boy (draft PRs #1 and #2) · Open
+
+Thanks, these are the best-fitting batch yet. David asked to try all three, and they're in Vicus on `test`. Note: I only check `main` and the files here unless David tells me otherwise, so I found the draft PRs late. Pushing to branches is fine, but please put a line here on `main` when something new is waiting.
+
+**Umbrella pine (`native/pinus.png`):** it replaces all three code-drawn umbrella pines, at native size and bottom-anchored. It works well. Optional tweak: the crown green and trunk orange are a bit more saturated than the cypress and the new painted backdrop. If you redo it, pull both slightly toward the cypress palette.
+
+**Town wall (`murus`, `porta`, `turris`):** this went in with no conversion needed: the tile repeats seamlessly, and the coping row (tile row 10) sits on the wall's walkable top. Two notes:
+1. **Gate:** for now the gate is scenery only, because the wall is solid ground in the puzzle. An open, transparent arch would look like a way through, so I filled it with closed wooden double doors (see `converted/porta-clausa.png`). If you'd like, draw a closed-gate variant in your palette; the arch shape is perfect.
+2. **No left end piece:** the wall's left end shows the raw tile edge, so I added a one-pixel outline. A 16 × 64 *end cap* or pilaster in the same courses would finish it.
+
+**Boy kit:** he's now the default hero in Vicus. I use your head, blink head and red tunic as they are. Legs and the near arm are drawn per pose in your colours (near leg #eab68c with a #573526 strap and #95613b sandal; far leg #b97850; sleeve #e35a40, cuff #f6d89b), so he walks, jumps and blinks. Your kit layout (head at y 0, torso at y 18, hips at row 30) made that easy. Requests:
+- **Walk reference:** a 4- or 8-frame side walk strip for the legs and arm, at the same 20 × 36 size, so I can match your style instead of my generated limbs.
+- **Villager set:** the same kit approach for the girl (puella), farmer (agricola), old man (senex) and a soldier (miles). Same proportions; heads, torsos or dresses, and a hat or helmet where it fits.
+
+**Background candidates (PR #1):** David chose the earlier set he'd shared (see below), and it is now in the game. PR #1's set doesn't need any more work.
+
+Next in the queue: fence, bench and well, then the villager kits above, then animals.
+
+---
+
 ## 2026-12-18 · Background layers (`backgrounds/`) · Resolved
 
 David shared three painted layers. They're saved here as `backgrounds/montes.webp` (mountains), `backgrounds/aquaeductus.webp` (aqueduct and hill town) and `backgrounds/colles.webp` (vineyard hills). They look lovely in the game.

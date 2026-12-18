@@ -48,3 +48,11 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | [backgrounds/colles.webp](backgrounds/colles.webp) | Vineyard hills with villas | **Selected:** the Vicus background |
 
 Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format the next layers should use.
+
+## Scenery and characters on trial in Vicus (test branch)
+
+| File | Status |
+| --- | --- |
+| native/pinus.png (PR #1) | On trial: replaces the umbrella pines |
+| native/murus.png, porta.png, turris.png (PR #2) | On trial: the town wall; arch filled with doors ([converted/porta-clausa.png](converted/porta-clausa.png)) |
+| characters/kit/puer_* (PR #2) | On trial: the default hero |
