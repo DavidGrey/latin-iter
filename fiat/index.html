@@ -177,6 +177,9 @@ details.how{margin-top:16px}
 const $=s=>document.querySelector(s);
 const W=192,H=108;
 const cv=$('#cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+/* backing pixels per game pixel: as fine as the screen allows, so scrolling glides instead of stepping */
+let PXK=2;const snap=v=>Math.round(v*PXK)/PXK;
+function fitCanvas(){const k=Math.min(8,Math.max(2,2*Math.round((cv.clientWidth||W*2)*(window.devicePixelRatio||1)/W/2)));if(k!==PXK||cv.width!==W*k){PXK=k;cv.width=W*PXK;cv.height=H*PXK;cx.imageSmoothingEnabled=false}}
 let G=cx;
 
 /* ---------- palette & sprite tools ---------- */
@@ -1050,9 +1053,9 @@ function paintOlives(g,w,h,px){const C=SKY.h3,hy=x=>Math.round(166-7*Math.sin(x*
   for(let k=0;k<Math.floor(w/38);k++){const x=k*38+Math.floor(hh(k,62)*24),gy=hy(x);
     if(hh(k,63)<.55){px(C.tr,x,gy-8,2,9);px(C.tr,x-2,gy-6,2,1);for(const [dx,dy,r] of [[-5,-10,5],[3,-12,6],[9,-9,4]]){for(let y=-r;y<=r;y++){const hw=Math.round(Math.sqrt(r*r-y*y)*1.25);px(y>r*.3?C.olD:C.ol,x+dx-hw,gy+dy+y,hw*2+1,1)}px(C.olL,x+dx-r+1,gy+dy-r+1,r,1)}for(let i=0;i<6;i++)px(C.olL,x-8+Math.floor(hh(k*7+i,64)*20),gy-18+Math.floor(hh(k*7+i,65)*10),1,1)}
     else{for(const [dx,r] of [[0,7],[8,5],[-6,4]]){for(let y=-r;y<=0;y++){const hw=Math.round(Math.sqrt(r*r-y*y));px(y<-r*.5?C.l:C.d,x+dx-hw,gy+2+y,hw*2+1,1)}}}}}
-function hiSky(S,t){const c=(S.cam||0)*2,trav=Math.max(0,(S.ww||W)-W)*2,L=(f,key,paint,hgt=216)=>{const w=384+Math.ceil(trav*f)+2,cv=bgLayer(key+w,w,hgt,paint);G.drawImage(cv,-Math.round(c*f),0)};
+function hiSky(S,t){const c=(S.cam||0)*2,trav=Math.max(0,(S.ww||W)-W)*2,L=(f,key,paint,hgt=216)=>{const w=384+Math.ceil(trav*f)+2,cv=bgLayer(key+w,w,hgt,paint);G.drawImage(cv,-snap(c*f/2)*2,0)};
   G.drawImage(bgLayer('sky',384,216,paintSky),0,0);
-  {const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=((c*.05+t/160)%cw+cw)%cw;G.drawImage(cl,-off,0);G.drawImage(cl,cw-off,0)}
+  {const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=snap(((c*.05+t/160)%cw+cw)%cw/2)*2;G.drawImage(cl,-off,0);G.drawImage(cl,cw-off,0)}
   L(.06,'m1',(g,w,h,px)=>paintRange(g,w,h,px,SKY.m1,301,140,44,86,70,.2));
   L(.12,'m2',(g,w,h,px)=>paintRange(g,w,h,px,SKY.m2,402,150,24,54,52,.12));
   for(let i=0;i<3;i++){const span=520,bx=((t/40*(1+i*.3)+i*170-c*.1)%span+span)%span-60,by=70+i*9+Math.round(Math.sin(t/900+i)*3),fl=Math.floor(t/160+i)%2;R('#2c3c74',bx,by,1,1);R('#2c3c74',bx-1,by-1+fl,1,1);R('#2c3c74',bx+1,by-1+fl,1,1);R('#2c3c74',bx-2,by-fl,1,1);R('#2c3c74',bx+2,by-fl,1,1)}
@@ -2231,7 +2234,7 @@ const TINT={};
 function tinted(spr,c){const k=spr+c;if(TINT[k])return TINT[k];const s=SPR[spr],o=document.createElement('canvas');o.width=s.width;o.height=s.height;const g=o.getContext('2d');g.drawImage(s,0,0);if(c==='stone'){g.globalCompositeOperation='color';g.fillStyle='#8d929c';g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='destination-in';g.drawImage(s,0,0);return TINT[k]=o}g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);return TINT[k]=o}
 function drawEnt(S,e,t){
   if(!e.vis)return;
-  let x=Math.round(e.x),y=Math.round(e.y);
+  let x=S.hi?snap(e.x):Math.round(e.x),y=S.hi?snap(e.y):Math.round(e.y);
   if(e.bob)y+=Math.round(Math.sin(t/380)*e.bob);
   if(e.walking&&!e.draw)y-=Math.floor(t/110)%2;
   G.globalAlpha=Math.max(0,Math.min(1,e.a));
@@ -2245,7 +2248,7 @@ function drawEnt(S,e,t){
   G.globalAlpha=1;
 }
 function drawScene(S,sc,t){
-  if(sc.sky){G.save();G.translate(Math.round((S.cam||0)*2)/2,0);sc.sky(S,t);G.restore()}
+  if(sc.sky){G.save();G.translate(G===cx?snap(S.cam||0):Math.round(S.cam||0),0);sc.sky(S,t);G.restore()}
   BG[sc.bg](S,t);
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
   if(FG[sc.bg])FG[sc.bg](S,t);
@@ -2263,10 +2266,10 @@ function frame(now){
   {const h=S.ents.hero;if(SCENES[si].quest&&h){const hc=h.x+HW/2,mv=S.camX==null?0:hc-S.camX;S.camX=hc;S.look=S.look||0;
     if(Math.abs(mv)>.05&&Math.abs(mv)<8)S.look+=((mv>0?8:-8)-S.look)*Math.min(1,.03*dt);
     const t=Math.max(0,Math.min(S.ww-W,hc-W/2+S.look));S.cam=S.cam==null||Math.abs(t-S.cam)>W?t:S.cam+(t-S.cam)*Math.min(1,.12*dt)}else S.cam=0}
-  G=cx;cx.setTransform(2,0,0,2,0,0);cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  fitCanvas();G=cx;cx.setTransform(PXK,0,0,PXK,0,0);cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   cx.save();
   if(shakeA>0){cx.translate(Math.round((Math.random()-.5)*shakeA),Math.round((Math.random()-.5)*shakeA));shakeA*=.88;if(shakeA<.4)shakeA=0}
-  cx.translate(-Math.round((S.cam||0)*2)/2,0);
+  cx.translate(-snap(S.cam||0),0);
   syncHeld();drawScene(S,SCENES[si],now);
   if(S.grabHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)-1,y=Math.round(h.y)-11-(Math.floor(now/250)%2);R('#1b1020',x,y,14,8);R('w',x+2,y+4,10,2);R('w',x+2,y+2,1,2);R('w',x+11,y+2,1,2)}
   if(S.upHint&&S.ents.hero){const h=S.ents.hero,x=Math.round(h.x)+1,y=Math.round(h.y)-13-(Math.floor(now/250)%2);R('#1b1020',x,y,11,10);R('w',x+5,y+2,1,1);R('w',x+4,y+3,3,1);R('w',x+3,y+4,5,1);R('w',x+2,y+5,7,1);R('w',x+4,y+6,3,2)}
