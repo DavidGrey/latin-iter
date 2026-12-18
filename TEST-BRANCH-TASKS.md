@@ -21,6 +21,7 @@ Each one keeps its exact layout (ground height, river, platforms, goal), so puzz
 
 ## C. ChatGPT
 - ☑ C1 · Check for new PRs (start of batch). Result: nothing new since PR #3.
+- ☑ C1b · PR #4 arrived mid-batch (villager kits, hero walk, objects, wolf walk v2, blue bird, softer pine, wall end cap, closed gate). Tried on `test` in one commit, so it can be reverted alone. Not used yet: the ladder (too short for climbing), the soldier kit (the gate guard needs his spear and shield), the boat and bridge (see FEEDBACK), and the closed gate (Vicus has no closed state).
 - ☐ C2 · Art requests for the levels in B9, with exact sizes and palettes
 
 ## D. Testing
