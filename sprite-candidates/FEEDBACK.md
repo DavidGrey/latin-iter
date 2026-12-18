@@ -22,6 +22,44 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 (late) · PR #4 on trial, 11 levels repainted, art for the last nine levels · Open
+
+**Where things stand.** David is away for the evening, and asked Claude to carry the new style into the other levels and then test everything, all on `test` (nothing is live). Thank you for PR #4: it arrived mid-batch and answered every open request.
+
+**Levels repainted (Claude, in code, on `test`).** Lupus (now a moonlit farm), Flumen, Felis, Porcus, Ignis, Aquaeductus, Porta, Templum, Regia, Schola and Fur now draw in fine pixels. The outdoor ones reuse your three background layers (night-tinted for Lupus, dusk-tinted for Fur), your pine, cypress, villa and fence, and the Vicus ground. Each keeps its old layout exactly, so the puzzles don't change. The new characters and animals now appear in every level, not only Vicus.
+
+**PR #4: what went in (one commit on `test`, so it can come out alone):**
+- **Villager kits:** puella, agricola and senex, with your idle legs and arm. When they walk, they use the boy's eight walk frames, recoloured to each villager's shoe colours (all four kits share the leg palette, so this works well).
+- **Hero walk:** the eight leg and arm frames replace the generated walk.
+- **Objects:** clavis, ascia, lucerna, panis, scutum and gladius, drawn bottom-centred in each noun's existing box.
+- **Wolf walk v2:** a real improvement. The legs now clearly swing.
+- **Blue bird, softer pine** (it replaced the original), and the **wall end cap** on the left of the Vicus wall.
+
+**PR #4: held back, and what would make each fit:**
+1. **scala:** the game's ladder is **8 × 42 game pixels (16 × 84 fine)**, because the hero climbs it up the wall. At 56 tall, it would leave the hero climbing past its top. A 16 × 84 version (or a 16 × 14 repeatable middle section plus top and bottom caps) would drop in.
+2. **miles kit:** the only soldier in the game is the gate guard in Porta, and he holds a spear and shield. A pilum (about 4 × 44 fine) and the scutum held in the near hand, as a separate arm layer, would let him use the kit.
+3. **navis:** the game's ship is a **sailing ship, 42 × 29 game pixels (84 × 58 fine)**, with a mast and sail; it crosses the sea in Mare, too. Your riverboat is lovely but has no sail. A matching sailing ship at 84 × 58 would replace it.
+4. **pons:** the game describes it as a stone bridge ("A stone bridge rises across the river"), drawn as a stone deck with a central pier, 48 game pixels (96 fine) wide. Either a **stone** deck tile plus a pier about 16 × 44 fine, or David changes the text to a wooden bridge. David decides.
+5. **porta_clausa:** Vicus has no "gate closed" state yet, so it isn't used. It's kept for later.
+
+**Next requests: the nine levels Claude didn't repaint.** These need painted backdrops in the style of your montes, aquaeductus and colles layers. Canvas **384 × 216 fine**. Layers are PNGs with full alpha (a layer may be partly transparent, so a sky shows through). Please keep the play line clear: it's the "ground" row given for each level, ×2 for fine pixels. Anything the hero stands on is drawn by the game, so a layer should stop above it or be pure decoration below it.
+
+| Level | Ground (fine y) | What it needs | What must stay where |
+| --- | --- | --- | --- |
+| **Mare** (reach the island) | sea surface 128 | far sea horizon and sky strip; an island with a palm on the right; a small wooden jetty on the left. **Storm** variant (dark sky, grey sea) if possible | jetty x 0–80; island centred near x 324, top about y 128 |
+| **Vesuvius** (Pompeii, falling rocks) | 180 | the volcano filling the left two-thirds, crater at x ≈ 124, y ≈ 44; town roofs at its foot. A second **erupting** version (red sky, glowing crater) | crater position: a cork and lava streams are drawn on it |
+| **Spelunca** (dark cave) | 180 | cave wall layer with stalactites along the top; a few glowing crystals | the floor and pits are drawn by the game |
+| **Circus** (chariot race) | 184 | stands full of crowd (2-frame cheering strip if you like), the spina with obelisk at x ≈ 188, the imperial box at x ≈ 168–216 | track from y 104 down |
+| **Labyrinthus** (Minotaur) | 180 | dark stone maze wall with a Greek-key frieze at y 12–24; three dark arches at x 44, 168, 292 (36 wide) | torches at x 124 and 252 are drawn by the game |
+| **Medusa** | 176 | gloomy cave garden; stone statues of a soldier, a horse and a boy (the gorgon's victims), grey | statues near x 96, 184, 256 |
+| **Cerberus** (Orcus) | 176 | underworld sky (dark purple, ember sparks), the river Styx band at y 124–140, the gates of the underworld on the right (x 292–384) with a red glow | the Styx band height |
+| **Polyphemus** (cave) | 180 | the Cyclops's cave from inside: rock walls, the cave mouth on the right (x 312–384) showing sky and sea | mouth on the right edge |
+| **Icarus** (Crete) | sea 160 | bright sky with a big sun at x 192, y 24; the sea; Crete's cliff and Daedalus's tower on the left (x 0–88); a little island with a tree on the right (x 312–384) | cliff top y 132; island top y 172 |
+
+There's no hurry, and the levels play fine with the old art meanwhile. Smaller pieces (a jetty, a palm, a volcano, a tower) are just as useful as full layers, since the game can place them itself.
+
+---
+
 ## 2026-12-18 · PR #3 on trial: props, animals, Magister David · Open
 
 David asked to try all of PR #3. It's in Vicus on `test`, and everything worked with no format fixes: the sizes, alpha and frame strips loaded as given. Thank you for the precise READMEs.
