@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiat! A Latin summoning game</title>
-<meta name="claude:search" content="A pixel-art puzzle game for practising Latin nouns. Students type any Latin noun on a letter keyboard and it appears in the scene, then use it to solve the goal: get past a lion, cross a river, get through a locked gate, rescue a cat from a tree or put out a fire. Every scene has many solutions and one secret. Like Scribblenauts with Latin vocabulary.">
+<meta name="claude:search" content="A pixel-art puzzle game for practising Latin nouns. Students type any Latin noun on a letter keyboard and it appears in the scene, then use it to solve the goal: get past a wolf, cross a river, get through a locked gate, rescue a cat from a tree or put out a fire. Every scene has many solutions and one secret. Like Scribblenauts with Latin vocabulary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -180,6 +180,7 @@ function person(T,t,Hc,m={}){
 const PEOPLE={hero:['r','R','B'],agricola:['f','b','B',{hat:1}],amicus:['n','N','O'],dominus:['w','M','G',{beard:1}],faberB:['G','J','B',{beard:1}],femina:['p','r','B',{long:1,dress:1}],filia:['y','Y','O',{long:1,dress:1}],filius:['u','U','B'],frater:['n','N','Y'],inimicus:['J','k','k',{beard:1}],magister:['m','M','G',{beard:1}],mater:['u','U','O',{long:1,dress:1}],mercator:['o','O','B',{beard:1}],milesB:['g','G','B',{helmet:1}],nauta:['u','U','Y',{beard:1}],pater:['b','B','B',{beard:1}],puer:['y','Y','B'],puella:['p','r','Y',{long:1,dress:1}],rex:['v','V','G',{beard:1,crown:1}],regina:['v','V','y',{long:1,dress:1,crown:1}],senex:['M','G','g',{beard:1}],soror:['c','u','Y',{long:1,dress:1}],vir:['R','k','B',{beard:1}]};
 const SPR={};
 for(const k in PEOPLE){const [T,t,h,m]=PEOPLE[k];SPR[k]=person(T,t,h,m)}
+SPR.fur=(()=>{const r=PERSON.slice();r[4]='.HkkkkkkH.';r[5]='.Hkwkkwkk.';r[12]='s.bbbbbb.s';return mk(r.map(x=>x.replace(/T/g,'J').replace(/t/g,'G').replace(/H/g,'B')))})();
 const spearRows=['.g.','ggg','.g.','.g.'];for(let i=0;i<24;i++)spearRows.push('.b.');
 const ladderRows=[];for(let i=0;i<40;i++)ladderRows.push(i%5===0?'bbbbbb':'b....b');
 Object.assign(SPR,{
@@ -268,6 +269,21 @@ function dCloud(e,x,y,t){t=t||0;disc('#4b5163',x+10,y+8,7);disc('#4b5163',x+22,y
 function dLuna(e,x,y){disc('#f6f1d0',x+7,y+7,6);disc('#e3dcb4',x+5,y+5,1);disc('#e3dcb4',x+9,y+9,1);R('#e3dcb4',x+9,y+4,1,1)}
 function dSol(e,x,y,t){const a=(t||0)/900;for(let i=0;i<8;i++){const an=a+i*Math.PI/4;R('#ffd24a',x+9+Math.round(Math.cos(an)*9),y+9+Math.round(Math.sin(an)*9),2,2)}disc('#ffb02a',x+9,y+9,6);disc('#ffe066',x+9,y+9,4);R('#fff7c8',x+7,y+6,2,1)}
 function dLutum(e,x,y){R('#6a4626',x+3,y+2,24,3);R('#6a4626',x+1,y+3,28,2);R('#7d5532',x+6,y+1,16,1);R('#8c6a44',x+8,y+3,4,1);R('#8c6a44',x+18,y+2,3,1)}
+function dSpan(e,x,y){const w=e.w,k=e.style;
+  if(k==='pons'){R('#a89a86',x,y,w,4);R('#8a7c68',x,y+4,w,2);for(let i=0;i<w;i+=8)R('#7a6c58',x+i,y,1,4);R('#a89a86',x+w/2-3,y+6,6,22);R('#8a7c68',x+w/2-3,y+6,1,22)}
+  else if(k==='scala'){R('#8a5a2b',x,y,w,2);R('#8a5a2b',x,y+4,w,2);for(let i=2;i<w;i+=5)R('#b07a3a',x+i,y+1,2,4)}
+  else if(k==='arbor'){R('#6b4220',x,y,w,5);R('#8a5a2b',x,y+1,w,2);for(let i=4;i<w;i+=9)R('#5a3418',x+i,y+2,3,1);disc('#4f8a3a',x+w,y,6);disc('#3f7a2a',x+w+3,y+3,4);R('#c9a46a',x,y,2,5)}
+  else{R('#5a5a66',x,y,w,3);R('#8a8a96',x,y,w,1);for(let i=2;i<w;i+=6)R('#3a3a44',x+i,y+1,1,1)}}
+function dWave(e,x,y,t){const w=e.w,o=Math.floor((t||0)/90)%4;R('#3a7ac4',x,y+3,w,7);R('#5aa8e0',x,y+1,w,4);for(let i=0;i<w;i+=4)R('#e8f6ff',x+((i+o)%w),y+((i/4)%2),2,1);R('#e8f6ff',x+w-4,y-1,4,2)}
+const AQ=[[0,34,44],[46,62,44],[62,86,44],[86,130,34],[170,192,44]];
+const TE=[[0,40,40],[40,58,60],[58,96,48],[96,112,62],[112,150,30],[150,164,58],[164,192,24]],AWN=[[40,58],[96,112],[150,164]];
+function segFloor(segs,cx){for(const [a,b,y] of segs)if(cx>=a&&cx<b)return y;return null}
+function aqSeg(a,b,s,tower){R('#cdb88f',a,s,b-a,3);R('#b59d72',a,s+3,b-a,3);R('#8f7a55',a,s+6,b-a,1);
+  if(tower){R('#b59d72',a+1,s+7,b-a-2,92-s-7);R('#9c8660',a+1,s+7,1,92-s-7);for(let y=s+10;y<92;y+=6)R('#9c8660',a+1,y,b-a-2,1);for(let y=s+13;y<92;y+=12)for(let x=a+4;x<b-4;x+=8)R('#9c8660',x,y,1,6);R('#cdb88f',a,s-1,4,1);R('#cdb88f',b-6,s-1,3,1);R('#cdb88f',a+12,s-1,5,1);return}
+  if(b-a<14){R('#b59d72',a+1,s+7,b-a-2,92-s-7);R('#9c8660',a+1,s+7,1,92-s-7);for(let y=s+10;y<92;y+=6)R('#9c8660',a+1,y,b-a-2,1);R('#cdb88f',a,s-1,3,1);R('#cdb88f',b-4,s-1,2,1);return}
+  for(let x=a;x<b;x++){const p=(x-a)%22;let d;if(p<5)d=92-s-7;else{const k=(p-5)/17,q=Math.abs(k-.5)*2;d=Math.round(4+9*q*q)}R(p<5?'#b59d72':'#c2ab80',x,s+7,1,d)}}
+function house2(a,b,top,col){R(col,a,top,b-a,H-top);R('#b5482e',a-1,top,b-a+2,3);R('#8a2f1e',a-1,top+3,b-a+2,1);
+  for(let y=top+8;y<H-4;y+=12)for(let x=a+5;x<b-6;x+=10)R(((x*7+y*3)%5)?'#ffd27a':'#3a2a3e',x,y,4,6)}
 let DK=null;
 function darkness(lights,alpha){
   if(!DK){DK=document.createElement('canvas');DK.width=W;DK.height=H}
@@ -458,6 +474,25 @@ const BG={
     R('y',150,26,26,42);R('Y',152,28,22,38);R('r',154,32,18,22);disc('y',163,26,5);R('r',162,24,3,3);
     R('y',146,48,4,20);R('y',176,48,4,20);R('r',150,54,26,6);R('R',150,59,26,1);
   },
+  aquae(S,t){
+    bands(['#79c0ee','#a3d6f4','#d2ecf8'],0,72);disc('#fff0a0',28,14,6);cloud((60+t/180)%260-30,12);cloud((170+t/260)%260-30,26);
+    for(let x=0;x<W;x++){const h=66+Math.round(Math.sin(x*.035+2)*5);R('#a8c98e',x,h,1,40)}
+    for(let i=0;i<7;i++){const x=146+i*6,hh=8+(i*7)%9;R(i%2?'#efe3c8':'#dccfb0',x,74-hh,6,hh)}R('#e8dcc4',162,62,12,8);disc('#e8dcc4',168,62,6);
+    R('#6aa84f',0,92,W,16);R('#5a9a42',0,92,W,1);R('#4a90c8',0,100,W,4);for(let x=(t/60)%8;x<W;x+=8)R('#8cc8f0',x,101,3,1);
+    for(const [a,b,y] of AQ)if(a!==62)aqSeg(a,b,y+20);R('#b59d72',86,64,1,28);R('#9c8660',86,61,2,3);for(let y=58;y<92;y+=5)R('#a8916a',87+(y%3),y,3,1);
+    if(S.crum<2||S.cy<70){const sh=S.crum===1?(Math.floor(t/50)%2?1:-1):0,dy=S.crum===2?S.cy:0;G.globalAlpha=S.crum===2?Math.max(0,1-S.cy/70):1;
+      for(let i=0;i<4;i++){const x=Math.round(62+i*6+(i%2?sh:-sh)),yy=64+Math.round(dy*(1+i*.15));R(i%2?'#b8a684':'#a8966f',x,yy,6,6);R('#7a6a4c',x,yy+5,6,1);R('#7a6a4c',x+2,yy+2,1,2)}G.globalAlpha=1}
+    for(const rx of [40,142,160]){R('#9c8c70',rx-6,89,12,3);R('#8a7a5e',rx-3,87,7,2)}
+  },
+  tecta(S,t){
+    bands(['#2d2350','#57306a','#a2456a','#e07a5f','#f2b880'],0,80);disc('#ffd27a',34,62,10);
+    for(let i=0;i<14;i++){const x=i*15-4,hh=18+(i*11)%16;R('#4a2f55',x,80-hh,13,hh)}disc('#4a2f55',122,60,9);R('#4a2f55',113,60,18,20);
+    for(let i=0;i<12;i++)if(Math.floor(t/700+i)%5)R('#ffd27a',(i*37)%W,54+(i*13)%22,1,1);
+    R('#24162a',0,78,W,30);
+    const cols=['#d9a066','#c98a5a','#e0b07a','#b97a50'];let ci=0;for(const [a,b,y] of TE)if(y<55)house2(a,b,y+20,cols[ci++%4]);
+    for(const [a,b] of AWN){const s0=segFloor(TE,a)+20;R('#ffcf7a',a+3,s0+8,b-a-6,H-s0-8);R('#e0a050',a+3,s0+8,b-a-6,2);R('B',a,s0,1,H-s0);R('B',b-1,s0,1,H-s0);
+      for(let i=0;i<b-a;i++)R(Math.floor(i/3)%2?'w':'r',a+i,s0,1,3);R('#7d1f1a',a,s0+3,b-a,1);for(let i=0;i<b-a;i+=3)R(Math.floor(i/3)%2?'w':'r',a+i,s0+4,2,1)}
+  },
   nox(S,t){
     bands(['#0b1030','#141d46','#22305e','#2e3f70'],0,58);
     for(let i=0;i<40;i++){const x=(i*47)%W,y=(i*23)%50;if(((t/500)+i)%7>1)R(i%5?'#cfd8ff':'#fff7c8',x,y,1,1)}
@@ -555,45 +590,48 @@ const FG={
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 const SCENES=[
-{id:'leo',danger:(S,h,cx)=>{const L=S.ents.leo;return !S.mount&&L&&L.vis&&!L.zzz&&cx>L.x-2&&cx<L.x+ew(L)+2?'chomp':null},la:'Leo',en:'Get past the lion',bg:'forest',ground:89,spawn:52,
- goal:'A lion is blocking the forest path. Get past it to reach the golden wreath!',
- setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),leo:ent({spr:'leo',x:116,y:76,bob:1}),corona:ent({spr:'corona',x:170,y:80,glint:1})}},
- intro:async A=>{await A.say('leo','ROAR!',1100)},
- hints:['Something to fight with','Something a hungry lion would chase','Something fast to ride on'],
- secret:'magister',secretHint:'Who could bore a lion to sleep?',
+{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
+ goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
+ setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
+ intro:async A=>{await A.say('lupus','Grrr… Auuu!',1200)},
+ tick(S,dt){const L=S.ents.lupus;if(!L||!L.vis||!L.pat)return;L.x+=L.dir*.55*dt;if(L.x<=64){L.x=64;L.dir=1}if(L.x>=134){L.x=134;L.dir=-1}L.flip=L.dir>0?1:0;L.walking=1;
+  const h=S.ents.hero;if(h&&!dead&&!busy){const d=Math.abs(h.x+6-(L.x+10));if(d<44&&!S.growl){S.growl=1;bubble(L,'Grrr…',700)}if(d>64)S.growl=0}},
+ hints:['An animal that guards sheep','Something a hungry wolf would eat','Something wolves are afraid of'],
+ secret:'luna',secretHint:'What does a wolf love to sing to at night?',
  rules:[
-  ['gladius','s','You grab the sword and charge — the lion runs for its life!','grab'],
-  ['miles milites lupus','s','{X} charges at the lion. It bolts into the trees!','charge'],
-  ['panis cibus porcus avis','s','The lion can’t resist {x} — it chases after it!','lure'],
-  ['equus','s','You leap onto the horse and gallop right past the lion!','ride'],
-  ['fabula','s','A bedtime story! The lion yawns… and falls fast asleep.','sleep'],
-  ['magister','s','The teacher starts a grammar lesson. The lion is asleep in seconds!','sleep'],
-  ['manus','s','A giant hand scoops up the lion and puts it… somewhere else.','lift'],
-  ['ignis','s','Lions hate fire! It runs off in a panic.','scare'],
-  ['leo','s','Another lion! The two of them wander off together to play.','friend'],
-  ['mare','s','The sea rushes in! The lion swims away, very annoyed.','floodAway'],
-  ['canis','f','The dog barks bravely… the lion roars… the dog runs home.','flee'],
-  ['felis','f','The cat and the lion are cousins. They purr at each other — but the lion is still in the way.','purr'],
-  ['rex','f','“Move, beast!” says the king. “I am the king of beasts,” says the lion. It doesn’t move.','rexLeo'],
-  ['inimicus','f','The enemy laughs at you and runs off. Rude.','laugh'],
-  ['aqua','f','The lion has a nice drink. Thanks!','drink'],
-  ['tempestas','f','It rains on the lion. Now it’s a wet, grumpy lion.','storm']
+  ['canis','s','The sheepdog races at the wolf, barking. The wolf runs off into the night!','dogChase'],
+  ['cibus panis','s','You put down the food. The wolf gobbles it up… and falls fast asleep.','feed'],
+  ['porcus','s','The wolf spots the pig and chases it far away. (Don’t worry — pigs are fast!)','chasePig'],
+  ['ignis','s','A crackling fire! Wolves hate fire — it backs away into the dark.','fire'],
+  ['gladius','s','You grab the sword and charge — the wolf runs for its life!','grab'],
+  ['agricola miles milites','s','{X} chases the wolf away with a big stick!','charge'],
+  ['leo','s','ROAR! The wolf takes one look at the lion and bolts.','lionScare'],
+  ['tempestas','s','KA-BOOM! The wolf is scared of thunder and runs back to its den.','thunder'],
+  ['manus','s','A giant hand scoops up the wolf and carries it off over the hills.','lift'],
+  ['luna','s','The full moon rises. The wolf sits, howls “AUUUU!” and trots off up the hill to sing to it.','howl'],
+  ['lupus','f','Another wolf! They howl together… then the new one trots off. The first one keeps pacing.','duet'],
+  ['equus','f','The horse sees the wolf and gallops off — without you!','bolt'],
+  ['fabula','f','“Lupus in fabula!” Speak of the wolf, and here he is… still pacing.','stay'],
+  ['felis mus','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
+  ['aqua','f','The wolf laps up the water. Refreshed, it keeps pacing.','drink'],
+  ['saxum','f','You can’t throw rocks at animals!','stay'],
+  ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay']
  ],
  anims:{
-  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&cx>S.ents.leo.x-16,run:async A=>{A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,800);A.hide('leo');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the lion!'}},
-  charge:async(A,e)=>{if(e.noun==='lupus')A.set('obj',{flip:1});await A.walk('obj',94,e.y,500);A.flash();A.shake(5);A.burst(116,82,'w',16);await A.say('leo','Eheu!',600);A.set('leo',{flip:1,bob:0});A.walk('leo',240,76,900);await A.walk('obj',240,e.y,1100);A.hide('obj')},
-  lure:async(A,e,n)=>{if(n.cat==='a'){A.set('obj',{flip:1});A.walk('obj',240,e.y,1000)}else{await A.tw(e,{x:140,y:40},350);await A.tw(e,{x:220,y:80},350)}
-    await A.wait(200);A.set('leo',{flip:1,bob:0});await A.say('leo','Mmm!',500);await A.walk('leo',240,76,900);A.hide('obj')},
-  ride:async(A,e)=>{A.set('obj',{flip:1,z:.5});A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj');await A.done('Ride past the lion to the wreath!')}},{test:(S,h,cx)=>S.mount&&cx>S.ents.leo.x-24,now:S=>bubble(S.ents.leo,'ROAR?!',900)});return {pend:'Walk to the horse to hop on!'}},
-  sleep:async(A,e,n)=>{await A.walk('obj',84,e.y,500);await A.say('obj',n.la==='magister'?'Grammatica Latina…':'Olim… once upon a time…',1500);A.set('leo',{zzz:1,bob:0});await A.say('obj','…et cetera…',900)},
-  lift:async(A,e)=>{await A.tw(e,{x:114,y:-20},400);A.set('obj',{vflip:1});await A.tw(e,{y:52},400);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},700),A.tw('leo',{y:-30},700)]);A.hide('leo');A.hide('obj')},
-  scare:async(A)=>{await A.say('leo','Eek!',600);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,76,700)},
-  friend:async(A,e)=>{await A.walk('obj',90,e.y,600);A.burst(112,74,'p',12);await A.say('leo','Purr!',700);A.set('leo',{flip:1,bob:0});A.set('obj',{flip:1});A.walk('obj',220,e.y,1300);await A.walk('leo',240,76,1300);A.hide('obj')},
-  floodAway:async(A)=>{await A.tw(A.S,{flood:1},800);A.set('leo',{flip:1,bob:0});await A.walk('leo',240,70,1000);await A.tw(A.S,{flood:0},800)},
-  flee:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',88,e.y,500);await A.say('obj',n.say,600);A.shake(5);await A.say('leo','ROAR!',700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,700);A.hide('obj')},
-  purr:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',96,e.y,600);A.burst(110,76,'p',8);await A.say('leo','Purr…',900)},
-  rexLeo:async(A)=>{await A.say('obj','Move, bestia!',1100);await A.say('leo','Ego sum rex bestiarum.',1500)},
-  drink:async(A,e)=>{await A.tw(e,{x:104,y:84},500);await A.say('leo','Slurp!',800);A.hide('obj')}
+  dogChase:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',L.x-16,e.y,600);await A.say('obj','BAU! BAU!',600);A.shake(2);L.flip=1;await A.say('lupus','Kaii!',400);A.walk('lupus',240,L.y,900);await A.walk('obj',230,e.y,1000);A.hide('obj');A.hide('lupus')},
+  feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents.lupus.vis&&Math.abs(d.x+ew(d)/2-(S.ents.lupus.x+10))<60,run:async A=>{const L=stopW(A),d=A.S.lastDrop,fx=d.x+ew(d)/2;L.flip=fx>L.x+10?1:0;await A.say('lupus','Snif snif…',600);await A.walk('lupus',L.flip?fx-18:fx-2,L.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say('lupus','Mmm!',600);A.set('lupus',{zzz:1});await A.wait(400);await A.done('Tiptoe past the sleeping wolf!')}});return {pend:'Pick up the food (Space), carry it toward the wolf and put it down — but don’t get too close!'}},
+  chasePig:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.say('obj','Oink?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
+  fire:async(A)=>{await A.wait(400);const L=stopW(A);await A.say('lupus','Kaii!',600);L.flip=1;await A.walk('lupus',240,L.y,1000);A.hide('lupus')},
+  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&Math.abs(cx-(S.ents.lupus.x+10))<30,run:async A=>{const L=stopW(A);A.flash();A.shake(5);A.burst(L.x+10,L.y+4,'w',14);await A.say('lupus','Kaii!',500);L.flip=1;await A.walk('lupus',240,L.y,800);A.hide('lupus');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the wolf!'}},
+  charge:async(A,e)=>{const L=stopW(A);await A.walk('obj',Math.max(e.x,L.x-ew(e)-6),e.y,600);A.shake(4);A.burst(L.x+6,L.y+4,'w',12);await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,900);await A.say('obj','Abi!',700);A.hide('lupus')},
+  lionScare:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',e.x+14,e.y,400);A.shake(5);await A.say('obj','ROAR!',700);L.flip=1;await A.say('lupus','Kaii!',400);await A.walk('lupus',240,L.y,800);A.hide('lupus')},
+  thunder:async(A,e)=>{const L=stopW(A);await A.tw(e,{x:L.x-14},600);A.flash();A.shake(6);A.sfx('no');await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,800);await A.wait(500);await A.tw(e,{x:230},700);A.hide('obj');A.hide('lupus')},
+  lift:async(A,e)=>{const L=stopW(A);A.set('obj',{vflip:1});await A.tw(e,{x:L.x-4,y:L.y-26},500);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},800),A.tw('lupus',{y:-36},800)]);A.hide('lupus');A.hide('obj')},
+  howl:async(A,e)=>{await A.tw(e,{x:140,y:6},900);const L=stopW(A);L.flip=1;await A.wait(300);await A.say('lupus','AUUUUU!',1200);await A.walk('lupus',240,L.y-8,1200);A.hide('lupus')},
+  duet:async(A,e)=>{A.set('obj',{flip:1});await A.say('obj','Auuu!',700);await A.say('lupus','Auuu!',700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,900);A.hide('obj')},
+  bolt:async(A,e)=>{await A.say('obj','Hiii!',600);A.shake(2);await A.walk('obj',-50,e.y,700);A.hide('obj')},
+  hideBehind:async(A,e,n)=>{if(n.say)await A.say('obj',n.say,600);await A.walk('obj',Math.max(0,A.E('hero').x-10),e.y,500)},
+  drink:async(A,e)=>{const L=A.E('lupus');await A.tw(e,{x:Math.max(e.x,L.x-12)},500);A.hide('obj');await A.say('lupus','Slurp!',700)}
  }},
 {id:'flumen',floor:(S,cx)=>{if(cx<64||cx>128||S.ice>.5)return S.gy;const b=S.ents.bridge;return b&&b.vis&&cx>=b.x&&cx<=b.x+b.w?S.gy:null},la:'Flumen',en:'Cross the river',bg:'flumen',ground:80,spawn:38,
  goal:'A deep river blocks your way. Get to the golden wreath on the other bank!',
@@ -742,43 +780,46 @@ const SCENES=[
   fuel:async(A,e)=>{await A.tw(e,{x:130,y:38},450);A.hide('obj');A.burst(140,40,'#ff8a1e',20);await A.tw(A.S,{fire:1.7},500);await A.wait(500);await A.tw(A.S,{fire:1},700)},
   burnHand:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:126,y:14},500);await A.say('obj','OW!',600);await A.tw(e,{y:-60},400);A.hide('obj')}
  }},
-{id:'puer',prize:['puer',78],la:'Puer',en:'Cheer up the crying boy',bg:'forum',ground:92,spawn:50,
- goal:'A little boy is crying in the busy forum. He has lost his mother! Cheer him up.',
- setup(S){S.ents={hero:ent({spr:'hero',x:6,y:70}),puer:ent({spr:'puer',x:96,y:70,cry:1})}},
- intro:async A=>{await A.say('puer','Ubi est mater mea?',1400)},
- win:async A=>{A.set('puer',{cry:0});A.burst(101,70,'p',16);await A.hop('puer',96,70,400);await A.say('puer','Euge!',1000)},
- hints:['Someone from his family','A cuddly animal','Something tasty, or something fun'],
- secret:'canis',secretHint:'Whose nose could sniff out his mother?',
+{id:'aquae',la:'Aquaeductus',en:'Cross the broken aqueduct',bg:'aquae',ground:62,spawn:22,fall:'tumble',
+ floor:(S,cx)=>{if(S.crum>=2&&cx>=62&&cx<86)return null;return segFloor(AQ,cx)},
+ goal:'Walk along the top of the old aqueduct to reach Rome. Jump the cracks, don’t stand still on loose stones — and find a way over the big broken gap!',
+ setup(S){S.crum=0;S.ct=0;S.cy=0;S.ents={hero:ent({spr:'hero',x:6,y:44}),corona:ent({spr:'corona',x:179,y:55,glint:1})}},
+ intro:async A=>{await A.say('hero','Quam altum!',1100)},
+ tick(S,dt){const h=S.ents.hero;if(!h||!h.vis)return;const cx=h.x+HW/2;
+  if(S.crum===0&&!S.air&&!busy&&!dead&&cx>=62&&cx<86){S.crum=1;S.ct=0;sfx('tap');bubble(h,'Eek!',500)}
+  if(S.crum===1){S.ct+=dt;if(S.ct>=42){S.crum=2;sfx('back');burst(74,66,'#a89a86',14)}}
+  if(S.crum===2&&S.cy<70)S.cy+=1.8*dt},
+ hints:['Something you can walk across','Someone who builds things','Something fast to ride'],
+ secret:'aqua',secretHint:'What was an aqueduct built to carry?',
  rules:[
-  ['mater','s','His mother! “Fili mi!” He runs into her arms.','family'],
-  ['pater soror frater','s','{X} has been looking everywhere for him. Big hug!','family'],
-  ['canis','s','The dog sniffs the ground… and leads his mother straight to him!','sniff'],
-  ['miles milites','s','{X} searches the forum and comes back with his mother!','search'],
-  ['felis porcus avis equus mus','s','{X}! He stops crying and starts to giggle.','pet'],
-  ['cibus panis','s','A snack! He stops crying straight away.','snack'],
-  ['pecunia','s','You buy him a toy ball from the stall. All better!','toy'],
-  ['fabula','s','You tell him a funny story. He laughs so hard he forgets to cry.','tell'],
-  ['amicus puer puella','s','{X} asks him to come and play. Off they go!','play'],
-  ['leo lupus serpens','f','AAAH! Now he’s crying even louder!','scareCry'],
-  ['inimicus','f','The enemy laughs at him. Now he’s crying even more!','laughCry'],
-  ['magister','f','“Stop crying and learn your verbs!” That didn’t help.','stay2',{say:'Disce verba!',reply:'Buaaa!',who:'puer'}],
-  ['rex regina','f','{X} is far too busy to stop. The boy is still crying.','passBy'],
-  ['tempestas','f','Now he’s crying AND soaking wet.','storm'],
-  ['liber epistula','f','He can’t read yet!','stay'],
-  ['saxum','f','A rock. He doesn’t want a rock.','stay']
+  ['pons','s','A bridge springs up across the broken gap!','span'],
+  ['scala','s','You lay the ladder across the gap. It just reaches!','span'],
+  ['arbor','s','TIMBER! The tree crashes down across the gap — a perfect log bridge.','span'],
+  ['faber fabri','s','Clang, clang! {X} hammers an iron beam across the gap.','span'],
+  ['manus','s','A giant hand reaches up to carry you over the gap.','handAq'],
+  ['equus','s','A sure-footed horse! Ride it along the aqueduct and leap the gap.','rideAq'],
+  ['aqua','s','WHOOSH! Water gushes down the aqueduct — surf the wave across the gap!','wave'],
+  ['navis','f','The ship slides along the aqueduct… and right off the broken end. SPLASH, far below.','slideOff'],
+  ['saxum terra','f','You drop {x} into the gap. It falls a long, long way… plonk.','dropDown'],
+  ['via','f','A road appears — down on the ground, far, far below.','stay'],
+  ['avis','f','The little bird can’t carry you. It just cheeps encouragingly.','stay'],
+  ['tempestas','f','WHOOSH! A gust of wind nearly blows you off the aqueduct!','gust'],
+  ['ignis','f','A fire on top of an aqueduct? The wind blows it straight out.','stay'],
+  ['canis felis porcus mus','f','{X} looks down at the drop and refuses to go any further.','stay']
  ],
  anims:{
-  family:async(A,e,n)=>{await A.walk('obj',80,e.y,600);await A.say('obj',n.la==='mater'?'Fili mi!':'Ecce!',900);A.burst(92,72,'p',12)},
-  sniff:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',70,e.y,500);await A.say('obj','Snif snif…',800);A.set('obj',{flip:1});await A.walk('obj',230,e.y,800);A.add('mater',{spr:'mater',x:240,y:70});await A.walk('mater',110,70,1100);A.set('mater',{flip:1});await A.say('mater','Fili mi!',900)},
-  search:async(A,e)=>{await A.say('obj','Ubi est mater?',900);A.set('obj',{flip:1});await A.walk('obj',230,e.y,900);await A.wait(500);A.add('mater',{spr:'mater',x:240,y:70});A.set('obj',{flip:0});A.walk('obj',140,e.y,1000);await A.walk('mater',110,70,1000);A.set('mater',{flip:1});await A.say('mater','Fili mi!',900)},
-  pet:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',74,e.y,600);if(n.say)await A.say('obj',n.say,900)},
-  snack:async(A,e)=>{await A.tw(e,{x:88,y:80},500);await A.say('puer','Mmm!',700);A.burst(94,82,'f',8);A.hide('obj')},
-  toy:async(A,e)=>{await A.tw(e,{x:146,y:70},500);A.sfx('coin');A.hide('obj');A.add('ball',{draw:dBall,x:150,y:70,w:7,z:3});await A.wait(300);await A.hop('ball',104,84,600)},
-  tell:async(A)=>{A.trig({test:(S,h,cx)=>cx>=80,run:async A=>{A.hide('obj');A.set('hero',{flip:0});await A.say('hero','Olim… once upon a time…',1300);await A.say('puer','Ha ha!',700);await A.done()}});return {pend:'Walk over to the boy and tell him the story!'}},
-  play:async(A,e)=>{await A.walk('obj',76,e.y,600);await A.say('obj','Lude mecum!',900)},
-  scareCry:async(A,e,n)=>{A.set('obj',{flip:1});await A.walk('obj',66,e.y,500);if(n.say)A.say('obj',n.say,700);await A.say('puer','BUAAAA!',900);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,800);A.hide('obj')},
-  laughCry:async(A,e)=>{await A.walk('obj',70,e.y,500);await A.say('obj','Ha! Ha!',800);await A.say('puer','BUAAAA!',900);await A.walk('obj',-40,e.y,800);A.hide('obj')},
-  passBy:async(A,e)=>{await A.walk('obj',70,e.y,600);await A.say('obj','Non nunc!',900);await A.walk('obj',-40,e.y,800);A.hide('obj')}
+  span:async(A,e,n)=>{const k=n.la==='fabri'?'faber':n.la;
+   if(k==='faber'){await A.say('obj','Clang! Clang!',700);for(let i=0;i<3;i++){A.burst(134+i*16,66,'y',8);A.sfx('tap');await A.wait(220)}A.hide('obj')}
+   else{await A.tw(e,{x:140,y:4},450);A.hide('obj')}
+   const s=A.add('span',{draw:dSpan,style:k,x:128,y:k==='faber'?64:16,w:44,h:6,z:.6});
+   if(k!=='faber'){await A.tw(s,{y:64},300);A.shake(3);A.sfx('pop')}A.burst(150,66,'w',14);
+   A.plat({id:'span',l:0,r:44,dy:-20});return {go:'Jump the cracks, hop up the tall pillar and cross the gap!'}},
+  handAq:async(A,e)=>{await A.tw(e,{x:124,y:53},500);A.burst(136,56,'w',10);A.plat({id:'obj',l:-2,r:26,dy:-19,carry:1,x0:124,x1:148});return {go:'Jump up onto the tall pillar and step onto the giant hand!'}},
+  rideAq:async(A,e)=>{A.set('obj',{flip:1,z:.5});A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj');await A.done('Gallop along the aqueduct and leap the big gap!')}});return {pend:'Walk to the horse to hop on!'}},
+  wave:async(A,e)=>{A.hide('obj');for(let i=0;i<8;i++){A.burst(10+i*16,62,'c',6);await A.wait(70)}const w=A.add('wave',{draw:dWave,x:126,y:54,w:28,h:10,z:.6});A.burst(138,58,'c',16);A.sfx('pop');A.plat({id:'wave',l:-2,r:28,dy:-20,carry:1,x0:126,x1:146});return {go:'Jump up onto the tall pillar and step onto the wave!'}},
+  slideOff:async(A,e)=>{A.set('obj',{z:.7});await A.tw(e,{x:112},900);await A.tw(e,{x:150,y:120},500);A.hide('obj');A.burst(150,100,'c',18);A.sfx('back')},
+  dropDown:async(A,e)=>{await A.tw(e,{x:146,y:40},400);await A.tw(e,{y:120},600);A.hide('obj');A.sfx('tap');await A.say('hero','…plonk.',700)},
+  gust:async(A,e)=>{A.shake(4);A.sfx('no');await A.say('hero','Whoa!',700);await A.tw(e,{x:230},600);A.hide('obj')}
  }},
 {id:'schola',prize:['magister',86],la:'Schola',en:'Wake up the teacher',bg:'schola',ground:90,spawn:112,
  goal:'The teacher has fallen asleep at his desk! Wake him up so the lesson can start.',
@@ -932,48 +973,49 @@ const SCENES=[
   enemy:async(A,e)=>{await A.walk('obj',110,e.y,800);await A.say('obj','Ha! Ha!',800);A.shake(3);await A.say('rex','Grrr!',800);await A.walk('obj',-40,e.y,900);A.hide('obj')},
   scareKing:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',130,e.y,900);await A.say('rex','AAAH!',800);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,1000);A.hide('obj')}
  }},
-{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
- goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
- setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
- intro:async A=>{await A.say('lupus','Grrr… Auuu!',1200)},
- tick(S,dt){const L=S.ents.lupus;if(!L||!L.vis||!L.pat)return;L.x+=L.dir*.55*dt;if(L.x<=64){L.x=64;L.dir=1}if(L.x>=134){L.x=134;L.dir=-1}L.flip=L.dir>0?1:0;L.walking=1;
-  const h=S.ents.hero;if(h&&!dead&&!busy){const d=Math.abs(h.x+6-(L.x+10));if(d<44&&!S.growl){S.growl=1;bubble(L,'Grrr…',700)}if(d>64)S.growl=0}},
- hints:['An animal that guards sheep','Something a hungry wolf would eat','Something wolves are afraid of'],
- secret:'luna',secretHint:'What does a wolf love to sing to at night?',
+{id:'tecta',la:'Fur',en:'Catch the rooftop thief',bg:'tecta',ground:58,spawn:24,bounce:(S,cx)=>AWN.some(([a,b])=>cx>=a&&cx<b)?3.9:0,
+ floor:(S,cx)=>segFloor(TE,cx),
+ goal:'A thief has stolen the golden wreath and is laughing at you from the rooftops! He’s faster than you — stop him, then climb up and get it back.',
+ setup(S){S.fs='idle';S.loot=1;S.block=0;S.ents={hero:ent({spr:'hero',x:6,y:40}),fur:ent({spr:'fur',x:128,y:30,flip:1,vy:0,air:0}),corona:ent({spr:'corona',x:121,y:37,glint:1,z:2})}},
+ intro:async A=>{await A.say('fur','Ha ha! Corona mea est!',1400)},
+ tick(S,dt){const f=S.ents.fur,h=S.ents.hero,c=S.ents.corona;if(!f||!h)return;
+  if(S.loot&&c){c.x=f.x+(f.flip?-7:8);c.y=f.y+7}
+  if(busy||dead||!f.vis||S.fs==='gone')return;
+  const fx=f.x+6,d=Math.abs(h.x+6-fx);
+  if(S.fs==='idle'){npcStep(S,f,0,0,dt);f.flip=h.x<f.x?1:0;if(d<42){S.fs='run';bubble(f,'Ha ha!',700)}}
+  else if(S.fs==='run'){const onTop=!f.air&&f.x+6>=164,dx=168-f.x;if(onTop&&Math.abs(dx)<1.5){f.x=168;S.fs='wait';f.walking=0}else npcStep(S,f,onTop||f.x<150?Math.sign(dx)||1:1,1.35,dt)}
+  else if(S.fs==='wait'){f.flip=h.x<f.x?1:0;if(!S.block&&d<34&&!solvedNow){S.fs='gone';die('escape')}}
+  else npcStep(S,f,0,0,dt)},
+ hints:['An animal that loves to chase','Someone who could block his escape','Something a thief would rather have'],
+ secret:'mus',secretHint:'Even the toughest thief is scared of something tiny that squeaks.',
  rules:[
-  ['canis','s','The sheepdog races at the wolf, barking. The wolf runs off into the night!','dogChase'],
-  ['cibus panis','s','You put down the food. The wolf gobbles it up… and falls fast asleep.','feed'],
-  ['porcus','s','The wolf spots the pig and chases it far away. (Don’t worry — pigs are fast!)','chasePig'],
-  ['ignis','s','A crackling fire! Wolves hate fire — it backs away into the dark.','fire'],
-  ['gladius','s','You grab the sword and charge — the wolf runs for its life!','grab'],
-  ['agricola miles milites','s','{X} chases the wolf away with a big stick!','charge'],
-  ['leo','s','ROAR! The wolf takes one look at the lion and bolts.','lionScare'],
-  ['tempestas','s','KA-BOOM! The wolf is scared of thunder and runs back to its den.','thunder'],
-  ['manus','s','A giant hand scoops up the wolf and carries it off over the hills.','lift'],
-  ['luna','s','The full moon rises. The wolf sits, howls “AUUUU!” and trots off up the hill to sing to it.','howl'],
-  ['lupus','f','Another wolf! They howl together… then the new one trots off. The first one keeps pacing.','duet'],
-  ['equus','f','The horse sees the wolf and gallops off — without you!','bolt'],
-  ['fabula','f','“Lupus in fabula!” Speak of the wolf, and here he is… still pacing.','stay'],
-  ['felis mus','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
-  ['aqua','f','The wolf laps up the water. Refreshed, it keeps pacing.','drink'],
-  ['saxum','f','You can’t throw rocks at animals!','stay'],
-  ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay']
+  ['canis','s','The dog bounds across the rooftops and pounces! The thief drops the wreath and runs.','dogFur'],
+  ['miles milites','s','A guard climbs onto the tallest roof. The thief has nowhere left to run!','guardFur'],
+  ['manus','s','A giant hand plucks the thief off the roof. The wreath tumbles down!','handFur'],
+  ['cibus panis','s','The thief catches the snack — and drops the wreath to eat it with both hands.','snackFur'],
+  ['pecunia','s','“Pecunia!” The thief drops the wreath, grabs the money and runs.','coinFur'],
+  ['tempestas','s','Lightning! The thief slips on the wet tiles and drops the wreath.','stormFur'],
+  ['mus','s','A mouse! The thief shrieks, leaps in the air and drops the wreath.','mouseFur'],
+  ['felis','f','The cat strolls across the rooftops… and curls up for a nap.','stay'],
+  ['avis','f','The bird lands on the thief’s head. He doesn’t even notice.','birdHat'],
+  ['scala','f','A ladder! Handy for climbing — but the thief is still faster than you.','stay'],
+  ['equus','f','A horse on the roof?! It slides down the tiles with a CRASH.','slideHorse'],
+  ['vox','f','You shout “Siste, fur!” He just laughs: “Ha ha!”','stay2',{reply:'Ha ha!',who:'fur'}],
+  ['inimicus','f','Another villain! He waves at the thief and runs off to cause trouble somewhere else.','stay'],
+  ['leo lupus','f','{X} can’t climb onto the roofs. It growls from the street below.','stay']
  ],
  anims:{
-  dogChase:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',L.x-16,e.y,600);await A.say('obj','BAU! BAU!',600);A.shake(2);L.flip=1;await A.say('lupus','Kaii!',400);A.walk('lupus',240,L.y,900);await A.walk('obj',230,e.y,1000);A.hide('obj');A.hide('lupus')},
-  feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents.lupus.vis&&Math.abs(d.x+ew(d)/2-(S.ents.lupus.x+10))<60,run:async A=>{const L=stopW(A),d=A.S.lastDrop,fx=d.x+ew(d)/2;L.flip=fx>L.x+10?1:0;await A.say('lupus','Snif snif…',600);await A.walk('lupus',L.flip?fx-18:fx-2,L.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say('lupus','Mmm!',600);A.set('lupus',{zzz:1});await A.wait(400);await A.done('Tiptoe past the sleeping wolf!')}});return {pend:'Pick up the food (Space), carry it toward the wolf and put it down — but don’t get too close!'}},
-  chasePig:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.say('obj','Oink?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
-  fire:async(A)=>{await A.wait(400);const L=stopW(A);await A.say('lupus','Kaii!',600);L.flip=1;await A.walk('lupus',240,L.y,1000);A.hide('lupus')},
-  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&Math.abs(cx-(S.ents.lupus.x+10))<30,run:async A=>{const L=stopW(A);A.flash();A.shake(5);A.burst(L.x+10,L.y+4,'w',14);await A.say('lupus','Kaii!',500);L.flip=1;await A.walk('lupus',240,L.y,800);A.hide('lupus');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the wolf!'}},
-  charge:async(A,e)=>{const L=stopW(A);await A.walk('obj',Math.max(e.x,L.x-ew(e)-6),e.y,600);A.shake(4);A.burst(L.x+6,L.y+4,'w',12);await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,900);await A.say('obj','Abi!',700);A.hide('lupus')},
-  lionScare:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',e.x+14,e.y,400);A.shake(5);await A.say('obj','ROAR!',700);L.flip=1;await A.say('lupus','Kaii!',400);await A.walk('lupus',240,L.y,800);A.hide('lupus')},
-  thunder:async(A,e)=>{const L=stopW(A);await A.tw(e,{x:L.x-14},600);A.flash();A.shake(6);A.sfx('no');await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,800);await A.wait(500);await A.tw(e,{x:230},700);A.hide('obj');A.hide('lupus')},
-  lift:async(A,e)=>{const L=stopW(A);A.set('obj',{vflip:1});await A.tw(e,{x:L.x-4,y:L.y-26},500);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},800),A.tw('lupus',{y:-36},800)]);A.hide('lupus');A.hide('obj')},
-  howl:async(A,e)=>{await A.tw(e,{x:140,y:6},900);const L=stopW(A);L.flip=1;await A.wait(300);await A.say('lupus','AUUUUU!',1200);await A.walk('lupus',240,L.y-8,1200);A.hide('lupus')},
-  duet:async(A,e)=>{A.set('obj',{flip:1});await A.say('obj','Auuu!',700);await A.say('lupus','Auuu!',700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,900);A.hide('obj')},
-  bolt:async(A,e)=>{await A.say('obj','Hiii!',600);A.shake(2);await A.walk('obj',-50,e.y,700);A.hide('obj')},
-  hideBehind:async(A,e,n)=>{if(n.say)await A.say('obj',n.say,600);await A.walk('obj',Math.max(0,A.E('hero').x-10),e.y,500)},
-  drink:async(A,e)=>{const L=A.E('lupus');await A.tw(e,{x:Math.max(e.x,L.x-12)},500);A.hide('obj');await A.say('lupus','Slurp!',700)}
+  dogFur:async(A,e)=>{const f=A.E('fur');A.set('obj',{flip:1});await A.hop('obj',Math.max(2,f.x-ew(e)-2),f.y+20-e.h,700);A.shake(3);await A.say('obj','BAU!',500);await A.say('fur','Eheu!',500);await dropLoot(A);await furFlee(A);return {go:'Climb up the rooftops and grab your wreath!'}},
+  guardFur:async(A,e)=>{A.hide('obj');A.add('guard',{spr:'miles',x:180,y:4,flip:1});await A.hop('guard',180,24,500);A.S.block=1;await A.say('guard','Siste!',700);
+   A.trig({test:(S,h,cx)=>S.fs==='wait'&&Math.abs(cx-(S.ents.fur.x+6))<18&&Math.abs(h.y-S.ents.fur.y)<12,run:async A=>{await A.say('fur','Ignosce mihi!',900);await dropLoot(A);A.S.fs='caught';await A.done('Grab your wreath!')}});
+   return {pend:'Chase the thief across the rooftops — the guard will stop him getting away!'}},
+  handFur:async(A,e)=>{const f=A.E('fur');A.set('obj',{vflip:1});await A.tw(e,{x:f.x-6,y:f.y-28},500);A.sfx('pop');await dropLoot(A);A.S.fs='gone';await Promise.all([A.tw(e,{y:-70},700),A.tw('fur',{y:-40},700)]);A.hide('fur');A.hide('obj');return {go:'Climb up the rooftops and grab your wreath!'}},
+  snackFur:async(A,e)=>{const f=A.E('fur');await A.hop('obj',f.x+(f.flip?-6:8),f.y+4,600);A.hide('obj');await A.say('fur','Mmm!',600);A.S.fs='eat';await dropLoot(A);A.set('fur',{zzz:0});return {go:'He’s busy eating. Climb up and grab your wreath!'}},
+  coinFur:async(A,e)=>{const f=A.E('fur');await A.hop('obj',f.x+(f.flip?-8:10),f.y+20-e.h,600);A.sfx('coin');await A.say('fur','Pecunia!',600);await dropLoot(A);A.hide('obj');await furFlee(A);return {go:'Climb up the rooftops and grab your wreath!'}},
+  stormFur:async(A,e)=>{const f=A.E('fur');await A.tw(e,{x:f.x-16,y:-4},600);A.flash();A.shake(5);A.sfx('no');await A.say('fur','Eheu!',500);await dropLoot(A);await furFlee(A);await A.tw(e,{x:230},600);A.hide('obj');return {go:'Climb up the rooftops and grab your wreath!'}},
+  mouseFur:async(A,e)=>{const f=A.E('fur');A.set('obj',{flip:1});await A.hop('obj',Math.max(2,f.x-12),f.y+20-e.h,700);await A.say('obj','Squeak!',500);await A.hop('fur',f.x,f.y-16,300);await A.say('fur','EEEK!',600);await dropLoot(A);await furFlee(A);return {go:'Climb up the rooftops and grab your wreath!'}},
+  birdHat:async(A,e)=>{const f=A.E('fur');await A.tw(e,{x:f.x,y:f.y-10},800);await A.say('obj','Piu!',600);await A.say('fur','Ha ha!',600)},
+  slideHorse:async(A,e)=>{await A.tw(e,{x:30,y:72},500);A.shake(4);A.sfx('no');A.burst(40,92,'R',12);await A.tw(e,{x:-40},600);A.hide('obj')}
  }},
 {id:'vesuvius',la:'Vesuvius',en:'Escape the falling rocks',bg:'pompeii',ground:90,spawn:20,
  goal:'Vesuvius is erupting! Rocks are raining down on Pompeii. Get to the harbour without getting bonked!',
@@ -1152,6 +1194,16 @@ const ANIM={
 };
 const FXMSG={flood:'The sea floods in… and drains away again.',storm:'A storm passes over. Everyone is wet now.',shout:'You shout as loud as you can. Nothing else happens.',year:'A whole year passes… and nothing has changed.',journey:'You go on a little journey and come back. Nice trip!',fizzle:'A small fire crackles… and goes out.'};
 const HELPERS=['miles','faber','nauta','agricola','amicus'];
+function npcStep(S,e,dir,spd,dt){const fl=SCENES[si].floor;
+  if(dir&&!e.air){const a=fl(S,e.x+6+dir*8);if(a==null||a<e.y-3||a>e.y+6){e.vy=-2.9;e.air=1}}
+  if(dir){const nx=e.x+dir*spd*dt,nf=fl(S,nx+6);if(!(nf!=null&&nf<e.y-8))e.x=nx;e.flip=dir<0?1:0}
+  const fy=fl(S,e.x+6);
+  if(e.air){e.vy+=.17*dt;e.y+=e.vy*dt;if(fy!=null&&e.vy>=0&&e.y>=fy&&e.y-fy<8){e.y=fy;e.vy=0;e.air=0}}
+  else if(fy==null||fy>e.y+.5){e.air=1;e.vy=0}
+  if(!e.air&&AWN.some(([a,b])=>e.x+6>=a&&e.x+6<b)){e.vy=-3.9;e.air=1}
+  e.walking=dir&&!e.air?1:0}
+async function dropLoot(A){const S=A.S,f=A.E('fur');S.loot=0;let x=Math.max(2,Math.min(W-13,f.x));let fy=segFloor(TE,x+6);if(fy==null||AWN.some(([a,b])=>x+6>=a&&x+6<b))fy=f.y;await A.hop('corona',x,fy+11,450);A.sfx('coin')}
+async function furFlee(A){const f=A.E('fur');A.S.fs='gone';f.flip=0;await A.hop('fur',f.x+16,f.y-4,300);await A.tw('fur',{x:230,y:f.y+30},500);A.hide('fur')}
 const stopW=A=>{const L=A.E('lupus');L.pat=0;L.walking=0;return L};
 const pid=S=>Object.keys(S.ents).find(k=>S.ents[k]===S.pig);
 function sleepPig(p){p.busy=0;p.calm=1;p.zzz=1;p.grab=1;p.walking=0;p.hop=null}
@@ -1162,6 +1214,8 @@ const DEATH={
   bite:['The snake bit you! Get rid of it first.',async(A,h)=>{const L=A.E('serpens'),lx=L.x;await A.tw('serpens',{x:h.x-4},150);A.set('hero',{tint:'#5aa83f'});await A.say('serpens','SSS!',500);await A.tw('serpens',{x:lx},300);A.set('hero',{vflip:1});await A.wait(500);A.burst(h.x+6,h.y+10,'w',16);A.hide('hero');await A.wait(400)}],
   bonk:['BONK! The guard sent you flying. Find a way to open the gate first.',async(A,h)=>{await A.say('guard','ABI!',500);A.shake(4);A.flash();const fly=A.tw('hero',{x:-30,y:-40},700);for(let i=0;i<6;i++){A.set('hero',{flip:i%2});await A.wait(110)}await fly;A.hide('hero');await A.wait(300)}],
   burn:['Too hot! You got burnt to a crisp. Put the fire out first.',async(A,h)=>{A.set('hero',{tint:'#1b1020'});A.burst(h.x+6,h.y+2,'#5a5a5a',16);await A.say('hero','…',700);A.burst(h.x+6,h.y+12,'G',18);await A.tw('hero',{a:0},500);await A.wait(300)}],
+  tumble:['Whoops! You fell off the aqueduct. Watch your step!',async(A,h)=>{await A.tw('hero',{y:H+10},500);A.hide('hero');await A.wait(300);A.shake(3);A.sfx('no');await A.wait(500)}],
+  escape:['The thief got away with your wreath! Stop him first — then chase him down.',async(A,h)=>{const f=A.E('fur');f.flip=0;await A.say('fur','Vale, stulte!',900);await A.hop('fur',f.x+24,f.y-8,350);await A.tw('fur',{x:230,y:f.y+40},500);A.hide('fur');await A.say('hero','Eheu!',700)}],
   maul:['The wolf got you! Deal with it before you try to sneak past.',async(A,h)=>{const L=A.E('lupus');L.pat=0;L.walking=0;await A.tw('lupus',{x:h.x-4},160);A.hide('hero');A.shake(5);for(let i=0;i<6;i++){A.burst(h.x+6+(Math.random()-.5)*10,h.y+12,i%2?'w':'G',5);await A.wait(90)}await A.say('lupus','Auuuu!',800)}],
   squash:['BONK! A rock landed on your head. Find something to protect you first.',async(A,h)=>{A.shake(5);A.burst(h.x+6,h.y,'G',14);await A.tw('hero',{sq:.7},140);await A.say('hero','Ouch…',800);await A.tw('hero',{a:0},400)}],
   fall:['Aaaah… you fell down a hole! It’s too dark to see. Find some light first.',async(A,h)=>{await A.tw('hero',{y:H+10},400);A.hide('hero');await A.wait(300);A.shake(2);await A.wait(600)}],
@@ -1210,6 +1264,7 @@ function physics(dt){
   if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=.17*dt;h.y+=S.vy*dt;
     if(fy!=null&&S.vy>=0&&h.y>=fy&&h.y-fy<7){h.y=fy;S.vy=0;S.air=0}}
   else h.y=fy;
+  if(!S.air&&s.bounce){const bz=s.bounce(S,cx);if(bz){S.vy=-bz;S.air=1;sfx('jump')}}
   h.walking=dir&&!S.air&&!M?1:0;
   if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
   if(fy==null&&h.y>S.gy+9){die(s.fall||'splash');return}
@@ -1446,7 +1501,7 @@ async function summon(){
   save();render();
   setFb(`${art(n)} <b>${n.la}</b> — “${n.en}”.${bonus}`,'ok');
   const my=tok,A=api(my);
-  {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){h.y=S.gy;S.air=0}}
+  {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){const f=floorAt(h.x+HW/2);if(f!=null&&f>=h.y-1){h.y=f;S.air=0}}}
   let noun=n,rule=findRule(w);
   try{
     if(n.fx==='help'){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];spawnEnt(noun);S.ents.obj.noun=w;await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
@@ -1538,8 +1593,8 @@ function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
   <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up, put them down, or hop on and off a horse (or the buttons in the scene on a tablet).</p>
   <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
-  <p>Careful! Walk up to the lion without a plan and… well. You can always try again.</p>
-  <p>Every scene has <b>many</b> solutions — and one secret. A lion? Try a <b>gladius</b>… or something tasty… or something boring.</p>
+  <p>Careful! Walk up to the wolf without a plan and… well. You can always try again.</p>
+  <p>Every scene has <b>many</b> solutions — and one secret. A hungry wolf? Try a <b>canis</b>… or something tasty… or something scary.</p>
   ${FREE?`<p>You earn <b>denarii</b> by solving scenes and by summoning nouns you’ve never used before. Extra hints cost denarii.</p>`:`<p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>`}
   <div class="row"><button class="btn go" data-act="start">Incipe! <small>begin</small></button></div>`);
 }
