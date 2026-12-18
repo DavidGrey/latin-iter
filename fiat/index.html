@@ -718,14 +718,19 @@ const MYA={
   fleeF:async(A,e,n,x,M)=>{const m=A.E(M);A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,m.x-ew(e)-24),e.y,600);await A.say(M,x.cry||'ROAR!',600);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,800);A.hide('obj')},
   feed:async(A,e,n,x,M)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents[M].vis&&Math.abs(d.x+ew(d)/2-mcx(S.ents[M]))<60,run:async A=>{const m=stopM(A,M),d=A.S.lastDrop,fx=d.x+ew(d)/2;await A.say(M,'Snif snif…',600);await A.walk(M,M==='cerb'?fx-3:fx-ew(m)/2,m.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say(M,'Mmm!',600);m.zzz=1;await A.wait(400);await A.done('Tiptoe past while he sleeps!')}});return {pend:'Pick up the food (Space), carry it toward the monster and put it down — not too close!'}},
   sword:async(A,e,n,x,M)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&Math.abs(cx-mcx(S.ents[M]))<30,run:async A=>{const m=stopM(A,M);A.flash();A.shake(5);A.burst(mcx(m),m.y+6,'w',14);await A.say(M,x.cry||'!!',500);m.flip=1;await A.walk(M,260,m.y,800);A.hide(M);await A.done()}});return {pend:'Press Space to pick up the sword, then charge!'}},
+  zap:async(...a)=>MYA.bolt(...a),
   godOut:async(A,e,n)=>{if(n.say)await A.say('obj',n.say,800);await godOut(A,e)},
-  godHint:async(A,e,n,x)=>{if(x.say)await A.say('obj',x.say,1300);await godOut(A,e)}
+  godHint:async(A,e,n,x)=>{if(x.say)await A.say('obj',x.say,1300);await godOut(A,e)},
+  flyOff:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:230,y:-30},1000);A.hide('obj')},
+  wings:async(A,e)=>{e.grab=1;A.trig({test:()=>holding('alae'),run:async A=>{await A.say('hero','Euge!',500);await A.done('Flap with ↑ to fly!')}});return {pend:'Press Space to put on the wings!'}},
+  sandals:async(A,e)=>{const h=A.E('hero');await A.walk('obj',h.x+(h.x<W/2?14:-14),e.y,500);await A.say('obj','Accipe!',700);A.S.sandals=1;A.burst(h.x+6,h.y+18,'w',10);await godOut(A,e);return {go:'Flap with ↑ to fly!'}},
+  pega:async(A,e)=>{A.set('obj',{flip:1,z:.5});A.trig({test:S=>!!S.mount&&S.ents[S.mount.id]===e,run:async A=>{await A.done('Flap Pegasus’s wings with ↑ and fly!')}});return {pend:'Walk up to Pegasus and press Space to hop on!'}}
 };
 
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 const SCENES=[
-{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
+{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz||L.stone)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
  goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
  setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
  intro:async A=>{await A.say('lupus','Grrr… Auuu!',1200)},
@@ -750,9 +755,21 @@ const SCENES=[
   ['felis mus','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
   ['aqua','f','The wolf laps up the water. Refreshed, it keeps pacing.','drink'],
   ['saxum','f','You can’t throw rocks at animals!','stay'],
-  ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay']
+  ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay'],
+  ['cerberus cyclops minotaurus','s','{X} growls at the wolf. The wolf takes one look and runs for its life!','shoo:lupus',{cry:'Kaii!'}],
+  ['hercules','s','Hercules grabs the wolf by the scruff and throws it over the hills!','toss:lupus'],
+  ['iuppiter','s','KA-BOOM! Jupiter’s thunderbolt sends the wolf running.','zap:lupus',{cry:'Kaii!'}],
+  ['diana','s','Diana the huntress draws her bow. The wolf runs off into the night!','shoo:lupus',{cry:'Kaii!'}],
+  ['lyra apollo','s','{X} plays a soft lullaby. The wolf curls up and falls asleep.','sleep:lupus'],
+  ['medusa','s','Medusa stares at the wolf. It turns to stone, mid-howl!','stoneM:lupus'],
+  ['venus','s','Venus smiles at the wolf. It falls in love and follows her away, wagging its tail.','love:lupus'],
+  ['ovis','s','A sheep! The wolf forgets all about you and chases it over the hill. (Don’t worry — this sheep is fast!)','chaseSheep'],
+  ['pegasus','f','Pegasus takes one look at the wolf and flies away — without you!','flyOff'],
+  ['neptunus mercurius','f','{X} looks at the wolf, shrugs, and vanishes. Not their job!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Wolves are afraid of fire…”','godHint',{say:'Ignis…'}]
  ],
  anims:{
+  chaseSheep:async(A,e)=>{const L=stopM(A,'lupus');A.set('obj',{flip:1});await A.say('obj','Baa?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
   dogChase:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',L.x-16,e.y,600);await A.say('obj','BAU! BAU!',600);A.shake(2);L.flip=1;await A.say('lupus','Kaii!',400);A.walk('lupus',240,L.y,900);await A.walk('obj',230,e.y,1000);A.hide('obj');A.hide('lupus')},
   feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents.lupus.vis&&Math.abs(d.x+ew(d)/2-(S.ents.lupus.x+10))<60,run:async A=>{const L=stopW(A),d=A.S.lastDrop,fx=d.x+ew(d)/2;L.flip=fx>L.x+10?1:0;await A.say('lupus','Snif snif…',600);await A.walk('lupus',L.flip?fx-18:fx-2,L.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say('lupus','Mmm!',600);A.set('lupus',{zzz:1});await A.wait(400);await A.done('Tiptoe past the sleeping wolf!')}});return {pend:'Pick up the food (Space), carry it toward the wolf and put it down — but don’t get too close!'}},
   chasePig:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.say('obj','Oink?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
@@ -791,7 +808,17 @@ const SCENES=[
   ['tempestas','f','Rain makes the river even deeper.','storm'],
   ['serpens','f','The snake swims off down the river. Thanks for nothing.','swimOff'],
   ['liber','f','A book called “How to Swim”. No time to read it now!','stay'],
-  ['porta','f','A door appears in the middle of the river. It opens onto… more river.','doorRiver']
+  ['porta','f','A door appears in the middle of the river. It opens onto… more river.','doorRiver'],
+  ['alae','s','Wings of feathers and wax, like Daedalus made!','wings'],
+  ['mercurius','s','Mercury lends you his winged sandals!','sandals'],
+  ['pegasus','s','Pegasus, the winged horse!','pega'],
+  ['hercules','s','Hercules wades into the river. Climb onto his shoulders and he’ll carry you across!','carry'],
+  ['neptunus','f','Neptune is god of the sea, not rivers! He shrugs and leaves.','godOut'],
+  ['iuppiter','f','Jupiter sends a storm. Now the river is even deeper!','godOut'],
+  ['cerberus minotaurus cyclops ovis','f','{X} looks at the river and refuses to get its feet wet.','stay'],
+  ['medusa','f','Medusa turns a passing fish to stone. Plop.','godOut'],
+  ['diana venus apollo','f','{X} waves from the bank and vanishes. Gods don’t build bridges!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “A bridge… or a boat…”','godHint',{say:'Pons… navis…'}]
  ],
  anims:{
   bridge:async(A,e,n,x,style)=>{if(style==='log')await A.say('obj','Timber!',700);A.burst(e.x+e.w/2,e.y+e.h/2,'w',12);A.hide('obj');A.add('bridge',{draw:dBridge,style,x:56,y:78,z:0,w:80});A.burst(96,80,'w',20);A.shake(3);A.sfx('pop');await A.wait(500)},
@@ -807,7 +834,7 @@ const SCENES=[
   swimOff:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',80,74,600);A.burst(90,80,'c',10);await A.tw(e,{x:100,y:120},900);A.hide('obj')},
   doorRiver:async(A,e)=>{await A.tw(e,{x:90,y:62},400);A.burst(96,80,'c',10);await A.wait(600);A.burst(96,70,'c',14);await A.wait(500)}
  }},
-{id:'porta',go:'The gate is open! Walk inside.',floor:S=>S.wall?4:S.gy,danger:(S,h,cx)=>{const g=S.ents.guard;return S.door<.9&&!S.wall&&g&&g.vis&&cx>g.x-4?'bonk':null},reached:(S,h,cx)=>S.wall?cx>=126:S.door>.9&&cx>=128,enter:async A=>{if(A.S.wall){await A.hop('hero',140,30,500);await A.tw('hero',{a:0},300)}else{await A.walk('hero',130,65,250);await A.tw('hero',{a:0,y:63},500)}},la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
+{id:'porta',go:'The gate is open! Walk inside.',floor:S=>S.wall?4:S.gy,danger:(S,h,cx)=>{const g=S.ents.guard;return S.door<.9&&!S.wall&&g&&g.vis&&!g.stone&&!g.zzz&&cx>g.x-4?'bonk':null},reached:(S,h,cx)=>S.wall?cx>=126:S.door>.9&&cx>=128,enter:async A=>{if(A.S.wall){await A.hop('hero',140,30,500);await A.tw('hero',{a:0},300)}else{await A.walk('hero',130,65,250);await A.tw('hero',{a:0,y:63},500)}},la:'Porta',en:'Get into the town',bg:'porta',ground:84,spawn:52,
  goal:'The town gate is locked, and the guard won’t let you in. Find a way inside!',
  setup(S){S.door=0;S.wall=0;S.ents={hero:ent({spr:'hero',x:6,y:65}),guard:ent({spr:'miles',x:98,y:56})}},
  intro:async A=>{await A.say('guard','Clausa est!',1300)},
@@ -832,9 +859,18 @@ const SCENES=[
   ['porta','f','Another gate appears. It’s also locked.','stay'],
   ['puer puella filius filia','f','“Children can’t come in without a parent!” says the guard.','stay2',{reply:'Non sine parente!'}],
   ['miles','f','Another soldier! The two guards start chatting about lunch. The gate stays shut.','stay2',{say:'Salve, frater!',reply:'Salve! Quid edis?'}],
-  ['pater','f','“Who are you? I don’t know you,” says the guard.','stay2',{reply:'Quis es?'}]
+  ['pater','f','“Who are you? I don’t know you,” says the guard.','stay2',{reply:'Quis es?'}],
+  ['hercules','s','Hercules smashes the gate open with his club!','smash'],
+  ['iuppiter','s','Jupiter, king of the gods, orders the guard to open up. He obeys at once!','obey',{say:'Aperi portam!'}],
+  ['mercurius','s','Mercury, messenger of the gods, has a message for the guard: “Open the gate!”','obey',{say:'Nuntius deorum!'}],
+  ['vinum','s','The guard drinks the wine… and falls fast asleep. You borrow his key!','sleepyGuard'],
+  ['cerberus minotaurus cyclops','f','The guard runs away screaming… but the gate is still locked!','scare'],
+  ['medusa','f','Medusa turns the guard to stone… but the gate is still locked!','stoneM:guard'],
+  ['venus diana apollo neptunus','f','{X} smiles at the guard and vanishes. Gods don’t open gates for just anyone!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “The guard obeys the king…”','godHint',{say:'Rex…'}]
  ],
  anims:{
+  sleepyGuard:async(A,e)=>{const g=A.E('guard');await A.tw(e,{x:g.x-6,y:g.y+14},500);A.hide('obj');await A.say('guard','Mmm… vinum!',800);A.set('guard',{zzz:1});await A.wait(300);A.sfx('coin');await A.tw(A.S,{door:1},700)},
   obey:async(A,e,n,x)=>{if(n.cat==='t'){await A.tw(e,{x:94,y:70},500);A.hide('obj');if(n.la==='pecunia')A.sfx('coin')}else{await A.walk('obj',78,e.y,600);if(x.say)await A.say('obj',x.say,1000)}
     await A.say('guard',x.reply,1000);await A.walk('guard',156,56,700);await A.tw(A.S,{door:1},800)},
   unlock:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('clavis')&&!S.aside&&cx>S.ents.guard.x-12,run:async A=>{await A.say('guard','Clavis? Hm…',900);A.S.aside=1;await A.walk('guard',156,56,700)}},{test:(S,h,cx)=>S.aside&&holding('clavis')&&cx>=112,run:async A=>{A.hide('held');A.burst(130,68,'y',12);A.sfx('coin');await A.tw(A.S,{door:1},700);await A.done()}});return {pend:'Press Space to pick up the key, then take it to the gate!'}},
@@ -869,9 +905,18 @@ const SCENES=[
   ['saxum','f','You can’t throw rocks at a cat!','stay'],
   ['magister','f','The teacher explains gravity. The cat yawns and stays put.','stay2',{say:'Gravitas…',reply:'',who:'felis'}],
   ['arbor','f','Now there are two trees. The cat is still stuck in the first one.','stay'],
-  ['silva','f','Now it’s a whole forest. The cat is even harder to reach!','stay']
+  ['silva','f','Now it’s a whole forest. The cat is even harder to reach!','stay'],
+  ['hercules','s','Hercules reaches up into the tree and lifts the cat down.','reach'],
+  ['diana','s','Diana, goddess of animals, calls softly. The cat climbs down to her.','reach'],
+  ['pegasus mercurius','s','{X} flies up to the branch and brings the cat down!','flyFetch'],
+  ['iuppiter','s','Jupiter makes a gust of wind. The cat jumps down!','blow'],
+  ['cerberus minotaurus cyclops','f','{X} scares the cat even higher up the tree!','scare'],
+  ['medusa','f','Medusa looks up at the cat. Luckily, the cat closes its eyes just in time!','godOut'],
+  ['venus apollo neptunus','f','{X} waves at the cat and vanishes.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Something to climb…”','godHint',{say:'Scala…'}]
  ],
  anims:{
+  flyFetch:async(A,e)=>{A.set('obj',{flip:1});await A.tw(e,{x:96,y:14},600);await A.wait(200);await Promise.all([A.tw(e,{x:118,y:Math.max(14,81-e.h+8)},800),A.tw('felis',{x:136,y:81},800)]);if(e.noun!=='pegasus')await godOut(A,e)},
   ladder:async(A,e)=>{await A.tw(e,{x:102,y:88-e.h+2},400);A.trig({up:1,test:(S,h,cx)=>cx>e.x-4&&cx<e.x+ew(e)+4,run:async A=>{await A.walk('hero',99,70,200);await A.tw('hero',{y:40},700);await A.hop('felis',102,34,300);await Promise.all([A.tw('hero',{y:70},700),A.tw('felis',{y:64},700)]);await A.hop('felis',112,81,300);await A.done()}});return {pend:'Walk to the ladder and press ▲ to climb up!'}},
   reach:async(A,e)=>{await A.walk('obj',104,e.y,700);await A.say('obj','Veni, felis!',900);await A.hop('felis',106,e.y-8,400);await A.wait(200);await A.hop('felis',120,81,400)},
   climb:async(A,e)=>{await A.walk('obj',96,e.y,600);await A.tw(e,{y:38},700);await A.hop('felis',98,32,300);await Promise.all([A.tw(e,{y:70},600),A.tw('felis',{y:64},600)]);await A.hop('felis',112,81,300)},
@@ -903,7 +948,15 @@ const SCENES=[
   ['liber epistula fabula arbor silva','f','WHOOSH! That burns right up. Bad idea!','fuel'],
   ['panis','f','Mmm, toast. The house is still on fire.','stay'],
   ['manus','f','The giant hand pats the flames… “OW!” It flies away.','burnHand'],
-  ['equus canis felis porcus','f','{X} panics and runs off!','panic']
+  ['equus canis felis porcus','f','{X} panics and runs off!','panic'],
+  ['neptunus','s','Neptune sends a huge wave! The fire goes out with a HISS.','floodOut'],
+  ['hercules','s','Hercules diverts a whole river onto the fire — just like his Fifth Labor!','floodOut'],
+  ['iuppiter','s','Jupiter sends a rainstorm. The fire fizzles out.','rain'],
+  ['cerberus minotaurus cyclops ovis pegasus','f','{X} sees the fire and runs away!','panic'],
+  ['medusa','f','Medusa stares at the fire. Fire can’t be turned to stone!','godOut'],
+  ['venus diana apollo mercurius','f','{X} says the fire is far too hot and vanishes!','godOut'],
+  ['vinum','f','You pour the wine on the fire. Now it smells like hot wine.','stay'],
+  ['minerva','f','Minerva whispers a clue: “Water…”','godHint',{say:'Aqua…'}]
  ],
  anims:{
   douse:async(A,e)=>{await A.tw(e,{x:126,y:30},450);A.burst(140,40,'c',26);A.hide('obj');A.sfx('pop');await A.tw(A.S,{fire:0},900)},
@@ -940,7 +993,15 @@ const SCENES=[
   ['avis','f','The little bird can’t carry you. It just cheeps encouragingly.','stay'],
   ['tempestas','f','WHOOSH! A gust of wind nearly blows you off the aqueduct!','gust'],
   ['ignis','f','A fire on top of an aqueduct? The wind blows it straight out.','stay'],
-  ['canis felis porcus mus','f','{X} looks down at the drop and refuses to go any further.','stay']
+  ['canis felis porcus mus','f','{X} looks down at the drop and refuses to go any further.','stay'],
+  ['alae','s','Wings of feathers and wax, like Daedalus made!','wings'],
+  ['mercurius','s','Mercury lends you his winged sandals!','sandals'],
+  ['pegasus','s','Pegasus, the winged horse!','pega'],
+  ['hercules','s','Hercules climbs up and holds out his hands to carry you over the gap!','handAq'],
+  ['neptunus','s','Neptune sends a rush of water down the aqueduct — surf the wave!','wave'],
+  ['cerberus minotaurus cyclops ovis','f','{X} looks down at the drop and refuses to go any further.','stay'],
+  ['iuppiter venus diana apollo medusa','f','{X} floats past and vanishes. Not much help!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Something to walk across…”','godHint',{say:'Pons…'}]
  ],
  anims:{
   span:async(A,e,n)=>{const k=n.la==='fabri'?'faber':n.la;
@@ -980,7 +1041,12 @@ const SCENES=[
   ['magister','f','Another teacher! He takes one look and falls asleep too.','yawn'],
   ['annus','f','A whole year passes… and he is STILL asleep.','year'],
   ['puer puella filius filia','f','{X} tiptoes in and sits down quietly. Shh!','quiet'],
-  ['serpens mus','f','{X} sneaks past without a sound.','sneak']
+  ['serpens mus','f','{X} sneaks past without a sound.','sneak'],
+  ['cerberus minotaurus cyclops ovis pegasus','s','{X} makes a racket right next to his ear!','noisy'],
+  ['iuppiter','s','KA-BOOM! Jupiter’s thunder shakes the school. The teacher leaps up!','thunder'],
+  ['hercules venus diana mercurius minerva neptunus','s','{X} walks into the classroom! The teacher leaps up — a real god (well, almost)!','vip'],
+  ['apollo lyra vinum','f','A lullaby… he sleeps even deeper. Zzz…','deeper'],
+  ['medusa','f','Medusa hisses “Look at me!”… but the teacher’s eyes are closed. Lucky him!','stay2',{say:'Specta me!',reply:'Zzz…',who:'magister'}]
  ],
  anims:{
   shout:async(A)=>{A.trig({test:(S,h,cx)=>cx<=84,run:async A=>{A.set('hero',{flip:1});A.shake(6);await A.say('hero','MAGISTER!!!',1000);await A.done()}});return {pend:'Walk up to the teacher and shout!'}},
@@ -1020,7 +1086,16 @@ const SCENES=[
   ['insula','f','Now there are two islands. You’re still stuck on the pier.','island2'],
   ['saxum pecunia','f','Plop. It sinks to the bottom of the sea.','sink'],
   ['tempestas','f','A storm! Huge waves crash over the pier and push you back.','stormSea'],
-  ['serpens','f','A sea serpent! It swims off into the deep. Eek!','swimOff']
+  ['serpens','f','A sea serpent! It swims off into the deep. Eek!','swimOff'],
+  ['alae','s','Wings of feathers and wax, like Daedalus made!','wings'],
+  ['mercurius','s','Mercury lends you his winged sandals!','sandals'],
+  ['pegasus','s','Pegasus, the winged horse!','pega'],
+  ['neptunus','s','Neptune, god of the sea, rows you across himself!','row'],
+  ['hercules','s','Hercules rows you to the island. Very, very fast.','row'],
+  ['cerberus minotaurus cyclops ovis','f','{X} won’t go anywhere near that much water.','stay'],
+  ['iuppiter','f','Jupiter makes the sea stormy. Not helpful!','godOut'],
+  ['medusa venus diana apollo','f','{X} waves from the beach and vanishes.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Something that floats…”','godHint',{say:'Navis…'}]
  ],
  anims:{
   sail:async(A,e)=>{A.set('obj',{z:.5});await A.tw(e,{x:32,y:41},500);A.burst(56,66,'c',12);A.plat({id:'obj',l:6,r:36,dy:2,carry:1,x0:32,x1:112});return {go:'Step aboard and sail to the island!'}},
@@ -1056,7 +1131,17 @@ const SCENES=[
   ['magister','f','The teacher starts a grammar lesson. Snakes don’t have ears.','stay2',{say:'Grammatica…',reply:'Sss?',who:'serpens'}],
   ['fabula liber','f','Snakes don’t care about stories.','stay'],
   ['aqua','f','The snake enjoys a nice cool bath.','bath'],
-  ['ignis','f','A little fire on the marble floor… it goes out.','fizzle']
+  ['ignis','f','A little fire on the marble floor… it goes out.','fizzle'],
+  ['cerberus minotaurus cyclops','s','{X} stomps toward the snake. It slithers away fast!','charge'],
+  ['hercules','s','Hercules strangled two snakes when he was a baby! This one slithers away fast.','charge'],
+  ['apollo','s','Apollo once beat the giant snake Python. This little snake flees!','shoo:serpens',{cry:'Sss!'}],
+  ['iuppiter','s','KA-BOOM! A thunderbolt! The snake slithers away.','bolt:serpens',{cry:'SSS!'}],
+  ['diana','s','Diana the huntress chases the snake out of the temple.','shoo:serpens',{cry:'Sss!'}],
+  ['medusa','s','Medusa’s snake hair says hello. The snake follows her home!','friend'],
+  ['lyra','s','You play the lyre. The snake sways… and falls asleep.','sleep:serpens'],
+  ['ovis pegasus','f','{X} creeps closer… “SSSS!” …and runs away.','flee'],
+  ['venus mercurius neptunus','f','{X} doesn’t like snakes and vanishes!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “What do snakes like to eat?”','godHint',{say:'Mus…'}]
  ],
  anims:{
   chase:async(A,e,n)=>{if(n.fly!=null){await A.tw(e,{x:108,y:56},600);await A.wait(300);A.set('serpens',{flip:0});A.tw(e,{x:-30,y:20},1200)}
@@ -1096,9 +1181,20 @@ const SCENES=[
   ['senex','f','“Eheu, my back…” Now there are two sad people.','stay'],
   ['liber','f','It’s a book of taxes. Even sadder!','gift'],
   ['tempestas','f','Rain indoors. That didn’t help.','storm'],
-  ['serpens lupus','f','{X} slithers up to the throne. “AAAH!” Now he’s sad AND scared.','scareKing']
+  ['serpens lupus','f','{X} slithers up to the throne. “AAAH!” Now he’s sad AND scared.','scareKing'],
+  ['iuppiter','s','Jupiter, king of the gods, visits the king of Rome! He is thrilled.','godVisit',{say:'Salve, rex!'}],
+  ['venus','s','Venus smiles at the king. He can’t stop grinning!','godVisit',{say:'Amor!'}],
+  ['apollo','s','Apollo plays the king’s favourite song. He sings along!','godVisit',{say:'La la la!'}],
+  ['hercules','s','Hercules tells the king all about his Twelve Labors. The king loves it!','godVisit',{say:'Fortissimus sum!'}],
+  ['mercurius','s','Mercury brings the king a letter full of good news!','godVisit',{say:'Epistula!'}],
+  ['lyra vinum','s','{X} for the king! He cheers up right away.','gift'],
+  ['pegasus ovis','s','{X}! The king has never seen anything so wonderful.','pet'],
+  ['cerberus minotaurus cyclops medusa','f','{X} terrifies the king! That’s not cheering him up.','scareKing'],
+  ['diana neptunus','f','{X} waves and vanishes. The king is still sad.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Kings love presents…”','godHint',{say:'Donum…'}]
  ],
  anims:{
+  godVisit:async(A,e,n,x)=>{A.set('obj',{flip:1});await A.walk('obj',118,e.y,800);if(x.say)await A.say('obj',x.say,900);A.burst(150,60,'p',12);await A.say('rex','Euge!',700)},
   visit:async(A,e,n)=>{await A.walk('obj',136,e.y,900);await A.say('obj',n.la==='regina'?'Mi rex!':n.la==='amicus'?'Amice!':'Pater!',900);A.burst(150,60,'p',12)},
   gift:async(A,e)=>{await A.tw(e,{x:140,y:58},600);A.burst(146,62,'y',12);A.sfx('coin');await A.wait(400)},
   tellKing:async(A)=>{A.trig({test:(S,h,cx)=>cx>=118,run:async A=>{A.hide('obj');A.set('hero',{flip:0});await A.say('hero','Olim… once upon a time…',1300);await A.say('rex','Ha ha ha!',800);await A.done()}});return {pend:'Walk up to the king and tell him the story!'}},
@@ -1137,9 +1233,16 @@ const SCENES=[
   ['equus','f','A horse on the roof?! It slides down the tiles with a CRASH.','slideHorse'],
   ['vox','f','You shout “Siste, fur!” He just laughs: “Ha ha!”','stay2',{reply:'Ha ha!',who:'fur'}],
   ['inimicus','f','Another villain! He waves at the thief and runs off to cause trouble somewhere else.','stay'],
-  ['leo lupus','f','{X} can’t climb onto the roofs. It growls from the street below.','stay']
+  ['leo lupus','f','{X} can’t climb onto the roofs. It growls from the street below.','stay'],
+  ['iuppiter','s','KA-BOOM! A thunderbolt lands right next to the thief!','stormFur'],
+  ['mercurius','s','Mercury, god of thieves, zooms up: “Give that back!” The thief drops the wreath and runs!','stormFur'],
+  ['hercules cerberus minotaurus cyclops diana','s','{X} leaps across the rooftops at the thief!','leapFur'],
+  ['medusa','f','The thief is too far away to see Medusa. Lucky him!','stay'],
+  ['venus apollo neptunus','f','{X} waves at the thief and vanishes.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Thieves are scared of guards…”','godHint',{say:'Milites…'}]
  ],
  anims:{
+  leapFur:async(A,e,n)=>{const f=A.E('fur');A.set('obj',{flip:1});await A.hop('obj',Math.max(2,f.x-ew(e)-2),f.y+20-e.h,700);A.shake(3);await A.say('obj',(n.say||'Siste!').toUpperCase(),600);await A.say('fur','Eheu!',500);await dropLoot(A);await furFlee(A);return {go:'Climb up the rooftops and grab your wreath!'}},
   dogFur:async(A,e)=>{const f=A.E('fur');A.set('obj',{flip:1});await A.hop('obj',Math.max(2,f.x-ew(e)-2),f.y+20-e.h,700);A.shake(3);await A.say('obj','BAU!',500);await A.say('fur','Eheu!',500);await dropLoot(A);await furFlee(A);return {go:'Climb up the rooftops and grab your wreath!'}},
   guardFur:async(A,e)=>{A.hide('obj');A.add('guard',{spr:'miles',x:180,y:4,flip:1});await A.hop('guard',180,24,500);A.S.block=1;await A.say('guard','Siste!',700);
    A.trig({test:(S,h,cx)=>S.fs==='wait'&&Math.abs(cx-(S.ents.fur.x+6))<18&&Math.abs(h.y-S.ents.fur.y)<12,run:async A=>{await A.say('fur','Ignosce mihi!',900);await dropLoot(A);A.S.fs='caught';await A.done('Grab your wreath!')}});
@@ -1182,9 +1285,16 @@ const SCENES=[
   ['saxum','f','More rocks! Just what Pompeii needed.','moreRock'],
   ['ignis','f','More fire? The volcano has plenty.','stay'],
   ['gladius','f','You can’t fight a volcano with a sword!','stay'],
-  ['avis','f','The bird flies far away from the volcano. Smart bird.','flyAway']
+  ['avis','f','The bird flies far away from the volcano. Smart bird.','flyAway'],
+  ['neptunus','s','Neptune sends the whole sea over the volcano. HISSSS!','seaStop'],
+  ['iuppiter','s','Jupiter commands the volcano to stop. It obeys!','rainStop'],
+  ['hercules','s','Hercules lifts a giant boulder and plugs the volcano like a cork!','heroCork'],
+  ['cerberus minotaurus cyclops ovis pegasus','f','{X} runs for the hills. Even monsters don’t like volcanoes!','stay'],
+  ['venus diana apollo mercurius medusa','f','{X} takes one look at the volcano and vanishes!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Something to hold over your head…”','godHint',{say:'Scutum…'}]
  ],
  anims:{
+  heroCork:async(A,e)=>{await A.tw(e,{x:48,y:-8},700);A.S.cork=1;A.shake(4);A.sfx('pop');await A.tw(A.S,{erupt:0},700);A.S.erupt=0;await A.say('obj','Fortissimus sum!',800);await godOut(A,e)},
   shield:async(A,e)=>{e.grab=1;A.trig({test:()=>holding('scutum'),run:async A=>{await A.say('hero','Bene!',500);await A.done('Keep the shield over your head and run to the harbour!')}});return {pend:'Quick! Press Space to pick up the shield and hold it over your head!'}},
   cover:async(A,e,n)=>{const t=n.la==='testudo';A.set('obj',{z:t?2:.9});A.trig({test:(S,h,cx)=>Math.abs(cx-(e.x+ew(e)/2))<10,run:async A=>{A.S.cover=A.id('obj');A.S.coverFlip=t?1:0;await A.say('obj',t?'…':'Testudo!',800);await A.done(t?'Shuffle to the harbour under the shell!':'March to the harbour under the shields!')}});return {pend:t?'Crawl under the tortoise’s shell!':'Walk in between the soldiers!'}},
   rainStop:async(A,e)=>{await A.tw(e,{x:40,y:4},700);await A.wait(900);await A.tw(A.S,{erupt:0},1200);A.S.erupt=0;await A.say('hero','Euge!',700);await A.tw(e,{x:230},800);A.hide('obj')},
@@ -1217,7 +1327,17 @@ const SCENES=[
   ['avis','f','The bird flaps around in the dark and bonks into the wall.','bonkBird'],
   ['canis','f','The dog sniffs the darkness and whimpers. It doesn’t want to go in either.','stay'],
   ['liber epistula','f','It’s too dark to read!','stay'],
-  ['aqua','f','Drip, drip. The cave has plenty of water already.','stay']
+  ['aqua','f','Drip, drip. The cave has plenty of water already.','stay'],
+  ['alae','s','Wings of feathers and wax, like Daedalus made!','wings'],
+  ['mercurius','s','Mercury lends you his winged sandals!','sandals'],
+  ['pegasus','s','Pegasus, the winged horse!','pega'],
+  ['apollo','s','Apollo, god of the sun, lights up the whole cave!','sun'],
+  ['diana','s','Diana, goddess of the moon, fills the cave with moonlight.','sun'],
+  ['iuppiter','f','Jupiter’s lightning flashes… for a second. Too quick to remember where the holes are!','lightning'],
+  ['cerberus','f','Cerberus feels right at home in the dark. He settles down for a nap.','stay'],
+  ['minotaurus cyclops ovis','f','{X} can’t see in the dark either!','stay'],
+  ['venus neptunus hercules medusa','f','{X} bumps into a wall in the dark and vanishes.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Something that shines…”','godHint',{say:'Lucerna…'}]
  ],
  anims:{
   lamp:async(A,e)=>{e.light=38;e.grab=1;A.trig({test:()=>holding('lucerna'),run:async A=>{await A.done('Carry the lamp and jump over the holes!')}});return {pend:'Press Space to pick up the lamp and carry it!'}},
@@ -1257,10 +1377,16 @@ const SCENES=[
   ['tempestas','f','Rain turns the track to mud — for both of you.','storm'],
   ['via','f','A road appears… going the same way as the track.','stay'],
   ['aqua','f','The horse has a quick drink and keeps racing.','stay'],
-  ['mus felis','f','{X} scurries across the track. The rival’s horse doesn’t even notice.','scurry']
+  ['mus felis','f','{X} scurries across the track. The rival’s horse doesn’t even notice.','scurry'],
+  ['cerberus minotaurus cyclops hercules iuppiter','s','{X} jumps out in front of your rival!','spook'],
+  ['pegasus','s','Pegasus! Ride him — he’s the fastest horse there is!','ride'],
+  ['mercurius','f','Mercury zooms around the track twice and vanishes. Show-off!','godOut'],
+  ['medusa','f','Your rival is going too fast to look at Medusa!','godOut'],
+  ['venus diana apollo neptunus ovis','f','{X} watches the race and cheers. Not much help!','stay'],
+  ['minerva','f','Minerva whispers a clue: “Something faster than you…”','godHint',{say:'Equus…'}]
  ],
  anims:{
-  ride:async(A,e,n)=>{A.set('obj',{flip:1,z:.9});const c=n.la==='currus';A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj',c?1.8:1.5);await A.done(c?'Race to the wreath!':'Gallop to the wreath before your rival!')}});return {pend:c?'Walk to the chariot to hop in!':'Walk to the horse to hop on!'}},
+  ride:async(A,e,n)=>{A.set('obj',{flip:1,z:.9});const c=n.la==='currus'||n.la==='pegasus';A.trig({test:(S,h,cx)=>!S.mount&&cx>e.x-2&&cx<e.x+ew(e)+2,run:async A=>{await mountOn(A,'obj',c?1.8:1.5);await A.done(c?'Race to the wreath!':'Gallop to the wreath before your rival!')}});return {pend:c?'Walk to the chariot to hop in!':'Walk to the horse to hop on!'}},
   block:async(A,e,n)=>{const r=A.E('rival'),x=Math.min(150,Math.max(112,r.x+ew(r)+24)),pig=n.la==='porcus';A.set('obj',{z:.85});
    if(pig){A.set('obj',{flip:1});await A.walk('obj',x,79,800);await A.say('obj','Oink!',500)}else{await A.tw(e,{x,y:40},400);await A.tw(e,{y:80},300);A.burst(x+5,87,'b',10);A.shake(2);A.sfx('pop')}
    A.S.snag=x;A.S.snagKind=pig?'pig':'rock';return {go:'Now race to the wreath!'}},
@@ -1302,7 +1428,13 @@ const SCENES=[
   ['felis mus','f','{X} watches the pig run around. Not very helpful.','stay'],
   ['clavis','f','The pen isn’t locked — the problem is the pig!','stay'],
   ['aqua','f','The pig has a quick drink and runs off again.','stay'],
-  ['fabula','f','Pigs don’t listen to stories. Oink.','stay']
+  ['fabula','f','Pigs don’t listen to stories. Oink.','stay'],
+  ['pegasus','s','Pegasus! Ride him to catch the pig.','ride'],
+  ['cerberus minotaurus cyclops','f','{X} roars. The pig panics and runs even further away!','panicPig'],
+  ['ovis','f','The pig ignores the sheep. Pigs and sheep aren’t friends.','stay'],
+  ['iuppiter venus apollo mercurius neptunus medusa hercules','f','{X} waves at the pig and vanishes. The pig is still loose!','godOut'],
+  ['diana','f','Diana whispers: “Pigs love food… and mud!”','godHint',{say:'Lutum…'}],
+  ['minerva','f','Minerva whispers a clue: “Pigs love food… and mud!”','godHint',{say:'Cibus…'}]
  ],
  anims:{
   feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&!S.pig.held&&Math.abs(d.x+ew(d)/2-(S.pig.x+7))<80,run:async A=>{const p=A.S.pig,d=A.S.lastDrop,id=pid(A.S);p.busy=1;p.hop=null;p.y=83;p.flip=d.x>p.x?1:0;bubble(p,'Oink?!',600);await A.walk(id,d.x+ew(d)/2-(p.flip?14:0),83,500);A.burst(d.x+4,d.y+2,'f',10);d.vis=0;await A.wait(500);sleepPig(p);penTrig(A);setFb('The pig is full and sleepy. Press Space to pick it up, then carry it to the pen!','ok')}});return {pend:'Pick up the food (Space) and put it down near the pig!'}},
@@ -1561,9 +1693,10 @@ function physics(dt){
       h.x=nx}
     h.flip=dir<0?1:0}
   cx=h.x+HW/2;let fy=floorAt(cx);
-  if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=-2.75;S.air=1;sfx('jump')}else if(jumpQ&&S.flap&&S.air&&h.y>-4){S.vy=-1.8;sfx('jump')}
+  const FL=S.flap||S.sandals||holding('alae')||(M&&S.ents[M.id]&&S.ents[M.id].noun==='pegasus');
+  if(jumpQ&&!S.air&&fy!=null&&h.y>=fy-.5){S.vy=-2.75;S.air=1;sfx('jump')}else if(jumpQ&&FL&&S.air&&h.y>-4){S.vy=-1.8;sfx('jump')}
   jumpQ=0;
-  if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=(S.flap?.09:.17)*dt;if(S.flap&&S.vy>1.1)S.vy=1.1;h.y+=S.vy*dt;
+  if(S.air||fy==null||h.y<fy-.5){S.air=1;S.vy+=(FL?.09:.17)*dt;if(FL&&S.vy>1.1)S.vy=1.1;h.y+=S.vy*dt;
     if(fy!=null&&S.vy>=0&&h.y>=fy&&h.y-fy<7){h.y=fy;S.vy=0;S.air=0}}
   else h.y=fy;
   if(!S.air&&s.bounce){const bz=s.bounce(S,cx);if(bz){S.vy=-bz;S.air=1;sfx('jump')}}
@@ -1673,6 +1806,8 @@ function drawScene(S,sc,t){
   BG[sc.bg](S,t);
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
   if(FG[sc.bg])FG[sc.bg](S,t);
+  {const w=held();if(w&&w.noun==='alae')w.vflip=S.air&&S.vy<0&&Math.floor(t/90)%2?1:0;
+   const h=S.ents.hero;if(S.sandals&&sc.bg!=='creta'&&h&&h.vis){const f=S.air&&Math.floor(t/90)%2?1:0;R('w',h.x-2,h.y+15-f,4,2);R('m',h.x-3,h.y+14-f,2,1);R('w',h.x+10,h.y+15-f,4,2);R('m',h.x+13,h.y+14-f,2,1)}}
   if(S.flood>0){const top=Math.round(H-S.flood*70);G.fillStyle='rgba(47,120,196,.78)';G.fillRect(0,top,W,H-top);for(let x=0;x<W;x+=10)R('#9fd6f7',x+((t/60)%10),top,5,1)}
 }
 function frame(now){
@@ -1841,7 +1976,7 @@ function spawnEnt(n){
   burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');
   return e;
 }
-function fill(text,n){return text.replace('{X}',`${art(n)} <b>${n.la}</b>`.replace(/^\w/,c=>c.toUpperCase())).replace('{x}',`the <b>${n.la}</b>`)}
+function fill(text,n){const la=n.cat==='d'?n.la[0].toUpperCase()+n.la.slice(1):n.la;return text.replace('{X}',`${art(n)} <b>${la}</b>`.replace(/^\w/,c=>c.toUpperCase())).replace('{x}',`the <b>${la}</b>`)}
 
 async function summon(){
   if(busy||solvedNow||!line.length)return;
@@ -1874,7 +2009,7 @@ async function summon(){
     if(done){if(e&&noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,900);else await A.wait(400);setFb(`${art(noun)} <b>${noun.la}</b> (${noun.en}) appears. The way is already clear — go get the golden wreath!`,'ok')}
     else if(rule){
       const [nm,param]=rule[3].split(':');
-      const fn=(sc().anims&&sc().anims[nm])||ANIM[nm];
+      const fn=(sc().anims&&sc().anims[nm])||MYA[nm]||ANIM[nm];
       await wait(250);
       const res=await fn(A,e,noun,rule[4]||{},param);
       if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};if(e)S.pendBy[e.oid]=S.pend;setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
