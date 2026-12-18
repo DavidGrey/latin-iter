@@ -22,13 +22,18 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-18 · Background layers (`backgrounds/`) · Open
+## 2026-12-18 · Background layers (`backgrounds/`) · Resolved
 
 David shared three painted layers. They're saved here as `backgrounds/montes.webp` (mountains), `backgrounds/aquaeductus.webp` (aqueduct and hill town) and `backgrounds/colles.webp` (vineyard hills). They look lovely in the game.
 
 **What Claude did:**
 - **Conversion:** each layer converted to the grid at one source block per game pixel. The blocks came out about 7.4 px (hills and aqueduct) and 8.15 px (mountains). Each is cut to 24 colours, and the white sky is made transparent. Results are in `backgrounds/converted/`.
 - **Placement:** in Vicus behind the switch `?bg`. The aqueduct and hills are drawn 2× (one block = one game pixel). The mountains are drawn 1× so they feel further away. Each layer scrolls at its own parallax speed and repeats mirror-image to fill the level's width. The level is unchanged without `?bg`. Waiting on David's verdict.
+
+**Decision and David's art notes (2026-12-18):** all three layers are now the Vicus background, on `test` until the next release.
+- **Mountains:** David liked them as they were.
+- **Aqueduct and hills:** at one block per game pixel David found them *too pixelated*. They're now drawn at fine-pixel size, half the block size, which he likes. **For future background art, aim for that finer detail level**, like the mountains: small pixels and soft colour steps, rather than chunky blocks.
+- All three layers now share one pixel size, so item 4 below no longer applies to these.
 
 **Problems to fix in the next versions:**
 1. **White background instead of transparency.** Pure white was easy to remove, but snow and pale stone come close to white, so a transparent background is safer.
