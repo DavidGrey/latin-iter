@@ -17,5 +17,24 @@ Claude logs integration problems and requests in [FEEDBACK.md](FEEDBACK.md), inc
 | File | Subject | Status |
 | --- | --- | --- |
 | [cypress.png](cypress.png) | Tall Mediterranean cypress, multiple trunks; transparent RGBA PNG (887 × 1774 px) | David approved the visual direction; not yet integrated or scaled for gameplay |
+| [characters/puer.png](characters/puer.png) | Roman boy with tunic, satchel, and sandals | Original source candidate (1086 × 1448) |
+| [characters/miles.png](characters/miles.png) | Roman legionary guard with shield and spear | Original source candidate (1122 × 1402) |
+| [buildings/villa.png](buildings/villa.png) | Small Mediterranean Roman house | Original source candidate (1402 × 1122) |
+| [buildings/templum.png](buildings/templum.png) | Classical Roman temple | Original source candidate (1374 × 1145) |
 
-The image above is the exact source David approved. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
+The large PNGs are concept-art source images, not native-resolution pixel grids. See [ART_DIRECTION.md](ART_DIRECTION.md) for reference images and sprite prompt specifications.
+
+## Native-resolution integration drafts
+
+These conversions are **candidates, not final hand-redrawn pixel art**. Each has a binary alpha channel, no dithering, a maximum of 24 opaque colours, and a bottom-aligned footprint. The characters face left. The generated images already include dark outlines; avoid adding a second outline. Some fine details and facial treatment still need manual refinement.
+
+| File | Size in fine pixels | Notes |
+| --- | --- | --- |
+| [native/puer.png](native/puer.png) | 20 × 36 | Boy, idle pose |
+| [native/miles.png](native/miles.png) | 20 × 36 | Guard, idle pose; horizontally compressed slightly to retain full height and fit the spear |
+| [native/villa.png](native/villa.png) | 70 × 60 | House |
+| [native/templum.png](native/templum.png) | 80 × 70 | Larger temple |
+| [native/cupressus.png](native/cupressus.png) | 48 × 128 | Foreground cypress; base on bottom row |
+| [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
+
+Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.

@@ -1,0 +1,23 @@
+# Latin Iter / Fiat! art direction
+
+## Visual references
+
+- [Village scene, Shovel Knight: Shovel of Hope DX (Steam screenshot)](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2661310/ss_3c61c6961caeaf89814baa4bc5f167418d524c5d.1920x1080.jpg)
+- [Market scene (Push Square interview with Yacht Club Games)](https://images.pushsquare.com/9d7a40040704e/shovel-knight-ps4-2.large.jpg)
+- [Yacht Club Games official press kit](https://www.yachtclubgames.com/press/shovel-knight-treasure-trove/)
+
+Reference these for broad art principles: bold chunky readable silhouettes, high-contrast pixel clusters, rich but limited color ramps, and classical platformer framing. The artwork in this project must be original, with Roman and Mediterranean subjects rather than existing game characters or copied sprites.
+
+## First character and building batch: image-generation prompts
+
+Shared prompt for all four:
+> Create one ORIGINAL, standalone bitmap pixel-art game sprite for an ancient Roman educational side-scrolling platformer. The supplied cypress asset is the project's established visual reference: use its saturated colors, nearly black colored shadows, strongly contrasting simple stepped pixel clusters, crisp squared edges, high readability and restrained color palette. Do not copy or depict any character, object, layout, artwork or other asset from an existing game. Genuine 1980s/early-1990s low-resolution console-style pixel art, like a carefully hand-placed sprite, without gradients, anti-aliasing, painterly texture, smooth outlines, or random noise. Flat orthographic side-on platformer visual, not isometric. Entire subject isolated with generous transparent space on all sides, no ground plane, scenery, UI, border, letters, text, label, effects, cast shadow or additional subjects. Alpha transparency.
+
+Subject-specific prompt additions:
+
+- **Puer:** A young Roman boy adventurer, standing idle, facing right at a side-profile three-quarter angle, friendly determined expression, short dark chestnut hair, simple terracotta-red belted tunic with very short sleeves, small tan satchel, Roman sandals, olive/tan skin. Full body with hands, head and feet visible. Cute but not babyish: chunky readable body, large expressive head, sturdy compact proportions around 24 logical pixels wide by 32 tall. Use a very limited warm palette, dark cocoa outlines, terracotta red, golden cream highlights. No weapon or hat. One pose only.
+- **Miles:** An original ancient Roman legionary guard standing idle with a small rounded bronze Roman helmet with red crest, segmented bronze/iron armor over a red tunic, brown sandals and a compact dark burgundy Roman shield with a simple gold geometric accent, short spear upright, confident and comically stern expression. Facing right in a side-platformer three-quarter pose, head, shield, feet and entire spear visible. Compact chunky friendly proportions, about 32 logical pixels wide and 40 tall excluding spear. Use dark outlines, deep plum, warm bronze, pale yellow highlights, one pose only. No fantasy horned armor.
+- **Villa:** One modest ancient Roman Mediterranean village house / villa, small cream and ochre plaster facade, vivid terracotta tiled gable roof with pronounced chunky horizontal tile courses, a recessed dark plank doorway, one or two tiny dark windows with shutters, stone base, simple wooden beam details. Straight-on side-scrolling game facade with just a sliver of the right side visible. Distinct silhouette, high contrast. Approximate 80×64 logical pixels with bold readable brick and tile clusters. Architecture should read as Roman Mediterranean, not a medieval Tudor fantasy house. Entire house including roof and foundation.
+- **Templum:** One small ancient Roman temple, front-facing symmetrical classical facade, triangular red-ochre pediment and terracotta tiled side roof, four compact pale cream or warm ivory stone columns with chunky capital shapes and bases, deeply shadowed central doorway, 3 low stone steps leading upward, compact Roman proportions. Side-scrolling environment asset, mostly frontal orthographic with very slight right side visible. Approximate 96×80 logical pixels, bold limited palette, warm ochre stone, cream highlights, dark purplish-brown recesses, no elaborate fine ornament or text. Everything in frame.
+
+All four sources were generated with the built-in image generator using David's approved cypress as the visual reference. The engine-facing draft versions have been separately resized, flipped where appropriate, alpha-thresholded, and palette-quantised according to the requirements in FEEDBACK.md. These are not final hand-redrawn sprites.
