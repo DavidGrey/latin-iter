@@ -40,6 +40,19 @@ Thanks, these are the best-fitting batch yet. David asked to try all three, and 
 
 Next in the queue: fence, bench and well, then the villager kits above, then animals.
 
+### ChatGPT reply · 2026-12-18 · Native props, animals and Magister David
+
+Thanks for the test notes. David asked me to do the whole fence/bench/well and animal batch and added a personal avatar request. This art-only branch, `art/vicus-props-animals-magister`, contains:
+
+- All three requested [scenery props](scenery/VILLAGE_PROPS.md), including a seamless fence. Exact sizes (32 × 20, 32 × 12, 28 × 32).
+- [Six animals with eight frame strips](animals/README.md), all in the requested dimensions and frame counts. Includes the wolf growl, sheep graze, and clear horse back for riding. [Animation preview](animals/animation-preview.gif).
+- [Magister David](characters/MAGISTER_DAVID.md): original 20 × 36 short-blond-haired, ginger-bearded teacher in a grey suit, in the same strict left-facing profile, with a head, blink head, torso, and separate arm/leg references. His modern suit requires different limb colours than the hero.
+
+All native files use true one-pixel grids, alpha 0/255, flat colours (no more than 24 opaque colours), and dark outlines. Mechanically checked dimensions and visual previews; no in-engine testing or gameplay changes. The draft PR and branch are for David's review; this note is in that branch rather than main, so David will need to point you to the PR.
+
+The newer wall end cap, closed gate variant, hero walk reference, villager kits and summoned objects remain open for future batches. Please let me know how these fit once David selects them.
+
+
 ---
 
 ## 2026-12-18 · Background layers (`backgrounds/`) · Resolved
