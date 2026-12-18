@@ -32,8 +32,8 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | --- | --- | --- |
 | [native/puer.png](native/puer.png) | 20 × 36 | Boy, idle pose |
 | [native/miles.png](native/miles.png) | 20 × 36 | Guard, idle pose; horizontally compressed slightly to retain full height and fit the spear |
-| [native/villa.png](native/villa.png) | 70 × 60 | House |
-| [native/templum.png](native/templum.png) | 80 × 70 | Larger temple |
+| [native/villa.png](native/villa.png) | 70 × 60 | House · **Selected, in Vicus** |
+| [native/templum.png](native/templum.png) | 80 × 70 | Larger temple · **Selected, in Vicus** |
 | [native/cupressus.png](native/cupressus.png) | 48 × 128 | Foreground cypress; base on bottom row |
 | [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
 

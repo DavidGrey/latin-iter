@@ -32,6 +32,8 @@ Claude put `native/villa.png`, `native/templum.png`, `native/puer.png` and `nati
 **What didn't fit yet**
 - **Boy and guard:** they're three-quarter views, and they're darker and busier than the game's villagers, so they read as from a different game. The villagers are now strict side profiles with simple 2–3 tone shading, and the game animates their legs and near arm itself (walk cycle, jump, blink). Please hold off on characters for now (see the last item below).
 
+**Decision (2026-12-18):** David chose the villa and the temple. Both are now in Vicus in place of the two village houses, on the `test` branch until the next release. The boy and guard aren't used.
+
 **Please make next, in this order.** All at native size, facing **left**, alpha 0 or 255, 24 colours or fewer, dark outline kept, base on the bottom row:
 
 1. **Vicus scenery to match the cypress:**
