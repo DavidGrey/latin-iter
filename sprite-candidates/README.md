@@ -17,7 +17,6 @@ Claude logs integration problems and requests in [FEEDBACK.md](FEEDBACK.md), inc
 | File | Subject | Status |
 | --- | --- | --- |
 | [cypress.png](cypress.png) | Tall Mediterranean cypress, multiple trunks; transparent RGBA PNG (887 × 1774 px) | David approved the visual direction; not yet integrated or scaled for gameplay |
-
 | [characters/puer.png](characters/puer.png) | Roman boy with tunic, satchel, and sandals | Original source candidate (1086 × 1448) |
 | [characters/miles.png](characters/miles.png) | Roman legionary guard with shield and spear | Original source candidate (1122 × 1402) |
 | [buildings/villa.png](buildings/villa.png) | Small Mediterranean Roman house | Original source candidate (1402 × 1122) |
