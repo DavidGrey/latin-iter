@@ -1182,7 +1182,12 @@ function hiGround(L,S,t,c){const x0=Math.max(0,c*2-2),x1=Math.min(1112,c*2+388);
   for(let gx=Math.floor(x0/14);gx<=Math.floor(x1/14);gx++)for(let gyc=0;gyc<5;gyc++){if(hh(gx,gyc+100)>.16)continue;const X=gx*14+Math.floor(hh(gx,gyc+200)*10),wx=X/2;if(wx>=556)continue;const g=qG(L,wx),g2=qG(L,wx+2);if(g==null||g2==null)continue;
     const Y=Math.round(Math.max(g,g2)*2)+14+gyc*9+Math.floor(hh(gx,gyc+300)*5);if(Y>212)continue;const big=hh(gx,gyc+400)<.3;
     R(VP.dX,X,Y,big?6:4,big?4:3);R(VP.dL,X,Y,big?5:3,1);R(VP.dD,X+1,Y+1,big?4:2,big?2:1)}}
+/* ?cypress: preview ChatGPT's cypress (converted to the game grid) in Vicus without changing the level */
+const CYP=/[?&]cypress/.test(location.search)?{big:new Image(),gpt:new Image(),gptMid:new Image()}:null;
+if(CYP){CYP.big.src='../sprite-candidates/converted/cupressus-66x175.png';CYP.gpt.src='../sprite-candidates/native/cupressus.png';CYP.gptMid.src='../sprite-candidates/native/cupressus_mid.png'}
+function hiCypress(img,x,ground){if(img.complete&&img.naturalWidth)G.drawImage(img,Math.round(x*2-img.naturalWidth/2),ground*2+2-img.naturalHeight)}
 function hiBG(S,t){const L=VICUS,c=Math.round(S.cam||0);HI(()=>{
+  if(CYP){hiCypress(CYP.gptMid,16,78);hiCypress(CYP.gpt,226,88);hiCypress(CYP.big,372,88)}
   hiPine(44,78,40,9);hiPine(118,84,52,7);
   hiFence(256,306,88);
   hiHouse(420,58,36,30,0);hiHouse(514,60,28,28,1);
