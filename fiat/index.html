@@ -95,6 +95,23 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .coinline{display:grid;gap:2px;margin:8px 0;font-size:17px}
 .coinline span b{color:var(--gold)}
 .stars{font-size:30px;color:var(--gold);letter-spacing:4px}
+#toasts{position:fixed;top:10px;right:10px;z-index:50;display:grid;gap:8px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
+.toast{display:flex;gap:10px;align-items:center;background:var(--red2);border:2px solid var(--gold);border-radius:8px;padding:6px 10px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:tin .35s ease-out;transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateX(40px)}
+.toast>img{width:52px;height:38px;image-rendering:pixelated;object-fit:contain;flex:none}
+.toast b{display:block;color:var(--gold);font-size:17px;line-height:1.15}.toast span{font-size:14px;line-height:1.2}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}}
+.medal{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#ffe9a0,var(--gold) 55%,#b8862a);border:3px solid #7d5a12;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.medal i{font:900 15px/1 Cinzel,serif;font-style:normal;color:#5a3d06;letter-spacing:-.5px}
+.medal img{width:34px;height:26px;image-rendering:pixelated;object-fit:contain}
+.medal.off{filter:grayscale(1) brightness(.55)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.bc{display:flex;gap:10px;align-items:center;background:var(--red3);border-radius:8px;padding:8px 10px}
+.bc b{display:block;color:var(--gold);font-weight:600}.bc span{font-size:14px;color:var(--mute)}.bc.off b{color:rgba(247,234,208,.5)}
+.wc .buy{min-height:30px;margin-top:4px;padding:2px 10px;font-size:15px}
+.cw{display:block;font-size:13px;color:var(--gold)}
+details.how{margin-top:16px}details.how summary{cursor:pointer;font:700 19px Cinzel,serif;color:var(--gold)}
+#chalchip b{color:var(--gold)}
 @media(min-width:900px){
   main{max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px}
   .screen{flex:0 1 auto;width:min(calc(100vw - 480px),calc((100dvh - 80px)*16/9 + 12px))}
@@ -115,11 +132,13 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 <body>
 <header>
   <div><h1>Fiat!</h1><p>Spell a Latin noun. Watch it appear.</p></div>
-  <div class="stats"><span>Denarii <b id="coins">0</b></span><span class="ltr">Litterae <b id="lcount">0</b></span></div>
+  <div class="stats"><span id="chalchip" hidden>Provocatio <b id="chaln">0</b></span><span>Denarii <b id="coins">0</b></span><span class="ltr">Litterae <b id="lcount">0</b></span></div>
   <nav class="nav">
     <button id="bMap">Tabula <small>scenes</small></button>
     <button id="bShop" class="ltr">Taberna <small>buy letters</small></button>
     <button id="bBook">Liber <small>your words</small></button>
+    <button id="bBadge">Insignia <small>badges</small></button>
+    <button id="bMenu">Domus <small>menu</small></button>
   </nav>
 </header>
 <main>
@@ -144,6 +163,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
   </div>
   <p class="keys">Walk with the arrow keys &#8592; &#8594;, jump or climb with &#8593;, pick things up, put them down or hop on a horse with Space (on a tablet, use the buttons in the scene). Type or tap letters to spell a Latin noun, then press Dic! (Enter). Every scene has many solutions and one secret.</p>
 </main>
+<div id="toasts" aria-live="polite"></div>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
 <script>
 {
@@ -169,7 +189,7 @@ function comp(parts,w,h){const c=document.createElement('canvas');c.width=w;c.he
 const PERSON=["..........","..........","..HHHHHH..",".HHHHHHHH.",".HHsssssH.",".Hsksskss.",".sssssssS.","..ssSSss..","...ssss...",".TTTTTTTT.","sTTTTTTTTs","sTTTTTTTTs","s.yyyyyy.s","..TTTTTT..","..TttttT..","...ss.ss..","...ss.ss..","..bbb.bbb."];
 function person(T,t,Hc,m={}){
   const r=PERSON.slice();
-  if(m.beard){r[6]='.sHsssHsS.';r[7]='..HHHHHH..';r[8]='...HHHH...'}
+  if(m.beard){r[6]='.HsssSssH.';r[7]='..HHHHHH..';r[8]='...HHHH...'}
   if(m.long){r[4]='.HHsssssHH';r[5]='HHsksskssH';r[6]='HsssssssSH';r[7]='H.ssSSss.H';r[8]='H..ssss..H'}
   if(m.dress){r[13]='.TTTTTTTT.';r[14]='.TttttttT.';r[15]='.TTTTTTTT.';r[16]='..ss..ss..'}
   if(m.helmet){r[0]='....rr....';r[1]='...rrrr...';r[2]='..gggggg..';r[3]='.gggggggg.';r[4]='.gGsssssG.'}
@@ -1230,7 +1250,7 @@ if(FREE)document.body.classList.add('free');
 const VAL={a:1,e:1,i:1,o:1,u:1,s:1,t:1,r:1,n:1,m:1,c:2,l:2,d:2,p:2,b:3,g:3,f:3,h:3,v:3,q:8,x:8};
 const START={a:5,e:4,i:4,o:2,u:3,s:4,t:2,r:3,n:2,m:2,l:2,c:1,d:1,p:1,g:1,b:1};
 let st;
-function fresh(){return {coins:20,rack:Object.assign({},START),used:{},solved:{},seen:0}}
+function fresh(){return {coins:20,rack:Object.assign({},START),used:{},solved:{},seen:0,bought:{},badges:{},chal:{on:0,used:{},won:{}},deaths:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rack){st=Object.assign(fresh(),s);return}}catch(e){}st=fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const total=()=>Object.values(st.rack).reduce((a,b)=>a+b,0);
@@ -1317,9 +1337,9 @@ function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking
   let tx=null,ty=null;if(e){const w=ew(e),fw=e.x+w+2,bk=e.x-HW-2;for(const x of h.flip?[bk,fw]:[fw,bk]){if(x<0||x>W-HW)continue;const f=surf(x+HW/2);if(f!=null&&f>=h.y){tx=x;ty=f;break}}}
   if(tx==null){S.air=1;S.vy=-1.6;sfx('jump');return}
   sfx('jump');runTrig({run:async A=>{await A.hop('hero',tx,ty,320);S.air=0;S.vy=0;setFb(`You hop off the <b>${e.noun||'horse'}</b>. Press Space next to it to get back on.`,'ok')}})}
-async function mountOn(A,id,spd){id=A.id(id);const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
+async function mountOn(A,id,spd){id=A.id(id);award('eques');const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
-  if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
+  if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();st.deaths=(st.deaths||0)+1;save();if(st.deaths>=10)award('fortis');
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
   sfx('die');setFb(msg,'no');
   try{await fn(A,h);await A.wait(700)}catch(e){if(e==='abort')return}
@@ -1433,11 +1453,50 @@ const rackEl=$('#rack'),lineEl=$('#line'),fbEl=$('#fb'),modal=$('#modal'),mbody=
 let cardT;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setFb(h,cls=''){fbEl.innerHTML=h;fbEl.className=cls}
+const BADGES=[
+ ['primum','I','Primum Verbum','Summon your first noun.'],
+ ['decem','X','Decem Verba','Summon 10 different nouns.'],
+ ['xxv','XXV','Viginti Quinque','Summon 25 different nouns.'],
+ ['l','L','Lexicographus','Summon 50 different nouns.'],
+ ['omnia','@liber','Omnia Verba','Summon every noun in the Liber.'],
+ ['bestiae','@leo','Bestiarius','Summon every animal.'],
+ ['vict','★','Prima Victoria','Win your first scene.'],
+ ['uno','@vox','Uno Verbo','Win a scene with just one summon.'],
+ ['sine','0','Sine Verbo','Reach the wreath without summoning anything.'],
+ ['viatua','?','Via Tua','Win your own way — not one of the planned solutions.'],
+ ['secretum','@clavis','Secretum','Find a scene’s secret.'],
+ ['arcana','@lucerna','Arcana','Find five secrets.'],
+ ['ter','III','Ter','Win one scene three different ways.'],
+ ['stellae','★★★','Tres Stellae','Get all three stars on a scene.'],
+ ['imperator','@rex','Imperator','Get three stars on every scene.'],
+ ['pax','@avis','Pax','Win a scene without swords or soldiers.'],
+ ['plurale','@milites','Plurale','Win a scene with a plural noun, like milites.'],
+ ['turba','VI','Turba','Have six summoned things in a scene at once.'],
+ ['eques','@equus','Eques','Ride a horse or a chariot.'],
+ ['gramm','@epistula','Grammaticus','Fix an accusative: summon the nominative after the game corrects you.'],
+ ['emptor','@pecunia','Emptor','Buy a word in the Liber.'],
+ ['fortis','↺','Iterum Iterumque','Get caught ten times. Never give up!'],
+ ['prov','@gladius','Provocator','Win a scene in Provocatio mode.'],
+ ['victor','#corona','Victor','Win every scene in Provocatio mode.']];
+const BADGE=Object.fromEntries(BADGES.map(b=>[b[0],b]));
+const SPRURL={};
+function sprURL(k){if(SPRURL[k])return SPRURL[k];const s=SPR[k],c=document.createElement('canvas'),q=Math.max(1,Math.floor(40/Math.max(s.width,s.height)));c.width=s.width*q;c.height=s.height*q;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,c.width,c.height);return SPRURL[k]=c.toDataURL()}
+function medal(b,off){const ic=b[1];const inner=ic[0]==='@'?`<img alt="" src="${NB[ic.slice(1)].spr?sprURL(NB[ic.slice(1)].spr):icon(NB[ic.slice(1)])}">`:ic[0]==='#'?`<img alt="" src="${sprURL(ic.slice(1))}">`:`<i>${ic}</i>`;return `<div class="medal${off?' off':''}" aria-hidden="true">${inner}</div>`}
+function toast(left,title,sub,ms=3600){const box=$('#toasts');while(box.children.length>=4)box.firstChild.remove();
+  const el=document.createElement('div');el.className='toast';el.innerHTML=`${left}<div><b>${title}</b><span>${sub}</span></div>`;box.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450)},ms)}
+function award(id){if(st.badges[id]||!BADGE[id])return;const b=BADGE[id];st.badges[id]=Date.now();st.coins+=5;save();stats();
+  const now=performance.now(),at=Math.max(now+250,toastAt+700);toastAt=at;
+  setTimeout(()=>{toast(medal(b),`Insigne! ${b[2]}`,`${b[3]} <b style="display:inline">+5</b>`,4200);sfx('coin')},at-now)}
+let toastAt=0;
+function wordBadges(){const n=Object.keys(st.used).filter(k=>NB[k]).length;if(n>=1)award('primum');if(n>=10)award('decem');if(n>=25)award('xxv');if(n>=50)award('l');
+  const ks=Object.keys(NB);if(ks.every(k=>st.used[k]))award('omnia');if(ks.filter(k=>NB[k].cat==='a').every(k=>st.used[k]))award('bestiae')}
+const WEAPONS=['gladius','miles','milites'],PLURAL=['milites','fabri'],PRICE=10;
 function showCard(a,b,ms=1800){card.innerHTML=`<b>${a}</b><span>${b}</span>`;card.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>card.classList.remove('on'),ms)}
 const sc=()=>SCENES[si];
 function starsOf(id){const s=SCENES.find(x=>x.id===id),sol=st.solved[id]||[];return (sol.length>0?1:0)+(sol.length>1?1:0)+(sol.includes(s.secret)?1:0)}
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-function stats(){$('#coins').textContent=st.coins;$('#lcount').textContent=total();$('#where').innerHTML=`<b>${sc().la}</b> — ${sc().en}`;$('#hstars').textContent=starStr(starsOf(sc().id))}
+function stats(){$('#chalchip').hidden=!st.chal.on;$('#chaln').textContent=`${Object.keys(st.chal.won).length}/${SCENES.length}`;$('#coins').textContent=st.coins;$('#lcount').textContent=total();$('#where').innerHTML=`<b>${sc().la}</b> — ${sc().en}`;$('#hstars').textContent=starStr(starsOf(sc().id))}
 const inLine=ch=>line.filter(c=>c===ch).length;
 function render(){
   rackEl.classList.toggle('kb',FREE);
@@ -1484,7 +1543,7 @@ function spawnEnt(n){
   /* nudge it aside if earlier summons are standing on the spawn point */
   if(n.fly==null&&n.cat!=='l'){const g=sc().ground,busyAt=x=>summons().some(o=>o.e.vis&&Math.abs(o.e.x+ew(o.e)/2-(x+e.w/2))<e.w/2+ew(o.e)/2-3&&Math.abs(o.e.y+o.e.h-(g+2))<6);
     if(busyAt(e.x))for(const d of [10,-10,20,-20,30,-30]){const nx=e.x+d,f=floorAt(nx+e.w/2);if(nx>=0&&nx+e.w<=W&&f!=null&&Math.abs(f+HH-g)<3&&!busyAt(nx)){e.x=nx;break}}}
-  const id='o'+(++S.on);S.ents[id]=e;S.last=id;e.oid=id;
+  const id='o'+(++S.on);S.ents[id]=e;S.last=id;e.oid=id;if(summons().filter(o=>o.e.vis).length>=6)award('turba');
   /* too many? the oldest free one poofs */
   const free=summons().filter(o=>o.e.vis&&o.id!==id&&!pinned(o.id));if(summons().filter(o=>o.e.vis).length>MAXOBJ&&free.length){const o=free[0].e;burst(o.x+ew(o)/2,o.y+8,'w',10);o.vis=0}
   burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');
@@ -1498,16 +1557,19 @@ async function summon(){
   const n=NB[w];
   if(!n){
     let m;
-    if(ACC[w])m=`<b>${w}</b> is the accusative! To summon it, use the nominative: <b>${ACC[w]}</b>.`;
+    if(ACC[w]){m=`<b>${w}</b> is the accusative! To summon it, use the nominative: <b>${ACC[w]}</b>.`;S.accFix=ACC[w]}
     else if(OTHER[w])m=`<b>${w}</b> means “${OTHER[w][0]}” — that’s ${OTHER[w][1]}. Only nouns can be summoned.`;
     else{const nb=near(w);m=nb?`<b>${w}</b>? Almost! Did you mean <b>${nb}</b>?`:`<b>${esc(w)}</b> isn’t a noun we know. Check the spelling.`}
     sfx('no');lineEl.classList.remove('no');void lineEl.offsetWidth;lineEl.classList.add('no');setFb(m,'no');return;
   }
+  if(st.chal.on&&st.chal.used[w]&&st.chal.used[w]!==sc().id&&!S.cleared){const u=SCENES.find(x=>x.id===st.chal.used[w]);
+    sfx('no');lineEl.classList.remove('no');void lineEl.offsetWidth;lineEl.classList.add('no');setFb(`<b>Provocatio!</b> You already won <b>${u?u.la:'a scene'}</b> with <b>${w}</b>. No repeats — find a new word!`,'no');return}
+  if(S.accFix===w)award('gramm');S.accFix=null;
   if(!FREE)for(const ch of line)st.rack[ch]--;
   (S.said||(S.said=[])).includes(w)||S.said.push(w);
   line=[];busy=true;
   let bonus='';
-  if(!st.used[w]){st.used[w]=1;st.coins+=8;bonus=` <b>Novum verbum! +8</b>`;sfx('coin')}
+  if(!st.used[w]){st.used[w]=1;st.coins+=8;bonus=` <b>Novum verbum! +8</b>`;sfx('coin');toast(`<img alt="" src="${icon(n)}">`,'Novum verbum! +8',`<b style="display:inline">${n.la}</b> — ${n.en}`);wordBadges()}
   save();render();
   setFb(`${art(n)} <b>${n.la}</b> — “${n.en}”.${bonus}`,'ok');
   const my=tok;let A=api(my);
@@ -1561,7 +1623,24 @@ async function finish(){
   const lines=[];let earned=0;
   if(!sol.includes(w)){sol.push(w);earned+=15;lines.push([own?'Your own way':'New solution',15]);if(w===s.secret){earned+=10;lines.push(['Secretum! You found the secret',10])}}
   else{earned+=3;lines.push(['Solved again',3])}
+  const said=S.said||[];let chalNote='';
+  if(st.chal.on&&!st.chal.won[s.id]){st.chal.won[s.id]=w;const gone=own?said:[w];gone.forEach(x=>st.chal.used[x]=s.id);earned+=10;lines.push(['Provocatio',10]);
+    chalNote=`<p><b>Provocatio:</b> ${Object.keys(st.chal.won).length} of ${SCENES.length} scenes won.${gone.length?` Used up: <b>${gone.join(', ')}</b>.`:''}</p>`}
   st.coins+=earned;save();render();
+  award('vict');
+  if(w===s.secret)award('secretum');
+  if(SCENES.filter(x=>(st.solved[x.id]||[]).includes(x.secret)).length>=5)award('arcana');
+  if(sol.length>=3)award('ter');
+  if(starsOf(s.id)===3)award('stellae');
+  if(SCENES.every(x=>starsOf(x.id)===3))award('imperator');
+  if(own)award('viatua');
+  if(own&&!said.length)award('sine');
+  if(!own&&said.length===1)award('uno');
+  if(!said.some(x=>WEAPONS.includes(x)))award('pax');
+  if(!own&&PLURAL.includes(w))award('plurale');
+  if(st.chal.on&&st.chal.won[s.id])award('prov');
+  if(SCENES.every(x=>st.chal.won[x.id]))award('victor');
+  window._chalNote=chalNote;
   setFb(own?'You got the golden wreath — your own way!':fill(rule[2],noun),'ok');
   await A.wait(900);
   reward(w,lines,own?(S.said||[]):null);
@@ -1572,7 +1651,7 @@ function openModal(html){mbody.innerHTML=html;modal.hidden=false;const f=mbody.q
 function closeModal(){modal.hidden=true}
 $('#mx').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-function wordCard(la,off,tag){const n=NB[la];return `<div class="wc${off?' off':''}"><img alt="" src="${icon(n,off)}"><b>${off?'?':la}</b><span>${n.en}</span>${tag?`<span class="tag">${tag}</span>`:''}</div>`}
+function wordCard(la,off,tag,extra=''){const n=NB[la];return `<div class="wc${off?' off':''}"><img alt="" src="${icon(n,off)}"><b>${off?'?':la}</b><span>${n.en}</span>${tag?`<span class="tag">${tag}</span>`:''}${extra}</div>`}
 const OWN='*';
 function reward(w,lines,said){
   const s=sc(),sol=st.solved[s.id];
@@ -1582,12 +1661,12 @@ function reward(w,lines,said){
   <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
   <p>★ solve it · ★★ solve it two different ways · ★★★ find the secret</p>
   <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
-  ${found?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
+  ${window._chalNote||''}${found?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
   <div class="row"><button class="btn go" data-act="again">Iterum <small>find another way</small></button>${si<SCENES.length-1?`<button class="btn go" data-act="next">Perge <small>next scene</small></button>`:''}<button class="btn" data-act="map">Tabula <small>all scenes</small></button>${FREE?'':`<button class="btn" data-act="shop">Taberna <small>buy letters</small></button>`}</div>`);
 }
 function showMap(){
-  openModal(`<h2 id="mh">Tabula</h2><p>Pick a scene. Each one has many solutions and one secret.</p>
-  <div class="grid" style="margin-top:10px">${SCENES.map((s,i)=>`<button class="sc" data-scene="${i}"><img alt="" src="${thumb(i)}"><b>${s.la}</b><span>${s.en}</span><em aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</em></button>`).join('')}</div>
+  openModal(`<h2 id="mh">Tabula</h2><p>Pick a scene. Each one has many solutions and one secret.${st.chal.on?` <b>Provocatio</b> is on: ${Object.keys(st.chal.won).length} of ${SCENES.length} won.`:''}</p>
+  <div class="grid" style="margin-top:10px">${SCENES.map((s,i)=>`<button class="sc" data-scene="${i}"><img alt="" src="${thumb(i)}"><b>${s.la}</b><span>${s.en}</span><em aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</em>${st.chal.on&&st.chal.won[s.id]?`<span class="cw">Provocatio ✓ ${st.chal.won[s.id]==='*'?'your own way':st.chal.won[s.id]}</span>`:''}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="reset">Start over <small>${FREE?'wipe stars &amp; coins':'wipe letters &amp; stars'}</small></button></div>`);
 }
 function showShop(){
@@ -1596,36 +1675,72 @@ function showShop(){
   <div class="shop" style="margin-top:10px">${L.map(k=>`<button data-buy="${k}" ${st.coins<VAL[k]?'disabled':''}><b>${k}</b><span>${VAL[k]} denar${VAL[k]>1?'ii':'ius'}</span><span>have ${st.rack[k]||0}</span></button>`).join('')}</div>
   <div class="row"><button class="btn go" data-act="bag" ${st.coins<5?'disabled':''}>Saccus <small>6 random letters for 5</small></button>${solvedNow?'':`<button class="btn" data-act="close">Back to the scene</button>`}</div>`);
 }
-function showBook(){
-  const ks=Object.keys(NB);const got=ks.filter(k=>st.used[k]).length;
+function bookCard(k){
+  if(st.used[k])return wordCard(k,false,'');
+  if(st.bought[k])return wordCard(k,false,'bought — summon it!');
+  return wordCard(k,true,NB[k].isNew?'new word':'',`<button class="btn buy" data-eme="${k}" ${st.coins<PRICE?'disabled':''}>Eme <small>buy · ${PRICE}</small></button>`);
+}
+function showBook(keep){
+  const ks=Object.keys(NB);const got=ks.filter(k=>st.used[k]).length;const y=keep?$('.mbox').scrollTop:0;
   openModal(`<h2 id="mh">Liber Verborum</h2><p>You have summoned <b>${got}</b> of ${ks.length} nouns. Grey ones are still waiting — the English is your clue.</p>
-  ${CAT_ORDER.map(([c,la,en])=>`<h3>${la} <small>(${en})</small></h3><div class="grid">${ks.filter(k=>NB[k].cat===c).sort().map(k=>wordCard(k,!st.used[k],NB[k].isNew&&!st.used[k]?'new word':'')).join('')}</div>`).join('')}`);
+  <p>Stuck? <b>Buy</b> a word for ${PRICE} denarii to see its Latin. You have <b>${st.coins}</b> denarii.</p>
+  ${CAT_ORDER.map(([c,la,en])=>`<h3>${la} <small>(${en})</small></h3><div class="grid">${ks.filter(k=>NB[k].cat===c).sort().map(bookCard).join('')}</div>`).join('')}`);
+  if(keep)$('.mbox').scrollTop=y;
+}
+function showBadges(){
+  const n=BADGES.filter(b=>st.badges[b[0]]).length;
+  openModal(`<h2 id="mh">Insignia</h2><p>You have earned <b>${n}</b> of ${BADGES.length} badges. Each new badge is worth 5 denarii.</p>
+  <div class="bgrid">${BADGES.map(b=>{const on=st.badges[b[0]];return `<div class="bc${on?'':' off'}">${medal(b,!on)}<div><b>${b[2]}</b><span>${b[3]}</span></div></div>`}).join('')}</div>
+  <div class="row"><button class="btn" data-act="menu">Domus <small>menu</small></button></div>`);
+}
+function showChal(){
+  const won=Object.keys(st.chal.won).length,used=Object.keys(st.chal.used).sort();
+  openModal(`<h2 id="mh">Provocatio</h2><p class="big">The challenge: <b>no repeats</b>.</p>
+  <p>Every noun can win only <b>one</b> scene. Once a word helps you win, it’s used up for the rest of the challenge, so every scene needs a new idea. Wrong guesses don’t use anything up.</p>
+  <p>Each scene you win in Provocatio earns an extra <b>10 denarii</b>.</p>
+  <p>Progress: <b>${won}</b> of ${SCENES.length} scenes.${used.length?` Words used up: <b>${used.join(', ')}</b>.`:''}</p>
+  <div class="row"><button class="btn go" data-act="chalgo">${won?'Perge':'Incipe'} <small>${won?'continue':'start'} the challenge</small></button>${won?`<button class="btn" data-act="chalnew">Novum <small>start a fresh run</small></button>`:''}<button class="btn" data-act="menu">Domus <small>menu</small></button></div>`);
 }
 function intro(){
+  const nb=BADGES.filter(b=>st.badges[b[0]]).length;
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
+  <div class="row"><button class="btn go" data-act="start">Incipe! <small>${st.chal.on?'normal mode':'play'}</small></button>
+  <button class="btn${st.chal.on?' go':''}" data-act="chal">Provocatio <small>challenge: no repeats</small></button></div>
+  <div class="row"><button class="btn" data-act="map">Tabula <small>scenes</small></button><button class="btn" data-act="book">Liber <small>your words</small></button><button class="btn" data-act="badges">Insignia <small>${nb} of ${BADGES.length} badges</small></button></div>
+  <details class="how"${st.seen?'':' open'}><summary>How to play</summary>
   <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up, put them down, or hop on and off a horse (or the buttons in the scene on a tablet).</p>
   <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;. Summon as many things as you like: they all stay in the scene.</p>
   <p>Careful! Walk up to the wolf without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A hungry wolf? Try a <b>canis</b>… or something tasty… or something scary.</p>
   ${FREE?`<p>You earn <b>denarii</b> by solving scenes and by summoning nouns you’ve never used before. Extra hints cost denarii.</p>`:`<p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>`}
-  <div class="row"><button class="btn go" data-act="start">Incipe! <small>begin</small></button></div>`);
+  </details>`);
 }
 mbody.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.scene!=null){startScene(+b.dataset.scene);return}
+  if(b.dataset.eme){const k=b.dataset.eme;if(st.coins>=PRICE&&!st.bought[k]){st.coins-=PRICE;st.bought[k]=1;save();sfx('coin');render();award('emptor');toast(`<img alt="" src="${icon(NB[k])}">`,'Verbum emptum!',`<b style="display:inline">${k}</b> — ${NB[k].en}. Try summoning it!`);showBook(1)}return}
   if(b.dataset.buy){const k=b.dataset.buy;if(st.coins>=VAL[k]){st.coins-=VAL[k];st.rack[k]=(st.rack[k]||0)+1;save();sfx('coin');render();showShop()}return}
   const a=b.dataset.act;
   if(a==='again')startScene(si);
   else if(a==='next')startScene(si+1);
   else if(a==='map')showMap();
   else if(a==='shop')showShop();
-  else if(a==='close'||a==='start'){closeModal();if(a==='start'){st.seen=1;save()}}
+  else if(a==='start'){st.seen=1;if(st.chal.on){st.chal.on=0;save();startScene(si)}else{save();closeModal()}render()}
+  else if(a==='close')closeModal();
+  else if(a==='menu')intro();
+  else if(a==='book')showBook();
+  else if(a==='badges')showBadges();
+  else if(a==='chal')showChal();
+  else if(a==='chalgo'){st.seen=1;const was=st.chal.on;st.chal.on=1;save();const i=SCENES.findIndex(x=>!st.chal.won[x.id]);startScene(was?si:(i<0?0:i));render()}
+  else if(a==='chalnew'){if(b.dataset.sure){st.chal={on:1,used:{},won:{}};st.seen=1;save();startScene(0);render()}else{b.dataset.sure=1;b.innerHTML='Are you sure? <small>tap again to wipe challenge progress</small>'}}
   else if(a==='bag'&&st.coins>=5){st.coins-=5;const bag='aaaeeeiiiouuusssttrrnnmmlcdpbgvf';for(let i=0;i<6;i++){const c=bag[Math.floor(Math.random()*bag.length)];st.rack[c]=(st.rack[c]||0)+1}save();sfx('coin');render();showShop()}
   else if(a==='reset'){if(b.dataset.sure){st=fresh();st.seen=1;save();startScene(0)}else{b.dataset.sure=1;b.innerHTML='Are you sure? <small>tap again to wipe everything</small>'}}
 });
 $('#bMap').addEventListener('click',showMap);
 $('#bShop').addEventListener('click',showShop);
-$('#bBook').addEventListener('click',showBook);
+$('#bBook').addEventListener('click',()=>showBook());
+$('#bBadge').addEventListener('click',showBadges);
+$('#bMenu').addEventListener('click',intro);
 $('#say').addEventListener('click',summon);
 $('#rst').addEventListener('click',()=>{if(!modal.hidden)return;sfx('back');startScene(si)});
 $('#clr').addEventListener('click',()=>{line=[];sfx('back');render()});
@@ -1664,7 +1779,7 @@ document.addEventListener('keydown',e=>{
 });
 
 load();
-if(/[?&]test/.test(location.search))window.DIC={start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},act:()=>{actQ=1},canGrab,floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,held:held()&&held().noun,grab:!!S.grabHint,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
+if(/[?&]test/.test(location.search))window.DIC={SPR,PAL,start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},act:()=>{actQ=1},canGrab,floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,held:held()&&held().noun,grab:!!S.grabHint,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
 startScene(0);
 if(!st.seen)intro();
 requestAnimationFrame(frame);
