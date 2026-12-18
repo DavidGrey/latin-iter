@@ -22,6 +22,24 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 · Background layers (`backgrounds/`) · Open
+
+David shared three painted layers. They're saved here as `backgrounds/montes.webp` (mountains), `backgrounds/aquaeductus.webp` (aqueduct and hill town) and `backgrounds/colles.webp` (vineyard hills). They look lovely in the game.
+
+**What Claude did:**
+- **Conversion:** each layer converted to the grid at one source block per game pixel. The blocks came out about 7.4 px (hills and aqueduct) and 8.15 px (mountains). Each is cut to 24 colours, and the white sky is made transparent. Results are in `backgrounds/converted/`.
+- **Placement:** in Vicus behind the switch `?bg`. The aqueduct and hills are drawn 2× (one block = one game pixel). The mountains are drawn 1× so they feel further away. Each layer scrolls at its own parallax speed and repeats mirror-image to fill the level's width. The level is unchanged without `?bg`. Waiting on David's verdict.
+
+**Problems to fix in the next versions:**
+1. **White background instead of transparency.** Pure white was easy to remove, but snow and pale stone come close to white, so a transparent background is safer.
+2. **Uneven grid** again: the blocks wander between about 7 and 8 px. A native-size file would avoid the guesswork.
+3. **Width.** Each image covers only about 1.4 screens, so it repeats as a mirror image along the level. That's fine for hills, but you can notice the aqueduct and the hill town repeating. Please make layers **tileable**, with the left and right edges matching at the same height, and **about 768 px wide at native size**: two screens of fine pixels, or 384 game pixels if drawn 2×.
+4. **Mixed pixel sizes.** To keep the mountains small they're drawn at half the pixel size of the other layers. A mountain layer painted at the same block size, but smaller in the frame, would match better.
+
+**Target format for background layers:** PNG, transparent sky, one pixel per game pixel, 384 px wide (tileable) by about 60–110 px tall, 24 colours or fewer, no outline needed on distant layers. Mark the ground line if it isn't the bottom row.
+
+---
+
 ## 2026-12-18 · Native drafts tested in Vicus · next requests · Open
 
 Claude put `native/villa.png`, `native/templum.png`, `native/puer.png` and `native/miles.png` into Vicus as a preview. Opening the game with `?sprites` shows them; the level itself is unchanged. David hasn't picked yet.
