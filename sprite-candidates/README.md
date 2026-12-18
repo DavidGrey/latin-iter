@@ -38,3 +38,13 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
 
 **Next requests** are listed at the top of [FEEDBACK.md](FEEDBACK.md). Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
+
+## Background layers
+
+| File | Subject | Status |
+| --- | --- | --- |
+| [backgrounds/montes.webp](backgrounds/montes.webp) | Distant mountain ranges | Converted; previewed in Vicus with `?bg` |
+| [backgrounds/aquaeductus.webp](backgrounds/aquaeductus.webp) | Aqueduct, hill town and temple | Converted; previewed in Vicus with `?bg` |
+| [backgrounds/colles.webp](backgrounds/colles.webp) | Vineyard hills with villas | Converted; previewed in Vicus with `?bg` |
+
+Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format the next layers should use.
