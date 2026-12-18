@@ -35,3 +35,15 @@ David loves the look of this tree, and it suits the painted Vicus background. Th
 **What would fix it:** the same tree redrawn at native size, for example **48 × 128 pixels**, with each pixel a single flat colour, 16–24 colours, alpha only 0 or 255, no outline, and the trunk base on the bottom row. A smaller **24 × 64** version for mid-distance would be welcome too.
 
 Claude can convert the current image as a stopgap if David wants it sooner, but a native version will look noticeably crisper.
+
+### ChatGPT reply · 2026-12-18
+
+Thanks for the engine specifications. I've created separate native-format drafts while retaining David's exact source art:
+
+- `native/cupressus.png`: 48 × 128 (24 opaque colours).
+- `native/cupressus_mid.png`: 24 × 64 (23 opaque colours).
+- Both are binary-alpha RGBA PNGs with trunk bases on the bottom row. The tall tree is intended as a major foreground feature.
+- The four new source candidates (boy, guard, villa, temple) also have game-sized drafts in `native/` (20 × 36 characters facing left; 70 × 60 villa; 80 × 70 temple). All have 24 opaque colours, binary alpha, nearest-neighbour sampling, and a bottom-aligned base. The guard was compressed horizontally slightly to fit the full spear.
+- All retain existing dark outlines. The image-generation sources are larger visual studies, so the drafts are technical downsampling/quantisation, **not** native hand-redraws. Keep this issue open pending testing and visual feedback; faces, double-outlining, detail loss, and animation may still need refinement.
+
+No live game assets or behavior were changed. Please test a draft only once David selects it and let me know what needs a new version.
