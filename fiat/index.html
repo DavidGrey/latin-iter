@@ -110,7 +110,12 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .bc b{display:block;color:var(--gold);font-weight:600}.bc span{font-size:14px;color:var(--mute)}.bc.off b{color:rgba(247,234,208,.5)}
 .wc .buy{min-height:30px;margin-top:4px;padding:2px 10px;font-size:15px}
 .cw{display:block;font-size:13px;color:var(--gold)}
-details.how{margin-top:16px}details.how summary{cursor:pointer;font:700 19px Cinzel,serif;color:var(--gold)}
+details.how{margin-top:16px}
+.avrow{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--red3);border-radius:8px;padding:6px 10px}
+.avrow img{height:44px;image-rendering:pixelated}.avrow .btn{margin-left:auto}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.av{display:grid;justify-items:center;gap:2px;background:var(--red3);border:2px solid transparent;border-radius:8px;padding:8px 4px;color:var(--ink);font:600 16px 'Pixelify Sans',sans-serif;cursor:pointer}
+.av img{height:64px;image-rendering:pixelated}.av span{font-size:13px;color:var(--mute)}.av.sel{border-color:var(--gold)}.av.sel b{color:var(--gold)}details.how summary{cursor:pointer;font:700 19px Cinzel,serif;color:var(--gold)}
 #chalchip b{color:var(--gold)}
 @media(min-width:900px){
   main{max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px}
@@ -1491,6 +1496,14 @@ function award(id){if(st.badges[id]||!BADGE[id])return;const b=BADGE[id];st.badg
 let toastAt=0;
 function wordBadges(){const n=Object.keys(st.used).filter(k=>NB[k]).length;if(n>=1)award('primum');if(n>=10)award('decem');if(n>=25)award('xxv');if(n>=50)award('l');
   const ks=Object.keys(NB);if(ks.every(k=>st.used[k]))award('omnia');if(ks.filter(k=>NB[k].cat==='a').every(k=>st.used[k]))award('bestiae')}
+const AVATARS=[['hero','heros','the hero'],['puer','puer','boy'],['filia','filia','daughter'],['filius','filius','son'],['frater','frater','brother'],['soror','soror','sister'],['femina','femina','woman'],['mater','mater','mother'],['nauta','nauta','sailor'],['mercator','mercator','merchant'],['regina','regina','queen'],['senex','senex','old man']];
+function avKey(){return AVATARS.some(a=>a[0]===st.avatar)?st.avatar:'hero'}
+function avSrc(k){if(!SPR.hero0)SPR.hero0=SPR.hero;return sprURL(k==='hero'?'hero0':k)}
+function applyAvatar(){if(!SPR.hero0)SPR.hero0=SPR.hero;const k=avKey();SPR.hero=k==='hero'?SPR.hero0:SPR[k];for(const t in TINT)if(t.startsWith('hero'))delete TINT[t]}
+function showAvatar(){const cur=avKey();
+  openModal(`<h2 id="mh">Persona</h2><p>Pick who you play as. Just for fun: it doesn’t change the game.</p>
+  <div class="avgrid">${AVATARS.map(([k,la,en])=>`<button class="av${k===cur?' sel':''}" data-av="${k}" aria-pressed="${k===cur}"><img alt="" src="${avSrc(k)}"><b>${la}</b><span>${en}</span></button>`).join('')}</div>
+  <div class="row"><button class="btn" data-act="menu">Domus <small>menu</small></button></div>`)}
 const WEAPONS=['gladius','miles','milites'],PLURAL=['milites','fabri'],PRICE=10;
 function showCard(a,b,ms=1800){card.innerHTML=`<b>${a}</b><span>${b}</span>`;card.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>card.classList.remove('on'),ms)}
 const sc=()=>SCENES[si];
@@ -1706,6 +1719,7 @@ function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
   <div class="row"><button class="btn go" data-act="start">Incipe! <small>${st.chal.on?'normal mode':'play'}</small></button>
   <button class="btn${st.chal.on?' go':''}" data-act="chal">Provocatio <small>challenge: no repeats</small></button></div>
+  <div class="avrow"><img alt="" src="${avSrc(avKey())}"><span>You are playing as <b>${AVATARS.find(a=>a[0]===avKey())[1]}</b>.</span><button class="btn" data-act="avatar">Persona <small>change (optional)</small></button></div>
   <div class="row"><button class="btn" data-act="map">Tabula <small>scenes</small></button><button class="btn" data-act="book">Liber <small>your words</small></button><button class="btn" data-act="badges">Insignia <small>${nb} of ${BADGES.length} badges</small></button></div>
   <details class="how"${st.seen?'':' open'}><summary>How to play</summary>
   <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up, put them down, or hop on and off a horse (or the buttons in the scene on a tablet).</p>
@@ -1718,6 +1732,7 @@ function intro(){
 mbody.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.scene!=null){startScene(+b.dataset.scene);return}
+  if(b.dataset.av){st.avatar=b.dataset.av;save();applyAvatar();sfx('pop');intro();return}
   if(b.dataset.eme){const k=b.dataset.eme;if(st.coins>=PRICE&&!st.bought[k]){st.coins-=PRICE;st.bought[k]=1;save();sfx('coin');render();award('emptor');toast(`<img alt="" src="${icon(NB[k])}">`,'Verbum emptum!',`<b style="display:inline">${k}</b> — ${NB[k].en}. Try summoning it!`);showBook(1)}return}
   if(b.dataset.buy){const k=b.dataset.buy;if(st.coins>=VAL[k]){st.coins-=VAL[k];st.rack[k]=(st.rack[k]||0)+1;save();sfx('coin');render();showShop()}return}
   const a=b.dataset.act;
@@ -1728,13 +1743,14 @@ mbody.addEventListener('click',e=>{
   else if(a==='start'){st.seen=1;if(st.chal.on){st.chal.on=0;save();startScene(si)}else{save();closeModal()}render()}
   else if(a==='close')closeModal();
   else if(a==='menu')intro();
+  else if(a==='avatar')showAvatar();
   else if(a==='book')showBook();
   else if(a==='badges')showBadges();
   else if(a==='chal')showChal();
   else if(a==='chalgo'){st.seen=1;const was=st.chal.on;st.chal.on=1;save();const i=SCENES.findIndex(x=>!st.chal.won[x.id]);startScene(was?si:(i<0?0:i));render()}
   else if(a==='chalnew'){if(b.dataset.sure){st.chal={on:1,used:{},won:{}};st.seen=1;save();startScene(0);render()}else{b.dataset.sure=1;b.innerHTML='Are you sure? <small>tap again to wipe challenge progress</small>'}}
   else if(a==='bag'&&st.coins>=5){st.coins-=5;const bag='aaaeeeiiiouuusssttrrnnmmlcdpbgvf';for(let i=0;i<6;i++){const c=bag[Math.floor(Math.random()*bag.length)];st.rack[c]=(st.rack[c]||0)+1}save();sfx('coin');render();showShop()}
-  else if(a==='reset'){if(b.dataset.sure){st=fresh();st.seen=1;save();startScene(0)}else{b.dataset.sure=1;b.innerHTML='Are you sure? <small>tap again to wipe everything</small>'}}
+  else if(a==='reset'){if(b.dataset.sure){st=fresh();st.seen=1;save();applyAvatar();startScene(0)}else{b.dataset.sure=1;b.innerHTML='Are you sure? <small>tap again to wipe everything</small>'}}
 });
 $('#bMap').addEventListener('click',showMap);
 $('#bShop').addEventListener('click',showShop);
@@ -1781,6 +1797,7 @@ document.addEventListener('keydown',e=>{
 load();
 if(/[?&]test/.test(location.search))window.DIC={SPR,PAL,start:startScene,st:()=>st,S:()=>S,SCENES,NB,K,jump:()=>{jumpQ=1},act:()=>{actQ=1},canGrab,floor:cx=>floorAt(cx),state:()=>({busy,solvedNow,dead,cleared:!!S.cleared,pend:!!S.pend,up:!!S.upHint,mount:!!S.mount,held:held()&&held().noun,grab:!!S.grabHint,fb:fbEl.textContent,modal:!modal.hidden,hx:S.ents.hero&&Math.round(S.ents.hero.x),hy:S.ents.hero&&Math.round(S.ents.hero.y)}),type:w=>{line=w.split('');summon()},give:()=>{for(const k in VAL)st.rack[k]=40;st.seen=1;render()}};
 startScene(0);
+applyAvatar();
 if(!st.seen)intro();
 requestAnimationFrame(frame);
 }
