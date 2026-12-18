@@ -1270,7 +1270,7 @@ function physics(dt){
   if(fy==null&&h.y>S.gy+9){die(s.fall||'splash');return}
   const tr=S.trig.find(t=>!t.up&&!t.drop&&t.test(S,h,cx));if(tr){runTrig(tr);return}
   const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
-  if(S.cleared&&(s.reached?s.reached(S,h,cx):touching(h,cx)))finish();
+  if(S.cleared?(s.reached?s.reached(S,h,cx):touching(h,cx)):touching(h,cx))finish();
 }
 async function runTrig(tr){
   const i=S.trig.indexOf(tr);if(i>=0)S.trig.splice(i,1);
@@ -1495,6 +1495,7 @@ async function summon(){
     sfx('no');lineEl.classList.remove('no');void lineEl.offsetWidth;lineEl.classList.add('no');setFb(m,'no');return;
   }
   if(!FREE)for(const ch of line)st.rack[ch]--;
+  (S.said||(S.said=[])).includes(w)||S.said.push(w);
   line=[];busy=true;
   let bonus='';
   if(!st.used[w]){st.used[w]=1;st.coins+=8;bonus=` <b>Novum verbum! +8</b>`;sfx('coin')}
@@ -1537,9 +1538,9 @@ async function clear(A,w,rule,noun,go){
   setFb(`${fill(rule[2],noun)} <b>${go||s.go||'Now go and grab the golden wreath!'}</b>`,'ok');
 }
 async function finish(){
-  if(solvedNow||!S.cleared)return;
+  if(solvedNow)return;
   solvedNow=true;busy=true;K.l=K.r=0;
-  const s=sc(),my=tok,A=api(my),{w,rule,noun}=S.cleared;S.ents.hero.walking=0;render();
+  const own=!S.cleared,s=sc(),my=tok,A=api(my),{w,rule,noun}=S.cleared||{w:OWN,rule:null,noun:null};S.ents.hero.walking=0;render();
   try{
     const c=S.ents.corona;
     if(s.enter)await s.enter(A);
@@ -1548,12 +1549,12 @@ async function finish(){
   sfx('win');
   const sol=st.solved[s.id]||(st.solved[s.id]=[]);
   const lines=[];let earned=0;
-  if(!sol.includes(w)){sol.push(w);earned+=15;lines.push(['New solution',15]);if(w===s.secret){earned+=10;lines.push(['Secretum! You found the secret',10])}}
+  if(!sol.includes(w)){sol.push(w);earned+=15;lines.push([own?'Your own way':'New solution',15]);if(w===s.secret){earned+=10;lines.push(['Secretum! You found the secret',10])}}
   else{earned+=3;lines.push(['Solved again',3])}
   st.coins+=earned;save();render();
-  setFb(fill(rule[2],noun),'ok');
+  setFb(own?'You got the golden wreath — your own way!':fill(rule[2],noun),'ok');
   await A.wait(900);
-  reward(w,lines);
+  reward(w,lines,own?(S.said||[]):null);
 }
 
 /* ---------- modals ---------- */
@@ -1562,11 +1563,12 @@ function closeModal(){modal.hidden=true}
 $('#mx').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 function wordCard(la,off,tag){const n=NB[la];return `<div class="wc${off?' off':''}"><img alt="" src="${icon(n,off)}"><b>${off?'?':la}</b><span>${n.en}</span>${tag?`<span class="tag">${tag}</span>`:''}</div>`}
-function reward(w,lines){
+const OWN='*';
+function reward(w,lines,said){
   const s=sc(),sol=st.solved[s.id];
   const found=sol.includes(s.secret);
-  openModal(`<h2 id="mh">Bene!</h2>
-  <p class="big">You solved <b>${s.la}</b> with <b>${w}</b> (${NB[w].en}).</p>
+  openModal(`<h2 id="mh">${said?'Optime!':'Bene!'}</h2>
+  ${said?`<p class="big">You reached the golden wreath <b>your own way</b>${said.length?` — using <b>${said.join(', ')}</b>`:' — no summoning needed'}!</p><p>That wasn’t one of our planned solutions. Clever!</p>`:`<p class="big">You solved <b>${s.la}</b> with <b>${w}</b> (${NB[w].en}).</p>`}
   <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
   <p>★ solve it · ★★ solve it two different ways · ★★★ find the secret</p>
   <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
