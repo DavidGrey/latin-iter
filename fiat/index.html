@@ -565,7 +565,7 @@ const FG={
     for(const r of S.rocks||[]){if(!r.land){const k=Math.max(0,Math.min(1,(r.y+8)/92));G.fillStyle=`rgba(0,0,0,${.15+.35*k})`;G.fillRect(Math.round(r.x-2-3*k),90,Math.round(4+6*k),2);
         for(let j=1;j<4;j++)R(j%2?'#ff8a1e':'#7a5a50',r.x-1+(j%3)-1,r.y-3*j,1,2);disc('#3a2a26',r.x,r.y+3,3);R('#ff8a1e',r.x-1,r.y+2,2,2);R('#ffd24a',r.x,r.y+2,1,1)}
       else{G.globalAlpha=Math.max(0,1-r.age/45);disc('#4a3a36',r.x,87,3);R('#2a1e1a',r.x-3,90,7,1);G.globalAlpha=1}}
-    const o=S.ents.obj;if(S.cover==='obj'&&o&&o.vis&&o.noun==='milites'){for(let i=0;i<5;i++){R('r',o.x-1+i*8,o.y-2,10,4);R('y',o.x+3+i*8,o.y-1,2,2);R('R',o.x-1+i*8,o.y+2,10,1)}}
+    const o=S.cover&&S.ents[S.cover];if(o&&o.vis&&o.noun==='milites'){for(let i=0;i<5;i++){R('r',o.x-1+i*8,o.y-2,10,4);R('y',o.x+3+i*8,o.y-1,2,2);R('R',o.x-1+i*8,o.y+2,10,1)}}
   },
   spelunca(S,t){
     if(S.lit>=1||S.bolt)return;
@@ -1051,7 +1051,7 @@ const SCENES=[
  ],
  anims:{
   shield:async(A,e)=>{e.grab=1;A.trig({test:()=>holding('scutum'),run:async A=>{await A.say('hero','Bene!',500);await A.done('Keep the shield over your head and run to the harbour!')}});return {pend:'Quick! Press Space to pick up the shield and hold it over your head!'}},
-  cover:async(A,e,n)=>{const t=n.la==='testudo';A.set('obj',{z:t?2:.9});A.trig({test:(S,h,cx)=>Math.abs(cx-(e.x+ew(e)/2))<10,run:async A=>{A.S.cover='obj';A.S.coverFlip=t?1:0;await A.say('obj',t?'…':'Testudo!',800);await A.done(t?'Shuffle to the harbour under the shell!':'March to the harbour under the shields!')}});return {pend:t?'Crawl under the tortoise’s shell!':'Walk in between the soldiers!'}},
+  cover:async(A,e,n)=>{const t=n.la==='testudo';A.set('obj',{z:t?2:.9});A.trig({test:(S,h,cx)=>Math.abs(cx-(e.x+ew(e)/2))<10,run:async A=>{A.S.cover=A.id('obj');A.S.coverFlip=t?1:0;await A.say('obj',t?'…':'Testudo!',800);await A.done(t?'Shuffle to the harbour under the shell!':'March to the harbour under the shields!')}});return {pend:t?'Crawl under the tortoise’s shell!':'Walk in between the soldiers!'}},
   rainStop:async(A,e)=>{await A.tw(e,{x:40,y:4},700);await A.wait(900);await A.tw(A.S,{erupt:0},1200);A.S.erupt=0;await A.say('hero','Euge!',700);await A.tw(e,{x:230},800);A.hide('obj')},
   seaStop:async(A)=>{await A.tw(A.S,{flood:1.3},900);await A.tw(A.S,{erupt:0},700);A.S.erupt=0;await A.tw(A.S,{flood:0},900)},
   cork:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:48,y:-8},700);A.S.cork=1;A.shake(4);A.sfx('pop');await A.tw(A.S,{erupt:0},700);A.S.erupt=0;await A.tw(e,{y:-70},500);A.hide('obj')},
@@ -1089,7 +1089,7 @@ const SCENES=[
   torch:async(A,e)=>{e.light=26;await A.wait(300);const t=A.add('torch',{spr:'fax',noun:'ignis',x:e.x+16,y:80,grab:1,light:38,z:1.2});A.burst(t.x+2,t.y,'y',8);A.trig({test:()=>holding('ignis'),run:async A=>{await A.done('Carry the torch and jump over the holes!')}});return {pend:'Press Space to pick up the torch!'}},
   sun:async(A,e)=>{await A.tw(e,{x:86,y:2},700);await A.tw(A.S,{lit:1},800);return {go:'Now you can see the holes — jump over them!'}},
   carry:async(A,e)=>{await A.tw(e,{x:18,y:89},500);A.plat({id:'obj',l:-2,r:26,dy:-19,carry:1,x0:18,x1:148});return {go:'Step onto the giant hand and it will carry you across!'}},
-  catGuide:async(A,e)=>{e.light=24;A.S.cy0=e.y;A.S.guide='obj';await A.say('obj','Miau!',700);return {go:'Follow the cat’s glowing eyes and jump over the holes!'}},
+  catGuide:async(A,e)=>{e.light=24;A.S.cy0=e.y;A.S.guide=A.id('obj');await A.say('obj','Miau!',700);return {go:'Follow the cat’s glowing eyes and jump over the holes!'}},
   lightning:async(A,e)=>{A.hide('obj');for(let i=0;i<3;i++){A.S.bolt=1;A.flash();A.sfx('no');await A.wait(160);A.S.bolt=0;await A.wait(700)}},
   oneHole:async(A,e)=>{const [a,b]=A.S.pits[0];await A.tw(e,{x:(a+b)/2-ew(e)/2,y:70},500);A.burst((a+b)/2,88,'w',12);A.sfx('pop');A.hide('obj');A.S.pits.shift();await A.wait(400)},
   deep:async(A,e)=>{const [a,b]=A.S.pits[0];await A.tw(e,{x:(a+b)/2-5,y:80},400);await A.tw(e,{y:120},500);A.hide('obj');for(const m of ['plink…','plonk…','plunk.']){A.sfx('tap');await A.say('hero',m,600)}},
@@ -1276,7 +1276,7 @@ async function runTrig(tr){
   const i=S.trig.indexOf(tr);if(i>=0)S.trig.splice(i,1);
   if(tr.now){tr.now(S);return}
   busy=true;S.ents.hero.walking=0;if(S.mount)S.ents[S.mount.id].walking=0;render();
-  const my=tok,A=api(my);
+  const my=tok,A=api(my,tr.oid);
   try{await tr.run(A)}catch(e){if(e==='abort')return;console.error(e)}
   if(my!==tok||solvedNow||dead)return;
   busy=false;render();
@@ -1306,9 +1306,9 @@ function putDown(h){const e=held();if(!e)return;if(e.spr0){[e.spr,e.w,e.h]=e.spr
 const RIDE={equus:1.5,currus:1.8};
 const NORIDE={leo:['ROAR! Non!','The lion won’t let you ride him! (Lucky you still have a head.)'],lupus:['Grrr!','The wolf snaps at you. Nobody rides a wolf!'],serpens:['Ssss!','You can’t ride a snake — there’s nothing to sit on!'],testudo:['…','The tortoise pulls its head into its shell. Too slow to ride anyway!'],canis:['Bau?','The dog is far too small to ride.'],porcus:['Oink?!','The pig squeals. Pigs are not for riding!']};
 const kind=e=>e.noun||e.spr;
-function near(h,e,pad){const cx=h.x+HW/2,w=ew(e);return Math.abs(e.x+w/2-cx)<=w/2+pad&&Math.abs(e.y+(e.h||SPR[e.spr].height*(e.sc||1))-(h.y+HH))<=12}
-function rideable(h){for(const id in S.ents){const e=S.ents[id];if(e.vis&&!e.held&&e.spr&&RIDE[e.noun]&&near(h,e,5))return id}return null}
-function refuser(h){for(const id in S.ents){const e=S.ents[id];if(id!=='hero'&&e.vis&&!e.held&&!e.grab&&e.spr&&NORIDE[kind(e)]&&near(h,e,12))return e}return null}
+function nearBy(h,e,pad){const cx=h.x+HW/2,w=ew(e);return Math.abs(e.x+w/2-cx)<=w/2+pad&&Math.abs(e.y+(e.h||SPR[e.spr].height*(e.sc||1))-(h.y+HH))<=12}
+function rideable(h){for(const id in S.ents){const e=S.ents[id];if(e.vis&&!e.held&&e.spr&&RIDE[e.noun]&&nearBy(h,e,5))return id}return null}
+function refuser(h){for(const id in S.ents){const e=S.ents[id];if(id!=='hero'&&e.vis&&!e.held&&!e.grab&&e.spr&&NORIDE[kind(e)]&&nearBy(h,e,12))return e}return null}
 function refuse(e){const [say,msg]=NORIDE[kind(e)];bubble(e,e.zzz?'Zzz…':say,900);if(!e.zzz){shakeA=3;sfx('no')}setFb(e.zzz?'Shh! Better not wake it up.':msg,'no')}
 function rideUp(id,h){const e=S.ents[id],cx=e.x+ew(e)/2,t=S.trig.find(t=>!t.up&&!t.drop&&!t.now&&t.test(S,h,cx));
   if(t){runTrig(t);return}
@@ -1317,7 +1317,7 @@ function hopOff(h){const e=S.ents[S.mount.id];S.mount=null;h.z=1;if(e){e.walking
   let tx=null,ty=null;if(e){const w=ew(e),fw=e.x+w+2,bk=e.x-HW-2;for(const x of h.flip?[bk,fw]:[fw,bk]){if(x<0||x>W-HW)continue;const f=surf(x+HW/2);if(f!=null&&f>=h.y){tx=x;ty=f;break}}}
   if(tx==null){S.air=1;S.vy=-1.6;sfx('jump');return}
   sfx('jump');runTrig({run:async A=>{await A.hop('hero',tx,ty,320);S.air=0;S.vy=0;setFb(`You hop off the <b>${e.noun||'horse'}</b>. Press Space next to it to get back on.`,'ok')}})}
-async function mountOn(A,id,spd){const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
+async function mountOn(A,id,spd){id=A.id(id);const e=A.E(id),h=A.E('hero');e.z=.5;h.z=2;await A.hop('hero',e.x+ew(e)/2-HW/2,e.y-12,350);S.mount={id,ox:e.x-h.x,oy:e.y-h.y,lift:S.gy-h.y,spd};S.air=0;S.vy=0}
 async function die(kind){
   if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
@@ -1330,11 +1330,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function tw(o,props,ms){return new Promise(res=>{if(!o){res();return}if(ms<=0){Object.assign(o,props);res();return}const s0={};for(const k in props)s0[k]=o[k]??0;anims.push({o,s0,props,dur:ms,t0:performance.now(),res})})}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=.4+Math.random()*1.4;pfx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.6,c,life:30+Math.random()*25,g:.05})}}
 function ew(e){if(!e)return 10;if(e.w)return e.w;const s=SPR[e.spr];return s?s.width*(e.sc||1):10}
-function api(my){
+function api(my,oid){
   const chk=()=>{if(my!==tok)throw 'abort'};
-  const E=id=>S.ents[id];
+  const mid=id=>id==='obj'?(oid||S.last||'obj'):id;
+  const E=id=>S.ents[mid(id)];
   const get=o=>typeof o==='string'?E(o):o;
-  return {E,S,
+  return {E,S,id:mid,oid,
     wait:async ms=>{await wait(ms);chk()},
     tw:async(o,p,ms)=>{await tw(get(o),p,ms);chk()},
     walk:async(id,x,y,ms)=>{const e=E(id);if(!e)return;e.walking=1;await tw(e,{x,y:y??e.y},ms);e.walking=0;chk()},
@@ -1342,11 +1343,11 @@ function api(my){
     hop:async(id,x,y,ms=500)=>{const e=E(id);const mx=(e.x+x)/2,top=Math.min(e.y,y)-12;await tw(e,{x:mx,y:top},ms/2);await tw(e,{x,y},ms/2);chk()},
     set:(id,p)=>{if(E(id))Object.assign(E(id),p)},
     hide:id=>{if(E(id))E(id).vis=0},
-    add:(id,o)=>(S.ents[id]=ent(o)),
+    add:(id,o)=>(S.ents[mid(id)]=ent(o)),
     say:async(id,txt,ms=1200)=>{const e=E(id);if(e&&txt)bubble(e,txt,ms);await wait(ms);chk()},
     burst,flash:()=>{flashA=1},shake:n=>{shakeA=n},sfx,card:(a,b)=>showCard(a,b),
-    trig:(...t)=>{S.trig.push(...t)},plat:p=>{S.plats.push(Object.assign({l:0,r:ew(E(p.id)),dy:0,x0:-99,x1:999},p))},
-    done:async go=>{if(!S.pend)return;const q=S.pend;S.pend=null;await clear(api(my),q.w,q.rule,q.noun,go);chk()}
+    trig:(...t)=>{for(const x of t)if(x.oid==null)x.oid=oid;S.trig.push(...t)},plat:p=>{p.id=mid(p.id);if(p.ride)p.ride=p.ride.map(mid);S.plats.push(Object.assign({l:0,r:ew(E(p.id)),dy:0,x0:-99,x1:999},p))},
+    done:async go=>{const q=(S.pendBy&&oid&&S.pendBy[oid])||S.pend;if(!q||S.cleared)return;S.pend=null;S.pendBy={};await clear(api(my,oid),q.w,q.rule,q.noun,go);chk()}
   };
 }
 const TINT={};
@@ -1445,8 +1446,9 @@ function render(){
   rackEl.innerHTML=ks.length?ks.map(k=>{const left=st.rack[k]-inLine(k);return `<button class="tile" data-l="${k}" ${left<=0||busy?'disabled':''} aria-label="${k}, ${left} left">${k}<i>${left}</i></button>`}).join(''):'<span class="ph">No letters left — visit the Taberna!</span>';}
   lineEl.innerHTML=line.length?line.map((c,i)=>`<button class="tile" data-i="${i}" ${busy?'disabled':''}>${c}</button>`).join('')+`<span id="word">${line.join('')}</span>`:'<span class="ph">Spell a Latin noun</span>';
   const live=!busy&&!solvedNow&&!S.cleared&&!S.pend&&!dead;
-  $('#say').disabled=!live||!line.length;$('#clr').disabled=!live||!line.length;
-  $('#vale').disabled=!live||!(S.ents.obj&&S.ents.obj.vis&&!S.ents.obj.refunded&&S.ents.obj.paid);
+  const open=!busy&&!solvedNow&&!dead,lo=S.last&&S.ents[S.last];
+  $('#say').disabled=!open||!line.length;$('#clr').disabled=!open||!line.length;
+  $('#vale').disabled=!live||!(lo&&lo.vis&&!lo.refunded&&lo.paid);
   $('#hnt').disabled=!live;
   stats();
 }
@@ -1457,7 +1459,7 @@ lineEl.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||bus
 function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
   si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;actQ=0;
-  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,trig:[],plats:[],mount:null,drops:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
+  S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;
   closeModal();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
@@ -1470,15 +1472,22 @@ function startScene(i,retry){
 }
 
 function findRule(w){for(const r of sc().rules){if(r[0].split(' ').includes(w))return r}return null}
+const MAXOBJ=6;
+function summons(){return Object.keys(S.ents).filter(k=>S.ents[k].oid).sort((a,b)=>+S.ents[a].oid.slice(1)-+S.ents[b].oid.slice(1)).map(k=>({id:k,e:S.ents[k]}))}
+function pinned(id){return (S.mount&&S.mount.id===id)||S.cover===id||S.guide===id||S.plats.some(p=>p.id===id)||S.trig.some(t=>t.oid===id)}
 function spawnEnt(n){
   const e=ent({noun:n.la,paid:1});
   if(n.draw){e.draw=n.draw;e.style=n.style;e.w=n.w;e.h=n.h}else{e.spr=n.spr;e.sc=n.sc||1;e.w=SPR[n.spr].width*e.sc;e.h=SPR[n.spr].height*e.sc}
   e.x=Math.round(sc().spawn-e.w/2);
   e.y=n.fly!=null?n.fly:Math.round(sc().ground-e.h+2);
   if(n.cat==='l')e.z=0;
-  if(S.mount&&S.mount.id==='obj'){const k='m'+(++S.drops);S.ents[k]=S.ents.obj;S.mount.id=k}
-  else if(S.ents.obj&&S.ents.obj.vis){const o=S.ents.obj;burst(o.x+ew(o)/2,o.y+8,'w',8)}
-  S.ents.obj=e;burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');
+  /* nudge it aside if earlier summons are standing on the spawn point */
+  if(n.fly==null&&n.cat!=='l'){const g=sc().ground,busyAt=x=>summons().some(o=>o.e.vis&&Math.abs(o.e.x+ew(o.e)/2-(x+e.w/2))<e.w/2+ew(o.e)/2-3&&Math.abs(o.e.y+o.e.h-(g+2))<6);
+    if(busyAt(e.x))for(const d of [10,-10,20,-20,30,-30]){const nx=e.x+d,f=floorAt(nx+e.w/2);if(nx>=0&&nx+e.w<=W&&f!=null&&Math.abs(f+HH-g)<3&&!busyAt(nx)){e.x=nx;break}}}
+  const id='o'+(++S.on);S.ents[id]=e;S.last=id;e.oid=id;
+  /* too many? the oldest free one poofs */
+  const free=summons().filter(o=>o.e.vis&&o.id!==id&&!pinned(o.id));if(summons().filter(o=>o.e.vis).length>MAXOBJ&&free.length){const o=free[0].e;burst(o.x+ew(o)/2,o.y+8,'w',10);o.vis=0}
+  burst(e.x+e.w/2,e.y+e.h/2,'w',16);sfx('pop');
   return e;
 }
 function fill(text,n){return text.replace('{X}',`${art(n)} <b>${n.la}</b>`.replace(/^\w/,c=>c.toUpperCase())).replace('{x}',`the <b>${n.la}</b>`)}
@@ -1501,19 +1510,20 @@ async function summon(){
   if(!st.used[w]){st.used[w]=1;st.coins+=8;bonus=` <b>Novum verbum! +8</b>`;sfx('coin')}
   save();render();
   setFb(`${art(n)} <b>${n.la}</b> — “${n.en}”.${bonus}`,'ok');
-  const my=tok,A=api(my);
+  const my=tok;let A=api(my);
   {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){const f=floorAt(h.x+HW/2);if(f!=null&&f>=h.y-1){h.y=f;S.air=0}}}
-  let noun=n,rule=findRule(w);
+  const done=!!S.cleared;let noun=n,rule=done?null:findRule(w),e=null;
+  A=api(my,'-');/* a noun that doesn't appear has no 'obj' of its own */
   try{
-    if(n.fx==='help'){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];spawnEnt(noun);S.ents.obj.noun=w;await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
-    else if(!n.fx||n.spawn)spawnEnt(n);
-    const e=S.ents.obj;
-    if(rule){
+    if(n.fx==='help'&&!done){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];e=spawnEnt(noun);e.noun=w;A=api(my,e.oid);await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
+    else if(!n.fx||n.spawn||(done&&n.spr)){e=spawnEnt(n);A=api(my,e.oid)}
+    if(done){if(e&&noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,900);else await A.wait(400);setFb(`${art(noun)} <b>${noun.la}</b> (${noun.en}) appears. The way is already clear — go get the golden wreath!`,'ok')}
+    else if(rule){
       const [nm,param]=rule[3].split(':');
       const fn=(sc().anims&&sc().anims[nm])||ANIM[nm];
       await wait(250);
       const res=await fn(A,e,noun,rule[4]||{},param);
-      if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
+      if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};if(e)S.pendBy[e.oid]=S.pend;setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
       else setFb(fill(rule[2],noun),'no');
     }else{
       if(n.fx&&ANIM[n.fx]&&!(n.fx==='help')){await ANIM[n.fx](A,e,n);setFb(FXMSG[n.fx]||'Nothing happens.','no')}
@@ -1521,7 +1531,7 @@ async function summon(){
     }
   }catch(err){if(err==='abort')return;console.error(err)}
   if(my!==tok)return;
-  {const o=S.ents.obj;if(o&&o.vis&&(!rule||rule[1]!=='s')&&canGrab(NB[o.noun]))o.grab=1}
+  if(e&&e.vis&&(!rule||rule[1]!=='s')&&canGrab(NB[e.noun]))e.grab=1;
   busy=false;render();
 }
 function defMsg(n){
@@ -1594,7 +1604,7 @@ function showBook(){
 function intro(){
   openModal(`<h2 id="mh">Fiat!</h2><p class="big">“Let it be made!”</p>
   <p>Spell any Latin noun and it appears in the scene. Use it to clear the way, then <b>walk</b> to the goal yourself: arrow keys &#8592; &#8594; to walk, &#8593; to jump or climb, <b>Space</b> to pick things up, put them down, or hop on and off a horse (or the buttons in the scene on a tablet).</p>
-  <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;.</p>
+  <p>Summoning sets things up, but <b>you</b> do the rest: pick up the sword with Space and charge, hop on the horse, step onto the boat, climb the ladder with &#8593;. Summon as many things as you like: they all stay in the scene.</p>
   <p>Careful! Walk up to the wolf without a plan and… well. You can always try again.</p>
   <p>Every scene has <b>many</b> solutions — and one secret. A hungry wolf? Try a <b>canis</b>… or something tasty… or something scary.</p>
   ${FREE?`<p>You earn <b>denarii</b> by solving scenes and by summoning nouns you’ve never used before. Extra hints cost denarii.</p>`:`<p>Letters cost <b>denarii</b>. You earn denarii by solving scenes and by summoning nouns you’ve never used before. Spend them in the <b>Taberna</b>.</p>`}
@@ -1620,7 +1630,7 @@ $('#say').addEventListener('click',summon);
 $('#rst').addEventListener('click',()=>{if(!modal.hidden)return;sfx('back');startScene(si)});
 $('#clr').addEventListener('click',()=>{line=[];sfx('back');render()});
 $('#vale').addEventListener('click',()=>{
-  const o=S.ents.obj;if(busy||!o||!o.vis||o.refunded)return;
+  const o=S.last&&S.ents[S.last];if(busy||!o||!o.vis||o.refunded)return;
   const letters=o.noun.split('').sort(()=>Math.random()-.5).slice(0,Math.floor(o.noun.length/2));
   letters.forEach(c=>st.rack[c]=(st.rack[c]||0)+1);o.refunded=1;save();
   burst(o.x+ew(o)/2,o.y+8,'w',14);o.vis=0;sfx('back');
