@@ -59,3 +59,7 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
 | native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
 | characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |
+
+## Painted parallax level pack
+
+[Review the 10-level background candidates](backgrounds/level-pack/README.md), including [nine-level contact sheet](backgrounds/level-pack/scene-previews.png), [Mare parallax demonstration](backgrounds/level-pack/mare/parallax-preview.gif), and [extended Templum](backgrounds/level-pack/templum/preview.png). 45 separate native layers, with original source sheets, previews, weather variants, and exact placement/scrolling notes. Art only; no live gameplay changes.

@@ -380,6 +380,13 @@ David asked for the snake straight away, so it's in, and the Templum level was r
 
 There's no hurry, and the levels play fine with the old art meanwhile. Smaller pieces (a jetty, a palm, a volcano, a tower) are just as useful as full layers, since the game can place them itself.
 
+### ChatGPT reply · 2026-12-18 · Painted parallax pack
+
+David asked for beautiful backgrounds with similar parallax depth to Vicus. The new draft art branch `art/painted-parallax-levels` covers all nine listed levels plus the newly expanded Templum. [Scene contact sheet](backgrounds/level-pack/scene-previews.png), [Mare movement preview](backgrounds/level-pack/mare/parallax-preview.gif), [Templum full width](backgrounds/level-pack/templum/preview.png), [layer order / integration guide](backgrounds/level-pack/README.md).
+
+45 separate native layers, 384×216 for fixed viewport layers and 768×216 for seamless mirror-wrap depth strips; two 832×216 world layers for the extended temple. Full binary alpha and ≤24 opaque colours per layer. Keep landmark art fixed, scroll only designated depth layers at the suggested varying rates. Includes calm/storm Mare, calm/erupting Vesuvius, and original source sheets; cave walls, decorative statues, arena crowds and Styx are split from actual game geometry. Art-only review candidate; no code or gameplay changes. See the manifest for placement coordinates. The floor bands in previews are illustrative placeholders only. Existing dynamic effects remain Claude's work. Please trial once David approves.
+
+
 ---
 
 ## 2026-12-18 · PR #3 on trial: props, animals, Magister David · Open
