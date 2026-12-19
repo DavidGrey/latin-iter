@@ -1,0 +1,32 @@
+# Latin Iter / Fiat! — painted level backgrounds
+
+[Scene contact sheet](scene-previews.png) · [Mare parallax demo](mare/parallax-preview.gif) · [Templum full-width preview](templum/preview.png)
+
+David requested backgrounds for the other levels in the same refined painted pixel style as the accepted Vicus `montes`, `aquaeductus`, and `colles` layers. I reviewed Claude's FEEDBACK.md and the current `test` level definitions and background code, then made an original themed art pack for the nine open levels plus the newly extended Templum. No game code, level geometry, behavior, or live site changes are in this PR.
+
+## How to use the layers
+
+- The native PNGs are already on the fine-pixel grid, with a maximum of 24 opaque colors per layer and binary alpha (0 or 255). Do not rescale them through smoothing. The 9 large painted `sources/` sheets were generated with ImageGen and converted using isolated crops, palette quantization and alpha cleanup. They are source art, not game-size pixels.
+- Most layers are full **384×216** viewport canvases with transparent empty space. Independently repeating depth layers are **768×216**: each 384-pixel strip is mirrored to create exact outer edge matches. For these only, translate horizontally when there is actual camera movement (or a subtle time-based cloud or water drift), modulo width. Each has a suggested relative parallax factor in [LAYER_MANIFEST.json](LAYER_MANIFEST.json).
+- Draw layers in listed order, far to near, behind sprites and current gameplay terrain. Landmarks and anchored objects must remain fixed in world coordinates. Use the actual engine ground/collision; preview floor fills are **illustrative only**, not shipped art or collision data. If current code's visible floor differs a few pixels from its logical ground, let Claude retain the current geometry and adjust paint offsets only.
+- Templum is the exception: full **832×216** world-space layers, to span its rebuilt 416-game-pixel hall. Draw at world x=0, subtract camera x in fine pixels. Its apse is fixed, not repeating.
+- Keep the existing live animation for clouds only if not using the shared cloud strips, and retain dynamic rain, wave glints, lava, rocks, torches, darkness, cheering effects and terrain. This art includes neither animated lava nor full cheering strips; those were optional code effects. Preview 'erupting' shows only background color and ash, not the active hazards.
+
+| Level | Preview | Layer order and notes |
+| --- | --- | --- |
+| **Mare** | [calm](mare/preview.png), [storm](mare_storm/preview.png), [drifting layers](mare/parallax-preview.gif) | `mare/sky`, `shared/clouds`, `mare/far_coast`, `mare/sea`, `mare/island`, `mare/jetty`. Sea surface y128, island decorative base y128, jetty x0–79 at y128. Storm uses the matching `*_storm` files (darken jetty in code); retain simulated rain and shore. |
+| **Vesuvius** (`pompeii`) | [calm](vesuvius/preview.png), [eruption palette](vesuvius_erupting/preview.png) | `vesuvius/sky`, optionally `shared/clouds`, `vesuvius/volcano`, `vesuvius/harbour_water`, `vesuvius/pompeii_roofs`. Erupting selects `sky_erupting`, `volcano_erupting`, `ash_cloud`, tint harbour, `pompeii_roofs_erupting`. Crater approx x124/y44; town ends at street y168. Keep existing cork/lava/rocks/collision and harbor props. |
+| **Spelunca** | [cavern](spelunca/preview.png) | `spelunca/wall_far`, `stalactites`, `crystals_mid`. Caves' far wall flows to y176; crystal clusters recessed in rock wall above gameplay space. Preserve randomized pits and darkness overlay. |
+| **Circus** | [arena](circus/preview.png) | `circus/sky`, optional `shared/clouds`, `circus/crowd_stands`, `spina_obelisk`. Imperial box near x192, obelisk near x188, all end above track from y104. Static painted crowd; keep code race lines and effects. |
+| **Labyrinthus** (`labyr`) | [maze](labyr/preview.png) | `labyr/wall_arches`, `greek_key_frieze`. Arches centered near x62/186/310 (entrances in source layout x44/168/292), visual dark openings somewhat narrower than 36 px; no collision. Frieze y12–23 exactly. Keep code torches at x124/252. |
+| **Medusa** | [garden](medusa/preview.png) | `medusa/cave_haze`, `ruins_garden`, `petrified_statues`. Statues centered at x96,184,256, decorative pedestal bases y176; these must not be mistaken for entities or affect actual petrification. |
+| **Cerberus** (`orcus`) | [Underworld](orcus/preview.png) | `orcus/sky`, `far_spires`, `styx`, `underworld_gate`. Styx exactly y124–139; the fixed glowing gate x292–383, y44–175. Add existing ember particles and retain goal geometry. |
+| **Polyphemus** (`antrum`) | [cave exit](antrum/preview.png) | `antrum/outside_sea`, `cave_wall_and_mouth`, `stalactites`. Rock aperture opens toward right x312–383, showing daylight and sea; leave floor, beach, cyclops and puzzle positions intact. |
+| **Icarus** (`creta`) | [island cliffs](creta/preview.png) | `creta/sky`, `clouds`, `far_coast`, `sea`, `cliff_tower`, `far_island`. Sun x192,y24; preserve flight danger and animated rays. Cliff top x0–87 y132, sea y160, decorative landing island base y168 per test code (feedback suggested y172; keep actual floor). |
+| **Templum** | [two-screen temple hall](templum/preview.png) | `templum/hall_wall`, `starry_apse`. Both 832×216, floor line y172, apse centered x692. Keep existing wreath pedestal x770–814, wall torches, altar and all snake mechanics. |
+
+**Review status:** native canvases, palette limits, alpha, horizontal wrap edges and local/remote file hashes verified. Composites are art previews not actual in-game screenshots. They have not been loaded into the engine yet and are candidates for David's selection.
+
+## Original source prompts
+
+Built-in ImageGen supplied nine original production sheets; subjects: `mare` (coast mountain silhouette/water/palm island), `vesuvius` (ash/volcano/Pompeii rooftops), `cave` (rock wall/stalactites/crystals), `circus` (crowds/spina and obelisk), `myth` (maze walls/Greek-key frieze/garden/statues), `orcus` (spires/Styx/gate), `coastal_props` (Daedalus's cliff tower/jetty/cave mouth), `clouds` (cumulus strip), `templum` (long marble hall and isolated starry apse). All prompts asked for original fine-scale painted retro-console pixel landscapes with atmospheric depth, no copied assets, no text/UI, no moving characters or collision geometry, and separately isolated source strips on transparent backgrounds. The technical conversions intentionally use small native pixels rather than oversized fake pixel blocks.

@@ -1,0 +1,677 @@
+{
+  "mare/sky.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 23,
+    "bbox": [
+      0,
+      0,
+      384,
+      128
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Sky behind horizon at y=128. Existing cloud animation may be drawn over."
+  },
+  "shared/clouds.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      3,
+      25,
+      765,
+      74
+    ],
+    "parallax_factor_suggested": 0.08,
+    "notes": "Sunlit transparent cloud banks. Seamless 768px mirrored wrap, optional independent drift. Also usable for other outdoor stages."
+  },
+  "shared/clouds_storm.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      3,
+      25,
+      765,
+      74
+    ],
+    "parallax_factor_suggested": 0.08,
+    "notes": ""
+  },
+  "mare/far_coast.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      84,
+      767,
+      128
+    ],
+    "parallax_factor_suggested": 0.15,
+    "notes": "Mirrored seamless wrap; horizon bottom y128."
+  },
+  "mare/sea.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      128,
+      768,
+      216
+    ],
+    "parallax_factor_suggested": 0.35,
+    "notes": "Sea at exact surface y128; scroll texture only, not island or jetty."
+  },
+  "mare/island.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      278,
+      73,
+      383,
+      127
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Decorative palm island ends just above existing landing/shore top y128; x276–383. Keep actual land geometry."
+  },
+  "mare/jetty.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      128,
+      80,
+      192
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Optional visual only: 80 px wide, deck y128, pilings extend to y192. Existing collision unchanged."
+  },
+  "mare/sky_storm.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      0,
+      384,
+      128
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Storm only: existing animated rain stays active."
+  },
+  "mare/far_coast_storm.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      84,
+      767,
+      128
+    ],
+    "parallax_factor_suggested": 0.15,
+    "notes": ""
+  },
+  "mare/sea_storm.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      128,
+      768,
+      216
+    ],
+    "parallax_factor_suggested": 0.35,
+    "notes": ""
+  },
+  "mare/island_storm.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      278,
+      73,
+      383,
+      127
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "creta/sky.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 23,
+    "bbox": [
+      0,
+      0,
+      384,
+      160
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Sun exact center (192,24); preserve game danger logic and animated rays."
+  },
+  "creta/clouds.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      3,
+      57,
+      765,
+      106
+    ],
+    "parallax_factor_suggested": 0.08,
+    "notes": "Separate cloud layer low enough to keep sun center unobscured."
+  },
+  "creta/far_coast.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      116,
+      767,
+      160
+    ],
+    "parallax_factor_suggested": 0.12,
+    "notes": ""
+  },
+  "creta/sea.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      160,
+      768,
+      216
+    ],
+    "parallax_factor_suggested": 0.3,
+    "notes": "Sea from y160."
+  },
+  "creta/cliff_tower.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      44,
+      88,
+      216
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Cliff platform x0–87, y132, tower fixed x12–49 and ends y132. Keep existing floor."
+  },
+  "creta/far_island.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      314,
+      126,
+      383,
+      167
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Island foliage x312–383; base y168 (current test code). Engine draws sand/ground underneath."
+  },
+  "vesuvius/sky.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      0,
+      384,
+      216
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "vesuvius/sky_erupting.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      0,
+      384,
+      216
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "vesuvius/volcano.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      43,
+      268,
+      139
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Crater at approximately (124,44); fixed landmark, not scrolled. Keep existing dynamic cork, lava and falling rocks."
+  },
+  "vesuvius/volcano_erupting.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      43,
+      268,
+      139
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Erupting palette; dynamic lava and particles remain code-drawn."
+  },
+  "vesuvius/ash_cloud.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      1,
+      261,
+      44
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Crater plume anchored to x≈124; may animate with small offsets, avoid moving crater origin."
+  },
+  "vesuvius/pompeii_roofs.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      111,
+      262,
+      168
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Town roofs and façades end at existing street y168, behind hero."
+  },
+  "vesuvius/pompeii_roofs_erupting.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      111,
+      262,
+      168
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "vesuvius/harbour_water.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      260,
+      116,
+      384,
+      168
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Water only x260–383, y116–167. Existing harbour and ship gameplay art remains."
+  },
+  "spelunca/wall_far.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      1,
+      768,
+      176
+    ],
+    "parallax_factor_suggested": 0.12,
+    "notes": "Opaque wall from top through y175; engine owns randomized pits and floor."
+  },
+  "spelunca/stalactites.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      0,
+      767,
+      54
+    ],
+    "parallax_factor_suggested": 0.4,
+    "notes": "Ceiling y0–53; no collision intended."
+  },
+  "spelunca/crystals_mid.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      55,
+      121,
+      338,
+      145
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Background crystals on wall, away from play floor. Keep existing light/darkness overlay."
+  },
+  "antrum/outside_sea.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      0,
+      384,
+      216
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Daylight and sea behind cave opening at right; optional slow water animation in code."
+  },
+  "antrum/cave_wall_and_mouth.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      1,
+      383,
+      180
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Cave opening toward right x312–383; original floor and beach remain unchanged."
+  },
+  "antrum/stalactites.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      1,
+      383,
+      54
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Cave ceiling ends before open right edge."
+  },
+  "circus/sky.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      0,
+      384,
+      104
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "circus/crowd_stands.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      13,
+      384,
+      97
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Imperial box center x~192, stands bottom y97. Keep race track and lines code-drawn."
+  },
+  "circus/spina_obelisk.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      1,
+      42,
+      375,
+      104
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Obelisk center x≈188, base at y104; no overlap with track y104+."
+  },
+  "labyr/wall_arches.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      2,
+      383,
+      179
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Arches centers near x62/186/310; original entrances x44,168,292, widths approximate. Torches remain game-drawn x124,252."
+  },
+  "labyr/greek_key_frieze.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      12,
+      383,
+      24
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Frieze y12–23 exactly."
+  },
+  "medusa/cave_haze.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      1,
+      383,
+      176
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Muted green-grey cavern wall behind ruined garden."
+  },
+  "medusa/ruins_garden.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      2,
+      81,
+      382,
+      171
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Ruins behind characters, end y172; not platforms."
+  },
+  "medusa/petrified_statues.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 23,
+    "bbox": [
+      80,
+      119,
+      268,
+      175
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Soldier, horse and boy centered x96,184,256 respectively; feet y175. Decorative non-colliding statues; avoid confusing with dynamic petrification targets."
+  },
+  "orcus/sky.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 21,
+    "bbox": [
+      0,
+      0,
+      384,
+      216
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": ""
+  },
+  "orcus/far_spires.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      6,
+      768,
+      123
+    ],
+    "parallax_factor_suggested": 0.12,
+    "notes": "Distant underworld mountains, end at y124."
+  },
+  "orcus/styx.png": {
+    "canvas": [
+      768,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      124,
+      768,
+      140
+    ],
+    "parallax_factor_suggested": 0.3,
+    "notes": "River band y124–139. Keep exact gameplay geometry."
+  },
+  "orcus/underworld_gate.png": {
+    "canvas": [
+      384,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      292,
+      44,
+      384,
+      175
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Gate x292–383, y44–175. Red glow baked in portal, keep existing goal/door geometry."
+  },
+  "templum/hall_wall.png": {
+    "canvas": [
+      832,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      0,
+      1,
+      832,
+      170
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "832×216 world-coordinate wall from y0–171; keep original floor, moving snakes and wall torches."
+  },
+  "templum/starry_apse.png": {
+    "canvas": [
+      832,
+      216
+    ],
+    "opaque_colors": 24,
+    "bbox": [
+      618,
+      23,
+      765,
+      171
+    ],
+    "parallax_factor_suggested": 0,
+    "notes": "Centered x692 (x617–766), y20–171; fixed world landmark. Existing altar and wreath pedestal x770–814 remain game-drawn."
+  }
+}
