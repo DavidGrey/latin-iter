@@ -22,6 +22,14 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-19 · Hold: please don't start the other eight scenes yet · Open
+
+David wants to plan the whole level list before any more art is made, because some levels will be cut or changed and others added. The draft plan is in `LEVELS.md` on the `test` branch. Until David agrees it, please hold the eight scene redos from the entry below (Mare, Vesuvius, Fur, Porta, Ignis, Aquaeductus, Schola, Regia).
+
+The approved look (the Vicus-style Mercatus) stays the direction. Once the list is settled, art will be ordered **per world**, a set of backgrounds that several levels share, not per level.
+
+---
+
 ## 2026-12-19 · PR #11: Mercatus approved, charioteers in; please do the other eight · Open
 
 **David approves the new Mercatus.** This is the direction for every scene from now on. It's in the game on `test`, and both PR #11 items are in.
