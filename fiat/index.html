@@ -1001,6 +1001,164 @@ const MYA={
 /* ---------- scenes ---------- */
 const ent=o=>Object.assign({x:0,y:0,z:1,a:1,vis:1,items:[]},o);
 Object.assign(SPR,{folium:mk(["....n","..nNn",".nNn.","nNn..","b...."])});
+/* ======== Res: what every noun is, and how creatures react to each other (see TRAITS.md) ========
+   Each noun belongs to a class. Classes pass their tags, stats and reactions down to their members;
+   a noun's own entry adds to them, and "-flee:monster" removes an inherited reaction.
+   A reaction is +verb:target?condition. Verbs: sleep, flee, protect, attack, eat, want, use, follow.
+   Stats: str (strength), tough (stamina for fights), brave (0-10), sight (game px), arm (weapon power).
+   A level's hand-written rules still come first: they are the exceptions. Levels with ai:1 use this engine. */
+const CLS={
+ thing:'',item:'thing portable',food:'item edible',drink:'item drinkable',weapon:'item weapon',tool:'item',
+ place:'thing heavy',nature:'thing',idea:'thing',vehicle:'thing rideable',
+ creature:'thing alive str:2 tough:3 brave:5 sight:150',
+ human:'creature person wields +flee:monster +use:weapon +attack:hostile?armed',
+ civilian:'human +flee:hostile',
+ child:'civilian str:1 tough:2 brave:2',
+ worker:'civilian str:3 tough:4 brave:5',
+ soldier:'human str:3 tough:5 brave:9 arm:1 sight:170 -flee:monster +attack:hostile +attack:wild +protect:hero',
+ ruler:'human str:2 tough:3 brave:6 +flee:hostile',
+ villain:'human hostile str:3 tough:4 brave:6',
+ animal:'creature +flee:fire +flee:loud +sleep:musical',
+ pet:'animal tame +follow:hero',
+ livestock:'animal tame prey str:1 tough:3 brave:2 +flee:wild',
+ critter:'animal prey str:1 tough:1 brave:1 +flee:wild',
+ bird:'animal prey flies str:1 tough:1 brave:2 +flee:wild',
+ predator:'animal wild scary str:3 tough:4 brave:6 +eat:prey',
+ reptile:'animal wild',
+ monster:'creature hostile scary str:6 tough:8 brave:9 +attack:animal',
+ god:'creature divine str:9 tough:12 brave:10 sight:200'
+};
+const RES={
+ /* people */
+ agricola:'worker arm:1 +attack:wild',amicus:'civilian brave:6 +protect:hero +follow:hero',dominus:'ruler',
+ faber:'worker str:4 arm:1',fabri:'worker str:5 tough:8 arm:1 +attack:wild',femina:'civilian',
+ filia:'child',filius:'child',frater:'civilian',inimicus:'villain',magister:'civilian brave:4',
+ mater:'civilian brave:7 +protect:hero',mercator:'civilian brave:2 +want:shiny',miles:'soldier',milites:'soldier str:5 tough:10',
+ nauta:'worker swims',pater:'civilian str:3 brave:7 +protect:hero',puer:'child',puella:'child',
+ rex:'ruler',regina:'ruler',senex:'civilian str:1 tough:2 brave:4',soror:'civilian',vir:'civilian str:3 brave:5',
+ /* animals */
+ canis:'pet str:3 tough:4 brave:7 swims +protect:hero',equus:'livestock str:3 tough:5 brave:3 rideable swims',
+ felis:'pet str:3 tough:3 brave:6 -follow:hero +attack:reptile +attack:critter',leo:'predator str:6 tough:8 brave:9 +attack:animal',
+ porcus:'livestock',serpens:'reptile str:2 tough:2 brave:6 +eat:critter +eat:bird +want:shiny',lupus:'predator naps +eat:food',
+ avis:'bird',mus:'critter',testudo:'animal str:1 tough:6 brave:5 swims',ovis:'livestock',
+ /* gods, heroes and monsters */
+ iuppiter:'god loud str:10 tough:15 +attack:hostile',neptunus:'god swims',mercurius:'god flies',
+ hercules:'god str:9 tough:14 +attack:hostile +attack:wild',minerva:'god +attack:hostile',venus:'god brave:3',
+ apollo:'god musical +attack:wild',diana:'god arm:2 +attack:wild +attack:hostile',
+ minotaurus:'monster str:7 tough:9',medusa:'monster str:6 tough:6',cerberus:'monster str:8 tough:10 +sleep:musical',cyclops:'monster str:7 tough:10',
+ pegasus:'animal flies rideable str:3 tough:4 brave:4 +flee:hostile',
+ /* things */
+ gladius:'weapon arm:4',ascia:'weapon tool arm:3',scutum:'item',saxum:'item heavy',clavis:'item',lucerna:'item light',
+ cibus:'food',panis:'food',vinum:'drink sleepy',aqua:'drink wet',pecunia:'item shiny',speculum:'item shiny',
+ lyra:'item musical',liber:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
+ fabula:'idea',annus:'idea',iter:'idea',auxilium:'idea',vox:'idea loud',manus:'thing',
+ ignis:'nature fire hot',sol:'nature hot light',luna:'nature light',tempestas:'nature loud wet',terra:'nature heavy',
+ lutum:'nature wet',arbor:'nature climbable heavy',currus:'vehicle',navis:'vehicle floats',
+ forum:'place',oppidum:'place',roma:'place',schola:'place',taberna:'place',templum:'place',urbs:'place',villa:'place',
+ insula:'place',mare:'place wet',porta:'place',silva:'place',via:'place',pons:'place'
+};
+const RESC={};
+function resOf(noun){if(RESC[noun])return RESC[noun];const n=NB[noun];
+  const r={tags:new Set([noun]),st:{str:0,tough:0,brave:5,sight:0,arm:0},react:new Map()};
+  const apply=toks=>{for(const k of toks){if(!k)continue;const m=k.match(/^([+-])(\w+):(\w+)(?:\?(\w+))?$/);
+      if(m){const key=m[2]+':'+m[3];if(m[1]==='-')r.react.delete(key);else r.react.set(key,{v:m[2],t:m[3],c:m[4]||''});continue}
+      const s=k.match(/^(\w+):(\d+)$/);if(s){r.st[s[1]]=+s[2];continue}r.tags.add(k)}};
+  const chain=c=>{const toks=(CLS[c]||'').split(' ');if(toks[0]&&toks[0] in CLS)chain(toks.shift());r.tags.add(c);apply(toks)};
+  const toks=(RES[noun]||({p:'civilian',a:'animal',d:'god',l:'place',t:'item'})[n&&n.cat]||'thing').split(' ');chain(toks.shift());apply(toks);
+  return RESC[noun]=r}
+const aiKey=e=>e&&(e.aiKey||e.noun||(NB[e.spr]?e.spr:null));
+const aiR=e=>{const k=aiKey(e);return k&&NB[k]?resOf(k):null};
+function aiSt(e){if(!e.ai){const r=aiR(e);e.ai={tough:r?r.st.tough:0,arm:r?r.st.arm:0,tried:new Set()}}return e.ai}
+const aiCalm=e=>!e||!e.vis||!!e.zzz||!!e.stone||!!e.calm||!!e.gone;
+function aiHas(e,t){if(!e)return false;if(t==='hero')return e===S.ents.hero;if(t==='hostile'&&e.foe)return true;const r=aiR(e);return !!r&&r.tags.has(t)}
+const aiAlive=e=>!!aiR(e)&&aiR(e).tags.has('creature');
+function aiEff(e){if(e===S.ents.hero){const w=held(),r=w&&aiR(w);return 1+(r?r.st.arm:0)}const r=aiR(e);return (r?r.st.str:0)+aiSt(e).arm}
+const aiPow=e=>{const r=aiR(e);return r?Math.max(1,r.st.str):1};
+/* the level's enemies: its own (foe:1) plus any hostile creature that was summoned */
+const aiFoeIds=S=>Object.keys(S.ents).filter(k=>{const e=S.ents[k];return e&&k!=='hero'&&k!=='held'&&(e.foe||(e.oid&&aiAlive(e)&&aiHas(e,'hostile')))});
+const aiLeft=S=>aiFoeIds(S).filter(k=>!aiCalm(S.ents[k]));
+const aiMore=S=>{const L=aiLeft(S).map(k=>S.ents[k]),n=L.length;if(n&&L.every(e=>!e.foe))return `<b>But now ${aiName(L[0])} is in the way!</b>`;return n?`<b>${n===1?'One more':n+' more'} to go!</b>`:''};
+function aiName(e){if(!e)return 'it';if(e===S.ents.hero)return 'you';if(e.foe)return 'the '+((NB[aiKey(e)]||{}).en||'creature');return aiHas(e,'god')?`<b>${e.noun}</b>`:`the <b>${e.noun}</b>`}
+const aiCap=s=>s.replace(/^the /,'The ').replace(/^you/,'You').replace(/^<b>(\w)/,(m,c)=>'<b>'+c.toUpperCase());
+const aiSay=e=>{const n=NB[aiKey(e)];return n&&n.say?n.say:'!'};
+const PRI={sleep:0,flee:1,protect:2,attack:3,eat:4,want:5,use:6};
+/* the most urgent thing any creature in the scene wants to do right now, or null */
+function aiPick(S){const L=Object.entries(S.ents).filter(([k,e])=>e&&e.vis&&!e.gone&&!e.used),h=S.ents.hero;let best=null,bk=null;
+  for(const [ak,a] of L){if(ak==='hero'||ak==='held'||!aiAlive(a)||aiCalm(a))continue;const r=aiR(a),st=aiSt(a),ae=aiEff(a),rec=-(+String(a.oid||'o0').slice(1)||0);
+    for(const {v,t,c} of r.react.values()){if(!(v in PRI))continue;if(c==='armed'&&!st.arm)continue;
+      for(const [tk,T] of L){if(T===a||tk==='hero')continue;const d=Math.abs(ctr(T)-ctr(a));if(d>r.st.sight)continue;
+        const tAlive=aiAlive(T)&&!aiCalm(T),isHeld=tk==='held';let ok=false;
+        if(v==='sleep')ok=aiHas(T,t);
+        else if(v==='flee')ok=aiHas(T,t)&&(t==='fire'||t==='loud'||(tAlive&&aiEff(T)>ae&&r.st.brave<9));
+        else if(v==='attack'||v==='protect'){ok=tAlive&&!isHeld&&aiHas(T,v==='protect'?'hostile':t)&&!st.tried.has(tk)&&st.tough>=aiPow(T)&&(aiEff(T)<=ae||(r.st.brave>=9&&aiEff(T)<=ae+2));
+          if(ok&&v==='protect')ok=!!h&&Math.abs(ctr(T)-ctr(h))<70}
+        else if(v==='eat')ok=!isHeld&&aiHas(T,t)&&(aiAlive(T)?tAlive&&aiEff(T)<=ae:true);
+        else if(v==='want')ok=!isHeld&&!aiAlive(T)&&aiHas(T,t);
+        else if(v==='use')ok=!isHeld&&aiHas(a,'wields')&&!aiAlive(T)&&aiHas(T,t)&&aiR(T).st.arm>st.arm;
+        if(!ok)continue;const key=[v==='use'&&d<50?.5:PRI[v],rec,d];
+        if(!bk||key[0]<bk[0]||key[0]===bk[0]&&(key[1]<bk[1]||key[1]===bk[1]&&key[2]<bk[2])){bk=key;best={a:ak,v,t:tk}}}}}
+  return best}
+async function aiLeave(A,k,dir){const S=A.S,e=S.ents[k];if(!e)return;e.pat=0;e.zzz=0;e.flip=dir>0?1:0;const tx=dir>0?S.ww+30:-40;
+  await A.walk(k,tx,e.y,Math.min(2400,Math.max(500,Math.abs(tx-e.x)*6)));A.hide(k);e.gone=1}
+async function aiGoTo(A,k,x){const e=A.S.ents[k];if(Math.abs(x-e.x)<1)return;e.flip=x>e.x?1:0;await A.walk(k,x,e.y,Math.min(1600,Math.max(250,Math.abs(x-e.x)*7)))}
+const aiCredit=(...es)=>es.find(e=>e&&e.oid)||es.find(e=>e&&e.noun)||null;
+/* carry out one reaction; returns {msg, credit} (credit = the summoned thing that made it happen) */
+async function aiDo(A,{a:ak,v,t:tk}){const S=A.S,a=S.ents[ak],T=S.ents[tk];if(!a||!T)return null;const st=aiSt(a),nA=aiName(a),nT=aiName(T),ap=a.pat;let msg='',credit=aiCredit(T,a);
+  a.pat=0;a.walking=0;
+  if(v==='sleep'){await A.say(ak,'Yaaawn…',650);a.zzz=1;msg=`${aiCap(nA)} hears the music, sways… and falls asleep.`}
+  else if(v==='flee'){const dir=ctr(a)>=ctr(T)?1:-1,scary=aiHas(T,'fire')||aiHas(T,'loud'),
+      chase=aiAlive(T)&&!aiCalm(T)&&[...aiR(T).react.values()].some(x=>x.v==='eat'&&aiHas(a,x.t));
+    await A.say(ak,aiHas(a,'person')?'Eek!':aiSay(a),500);
+    if(chase){const tp=T.pat;T.pat=0;await A.say(tk,'!!',350);await Promise.all([aiLeave(A,ak,dir),A.wait(250).then(()=>aiLeave(A,tk,dir))]);T.pat=tp;msg=`${aiCap(nA)} runs from ${nT}, and ${nT} chases it far away!`;credit=aiCredit(a,T)}
+    else{await aiLeave(A,ak,dir);msg=scary?`${aiCap(nA)} is scared of ${nT} and runs away!`:`${aiCap(nA)} sees ${nT} and runs away!`}}
+  else if(v==='attack'||v==='protect'){const tp=T.pat;T.pat=0;T.walking=0;const side=ctr(T)>ctr(a)?1:-1;credit=aiCredit(a,T);
+    await aiGoTo(A,ak,side>0?T.x-ew(a)+2:T.x+ew(T)-2);a.flip=side>0?1:0;T.flip=side>0?0:1;
+    if(aiHas(a,'person'))A.say(ak,'Abi!',500);else A.say(ak,aiSay(a).toUpperCase(),500);
+    for(let i=0;i<3;i++){A.burst((ctr(a)+ctr(T))/2,T.y+4,'w',6);A.sfx('tap');A.shake(2);await A.wait(170)}
+    const ae=aiEff(a),te=aiEff(T);
+    if(ae>te){st.tough-=aiPow(T);await A.say(tk,aiHas(T,'animal')?'Kaii!':aiSay(T),450);await aiLeave(A,tk,side);msg=`${aiCap(nA)} fights ${nT} and chases it off!`}
+    else if(ae===te){st.tried.add(tk);T.pat=tp;msg=`${aiCap(nA)} and ${nT} glare at each other. Neither backs down.`}
+    else{T.pat=tp;await A.say(ak,'Eheu!',400);await aiLeave(A,ak,-side);msg=`${aiCap(nA)} attacks ${nT}… but loses, and runs away!`}}
+  else if(v==='eat'){if(aiAlive(T)){const tp=T.pat;T.pat=0;const dir=ctr(T)>=ctr(a)?1:-1;await A.say(ak,'!!',350);await Promise.all([aiLeave(A,tk,dir),A.wait(250).then(()=>aiLeave(A,ak,dir))]);T.pat=tp;msg=`${aiCap(nA)} chases ${nT} far away!`}
+    else{await aiGoTo(A,ak,ctr(T)-ew(a)/2);A.burst(ctr(T),T.y+2,'f',10);T.vis=0;T.used=1;await A.say(ak,'Mmm!',500);
+      if(aiHas(a,'naps')){a.zzz=1;msg=`${aiCap(nA)} gobbles up ${nT}… and falls fast asleep.`}else msg=`${aiCap(nA)} gobbles up ${nT}.`}}
+  else if(v==='want'){await aiGoTo(A,ak,ctr(T)-ew(a)/2);if(aiHas(a,'animal')){await A.say(ak,'Ooh… shiny…',700);a.zzz=1;msg=`${aiCap(nA)} curls up around ${nT} and dozes off.`}
+    else{T.vis=0;T.used=1;await A.say(ak,'Meum!',600);msg=`${aiCap(nA)} grabs ${nT}. Mine!`}}
+  else if(v==='use'){await aiGoTo(A,ak,ctr(T)-ew(a)/2);T.vis=0;T.used=1;st.arm=aiR(T).st.arm;A.sfx('pop');await A.say(ak,'Euge!',500);msg=`${aiCap(nA)} picks up ${nT}.`}
+  if(ap&&!aiCalm(a))a.pat=ap;
+  return {msg,credit}}
+/* let every creature react until things settle down (after a summon) */
+async function aiSettle(A,e){const S=A.S,msgs=[],n0=aiLeft(S).length;let credit=null;
+  for(let i=0;i<14;i++){if(!aiLeft(S).length)break;const act=aiPick(S);if(!act)break;const r=await aiDo(A,act);if(r&&r.msg){msgs.push(r.msg);credit=r.credit||credit}}
+  {const r=aiR(e);if(e&&e.vis&&!aiCalm(e)&&r&&[...r.react.values()].some(x=>x.v==='attack'||x.v==='protect')){const near=aiLeft(S).map(k=>S.ents[k]).filter(T=>T!==e&&Math.abs(ctr(T)-ctr(e))<=r.st.sight);
+    if(near.length&&near.every(T=>aiSt(e).tough<aiPow(T))&&msgs.length)msgs.push(`${aiCap(aiName(e))} is too tired to fight on.`)}}
+  {const out=[];for(const m of msgs){const p=out[out.length-1];if(p&&p.m===m)p.n++;else out.push({m,n:1})}msgs.length=0;for(const o of out)msgs.push(o.n>1?`${o.m} (×${o.n})`:o.m)}
+  const left=aiLeft(S),prog=left.length<n0;let hint='';
+  if(!msgs.length&&e&&left.length){const r=aiR(e),T=S.ents[left[0]];
+    if(r&&r.tags.has('weapon'))hint=`${Xof(e)}! Pick it up (Space) and walk up to ${aiName(T)} with it.`;
+    else if(r&&r.tags.has('musical')&&r.tags.has('portable'))hint=`${Xof(e)}! Pick it up (Space) and carry the music closer.`
+    else if(r&&r.react.has('follow:hero'))hint=`${Xof(e)}! It follows you. Walk up to ${aiName(T)} together.`}
+  const bad=left.map(k=>S.ents[k]).filter(x=>!x.foe&&left.some(k=>S.ents[k].foe));
+  return {msgs,credit,hint,prog,warn:bad.length?` Careful — ${aiName(bad[0])} is dangerous!`:''}}
+/* after something the creatures did on their own: report it, and clear the level if every enemy is dealt with */
+async function aiReport(A,r,n0){if(!r||!r.msg)return;const S=A.S;if(S.cleared){setFb(r.msg,'ok');return}
+  const left=aiLeft(S);if(sc().ai&&!left.length){const c=r.credit,w=c&&NB[c.noun]?c.noun:null;
+    if(w)await clear(A,w,[w,'s',r.msg],NB[w]);else setFb(`${r.msg} <b>The way is clear!</b>`,'ok')}
+  else setFb(`${r.msg} ${left.length<n0?aiMore(S):''}`,left.length<n0?'ok':'no')}
+async function aiHeroHit(A,k){const S=A.S,T=S.ents[k],h=S.ents.hero,w=held();T.pat=0;A.flash();A.shake(4);A.burst(ctr(T),T.y+4,'w',12);
+  await A.say(k,aiHas(T,'animal')?'Kaii!':aiSay(T),450);await aiLeave(A,k,ctr(T)>=ctr(h)?1:-1);return {msg:`You wave ${aiName(w)}, and ${aiName(T)} runs off!`,credit:w}}
+/* every frame in an ai level: pets follow you, an armed hero scares off weaker enemies, and creatures keep reacting */
+function aiTick(S,dt,now){const h=S.ents.hero;if(!h)return;
+  for(const k in S.ents){const e=S.ents[k];if(!e||!e.oid||aiCalm(e)||e.held||!aiR(e)||!aiR(e).react.has('follow:hero'))continue;const d=ctr(h)-ctr(e);
+    if(Math.abs(d)>20){e.x+=Math.sign(d)*Math.min(Math.abs(d)-20,.9*dt);e.flip=d>0?1:0;e.walking=1}else e.walking=0}
+  const w=held(),wr=w&&aiR(w);
+  if(wr&&wr.st.arm){const he=aiEff(h);for(const k of aiLeft(S)){const T=S.ents[k];if(Math.abs(ctr(T)-ctr(h))<26){
+    if(aiEff(T)<he){const n0=aiLeft(S).length;runTrig({run:async A=>aiReport(A,await aiHeroHit(A,k),n0)});return}
+    if(!T._unafraid){T._unafraid=1;bubble(T,'Ha!',700);setFb(`${aiCap(aiName(T))} isn’t scared of your <b>${w.noun}</b>!`,'no')}}}}
+  if(now-(S._aiT||0)<200)return;S._aiT=now;const act=aiPick(S);
+  if(act){const n0=aiLeft(S).length;runTrig({run:async A=>aiReport(A,await aiDo(A,act),n0)})}}
+/* a summoned hostile creature hurts you if you walk into it */
+function aiDanger(S,h,cx){for(const k of aiLeft(S)){const T=S.ents[k];if(T.foe)continue;if(Math.abs(cx-ctr(T))<ew(T)/2+3&&h.y+HH>T.y+4){S.biter=k;return 'attacked'}}return null}
 /* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
 const WW=()=>S.ww||W;
 const TR={};
@@ -1574,15 +1732,14 @@ const VICUS=qLevel({id:'vicus',hi:1,la:'Vicus',en:'Through the village',bg:'vicu
 BG.vicus=hiBG;
 
 const SNK=['serpens','serpens2','serpens3'];
-const snLeft=S=>SNK.filter(k=>{const L=S.ents[k];return L&&L.vis&&!L.zzz&&!L.stone});
+const snLeft=S=>SNK.filter(k=>!aiCalm(S.ents[k]));
 function snNext(S){const h=S.ents.hero,cx=h?h.x+HW/2:0,l=snLeft(S).sort((a,b)=>ctr(S.ents[a])-ctr(S.ents[b]));return l.find(k=>ctr(S.ents[k])>cx-12)||l[l.length-1]||null}
 async function snOff(A,M){const m=stopM(A,M);m.flip=1;const d=A.S.ww+30-m.x;await A.walk(M,A.S.ww+30,m.y,Math.min(2400,Math.max(700,d*7)));A.hide(M)}
 const snMore=S=>{const n=snLeft(S).length;return n?{more:`<b>${n===1?'One more snake':n+' more snakes'} to go!</b>`}:undefined};
-function snSword(A){A.trig({test:(S,h,cx)=>holding('gladius')&&snLeft(S).some(k=>Math.abs(cx-ctr(S.ents[k]))<30),run:async A=>{const S=A.S,cx=S.ents.hero.x+HW/2,M=snLeft(S).find(k=>Math.abs(cx-ctr(S.ents[k]))<30);A.shake(3);await A.say(M,'Sss…',600);await snOff(A,M);const n=snLeft(A.S).length;if(n){snSword(A);setFb(`Swish! The snake slithers away. <b>${n===1?'One more':n+' more'} to go — keep the sword up!</b>`,'ok')}else await A.done()}})}
 const SCENES=[
-{id:'nox',danger:(S,h,cx)=>{const L=S.ents.lupus;if(!L||!L.vis||L.zzz||L.stone)return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
+{id:'nox',ai:1,danger:(S,h,cx)=>{const L=S.ents.lupus;if(aiCalm(L))return null;return Math.abs(cx-(L.x+10))<15&&h.y+HH>L.y-14?'maul':null},la:'Lupus',en:'Get past the wolf',bg:'nox',ground:89,spawn:40,
  goal:'It’s night, and a hungry wolf is pacing up and down the path. Get past it to the golden wreath by the farmhouse!',
- setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
+ setup(S){S.ents={hero:ent({spr:'hero',x:8,y:71}),lupus:ent({spr:'lupus',noun:'lupus',foe:1,x:112,y:79,pat:1,dir:-1}),corona:ent({spr:'corona',x:174,y:80,glint:1})}},
  intro:async A=>{await A.say('lupus','Grrr… Auuu!',1200)},
  tick(S,dt){const L=S.ents.lupus;if(!L||!L.vis||!L.pat)return;L.x+=L.dir*.55*dt;if(L.x<=64){L.x=64;L.dir=1}if(L.x>=134){L.x=134;L.dir=-1}L.flip=L.dir>0?1:0;L.walking=1;
   const h=S.ents.hero;if(h&&!dead&&!busy){const d=Math.abs(h.x+6-(L.x+10));if(d<44&&!S.growl){S.growl=1;bubble(L,'Grrr…',700)}if(d>64)S.growl=0}},
@@ -1590,19 +1747,12 @@ const SCENES=[
  secret:'luna',secretHint:'What does a wolf love to sing to at night?',
  rules:[
   ['canis','s','The sheepdog races at the wolf, barking. The wolf runs off into the night!','dogChase'],
-  ['cibus panis','s','You put down the food. The wolf gobbles it up… and falls fast asleep.','feed'],
-  ['porcus','s','The wolf spots the pig and chases it far away. (Don’t worry — pigs are fast!)','chasePig'],
-  ['ignis','s','A crackling fire! Wolves hate fire — it backs away into the dark.','fire'],
-  ['gladius','s','You grab the sword and charge — the wolf runs for its life!','grab'],
-  ['agricola miles milites','s','{X} chases the wolf away with a big stick!','charge'],
-  ['leo','s','ROAR! The wolf takes one look at the lion and bolts.','lionScare'],
-  ['tempestas','s','KA-BOOM! The wolf is scared of thunder and runs back to its den.','thunder'],
   ['manus','s','A giant hand scoops up the wolf and carries it off over the hills.','lift'],
   ['luna','s','The full moon rises. The wolf sits, howls “AUUUU!” and trots off up the hill to sing to it.','howl'],
   ['lupus','f','Another wolf! They howl together… then the new one trots off. The first one keeps pacing.','duet'],
   ['equus','f','The horse sees the wolf and gallops off — without you!','bolt'],
   ['fabula','f','“Lupus in fabula!” Speak of the wolf, and here he is… still pacing.','stay'],
-  ['felis mus','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
+  ['felis','f','{X} sees the wolf and hides behind you. Not much help!','hideBehind'],
   ['aqua','f','The wolf laps up the water. Refreshed, it keeps pacing.','drink'],
   ['saxum','f','You can’t throw rocks at animals!','stay'],
   ['scutum','f','You hide behind the shield… but the wolf can still smell you.','stay'],
@@ -1613,21 +1763,12 @@ const SCENES=[
   ['lyra apollo','s','{X} plays a soft lullaby. The wolf curls up and falls asleep.','sleep:lupus'],
   ['medusa','s','Medusa stares at the wolf. It turns to stone, mid-howl!','stoneM:lupus'],
   ['venus','s','Venus smiles at the wolf. It falls in love and follows her away, wagging its tail.','love:lupus'],
-  ['ovis','s','A sheep! The wolf forgets all about you and chases it over the hill. (Don’t worry — this sheep is fast!)','chaseSheep'],
   ['pegasus','f','Pegasus takes one look at the wolf and flies away — without you!','flyOff'],
   ['neptunus mercurius','f','{X} looks at the wolf, shrugs, and vanishes. Not their job!','godOut'],
   ['minerva','f','Minerva whispers a clue: “Wolves are afraid of fire…”','godHint',{say:'Ignis…'}]
  ],
  anims:{
-  chaseSheep:async(A,e)=>{const L=stopM(A,'lupus');A.set('obj',{flip:1});await A.say('obj','Baa?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
   dogChase:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',L.x-16,e.y,600);await A.say('obj','BAU! BAU!',600);A.shake(2);L.flip=1;await A.say('lupus','Kaii!',400);A.walk('lupus',240,L.y,900);await A.walk('obj',230,e.y,1000);A.hide('obj');A.hide('lupus')},
-  feed:async(A,e)=>{e.grab=1;A.trig({drop:1,test:(S,d)=>(d.noun==='cibus'||d.noun==='panis')&&S.ents.lupus.vis&&Math.abs(d.x+ew(d)/2-(S.ents.lupus.x+10))<60,run:async A=>{const L=stopW(A),d=A.S.lastDrop,fx=d.x+ew(d)/2;L.flip=fx>L.x+10?1:0;await A.say('lupus','Snif snif…',600);await A.walk('lupus',L.flip?fx-18:fx-2,L.y,450);A.burst(fx,d.y+2,'f',10);d.vis=0;await A.say('lupus','Mmm!',600);A.set('lupus',{zzz:1});await A.wait(400);await A.done('Tiptoe past the sleeping wolf!')}});return {pend:'Pick up the food (Space), carry it toward the wolf and put it down — but don’t get too close!'}},
-  chasePig:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.say('obj','Oink?',500);L.flip=1;await A.say('lupus','!!',400);A.walk('obj',240,e.y,1000);await A.walk('lupus',250,L.y,1300);A.hide('obj');A.hide('lupus')},
-  fire:async(A)=>{await A.wait(400);const L=stopW(A);await A.say('lupus','Kaii!',600);L.flip=1;await A.walk('lupus',240,L.y,1000);A.hide('lupus')},
-  grab:async(A,e)=>{e.grab=1;A.trig({test:(S,h,cx)=>holding('gladius')&&Math.abs(cx-(S.ents.lupus.x+10))<30,run:async A=>{const L=stopW(A);A.flash();A.shake(5);A.burst(L.x+10,L.y+4,'w',14);await A.say('lupus','Kaii!',500);L.flip=1;await A.walk('lupus',240,L.y,800);A.hide('lupus');await A.done()}});return {pend:'Press Space to pick up the sword, then charge at the wolf!'}},
-  charge:async(A,e)=>{const L=stopW(A);await A.walk('obj',Math.max(e.x,L.x-ew(e)-6),e.y,600);A.shake(4);A.burst(L.x+6,L.y+4,'w',12);await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,900);await A.say('obj','Abi!',700);A.hide('lupus')},
-  lionScare:async(A,e)=>{const L=stopW(A);A.set('obj',{flip:1});await A.walk('obj',e.x+14,e.y,400);A.shake(5);await A.say('obj','ROAR!',700);L.flip=1;await A.say('lupus','Kaii!',400);await A.walk('lupus',240,L.y,800);A.hide('lupus')},
-  thunder:async(A,e)=>{const L=stopW(A);await A.tw(e,{x:L.x-14},600);A.flash();A.shake(6);A.sfx('no');await A.say('lupus','Kaii!',500);L.flip=1;A.walk('lupus',240,L.y,800);await A.wait(500);await A.tw(e,{x:230},700);A.hide('obj');A.hide('lupus')},
   lift:async(A,e)=>{const L=stopW(A);A.set('obj',{vflip:1});await A.tw(e,{x:L.x-4,y:L.y-26},500);A.sfx('pop');await Promise.all([A.tw(e,{y:-60},800),A.tw('lupus',{y:-36},800)]);A.hide('lupus');A.hide('obj')},
   howl:async(A,e)=>{await A.tw(e,{x:140,y:6},900);const L=stopW(A);L.flip=1;await A.wait(300);await A.say('lupus','AUUUUU!',1200);await A.walk('lupus',240,L.y-8,1200);A.hide('lupus')},
   duet:async(A,e)=>{A.set('obj',{flip:1});await A.say('obj','Auuu!',700);await A.say('lupus','Auuu!',700);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,900);A.hide('obj')},
@@ -1968,59 +2109,32 @@ const SCENES=[
   stormSea:async(A,e)=>{if(e)A.tw(e,{x:60},600);await A.tw(A.S,{storm:1},900);A.shake(5);await A.say('hero','Eheu!',900);await A.wait(400);if(e){A.tw(e,{x:230},800)}await A.tw(A.S,{storm:0},900);A.hide('obj')},
   swimOff:async(A,e)=>{A.set('obj',{flip:1});await A.hop('obj',50,62,500);await A.tw(e,{x:120,y:120},1100);A.hide('obj')}
  }},
-/* Templum: three snakes patrol a long temple. A success word deals with the next snake ahead of you (lyra, medusa and manus deal with them all at once). */
-{id:'templum',ww:416,danger:(S,h,cx)=>{for(const k of snLeft(S)){const L=S.ents[k];if(Math.abs(cx-ctr(L))<9&&h.y+HH>L.y+4){S.biter=k;return 'bite'}}return null},la:'Templum',en:'Get past the snakes',bg:'templum',ground:86,
+/* Templum: three snakes patrol a long temple. It runs on the Res engine (ai:1): whoever you summon reacts by their
+   traits — a soldier fights snakes, a mouse gets chased, fire scares them off. Only the special moments are written by hand. */
+{id:'templum',ww:416,ai:1,danger:(S,h,cx)=>{for(const k of snLeft(S)){const L=S.ents[k];if(Math.abs(cx-ctr(L))<9&&h.y+HH>L.y+4){S.biter=k;return 'bite'}}return null},la:'Templum',en:'Get past the snakes',bg:'templum',ground:86,
  spawn:S=>{const h=S.ents.hero,cx=h.x+HW/2,M=snNext(S);let x=cx+22;if(M)x=Math.min(x,ctr(S.ents[M])-24);return Math.max(cx+6,x)},
  goal:'A golden wreath lies at the far end of a long temple, but three hissing snakes guard the way. Get past them all!',
  setup(S){S.ents={hero:ent({spr:'hero',x:6,y:66}),corona:ent({spr:'corona',x:390,y:67,glint:1})};
-  [[120,96,140],[212,188,234],[304,280,326]].forEach(([x,a,b],i)=>S.ents[SNK[i]]=ent({spr:'serpens',x,y:76,pat:1,dir:i%2?1:-1,a,b,hiss:1}))},
+  [[120,96,140],[212,188,234],[304,280,326]].forEach(([x,a,b],i)=>S.ents[SNK[i]]=ent({spr:'serpens',noun:'serpens',foe:1,x,y:76,pat:1,dir:i%2?1:-1,a,b,hiss:1}))},
  tick(S,dt){if(dead)return;const h=S.ents.hero;for(const k of snLeft(S)){const m=S.ents[k];if(m.pat){m.x+=m.dir*.15*dt;if(m.x<=m.a){m.x=m.a;m.dir=1}if(m.x>=m.b){m.x=m.b;m.dir=-1}m.flip=m.dir>0?1:0;m.walking=1}
   if(h&&!busy){const d=Math.abs(h.x+HW/2-ctr(m));if(d<40&&!m.hissed){m.hissed=1;bubble(m,'Ssss!',700)}if(d>60)m.hissed=0}}},
  intro:async A=>{await A.say('serpens','Ssssss!',1100)},
- hints:['Something a snake would rather chase','An animal that isn’t afraid of snakes','Something to fight with'],
+ hints:['Something a snake would rather chase','Someone who isn’t afraid of snakes','Something to fight with'],
  secret:'mus',secretHint:'What is a snake’s favourite dinner?',
  rules:[
-  ['mus','s','A mouse! The snake forgets the wreath and chases it out of the temple.','chase'],
-  ['avis','s','The snake slithers off after the bird.','chase'],
-  ['felis','s','The cat pounces! The snake flees in a hurry.','pounce'],
-  ['gladius','s','You hold up the sword. Every snake takes one look and slithers away!','grab'],
-  ['miles milites','s','{X} stamps forward. The snake hisses… and leaves.','charge'],
-  ['pecunia','s','Snakes love shiny things! The snake coils up around the coins and dozes off.','shiny'],
   ['manus','s','A giant hand lifts the wreath right over all the snakes!','pluck'],
   ['serpens','s','Another snake! The two of them slither off together.','friend'],
-  ['leo canis lupus porcus equus','f','{X} creeps closer… “SSSS!” …and runs away.','flee'],
-  ['puer puella filius filia','f','{X} sees the snake and runs straight back out!','flee'],
+  ['medusa','s','Medusa’s snake hair says hello. All the snakes follow her home!','medusa'],
   ['magister','f','The teacher starts a grammar lesson. Snakes don’t have ears.','stay2',{say:'Grammatica…',reply:'Sss?'}],
   ['fabula liber','f','Snakes don’t care about stories.','stay'],
   ['aqua','f','The snake enjoys a nice cool bath.','bath'],
-  ['ignis','f','A little fire on the marble floor… it goes out.','fizzle'],
-  ['cerberus minotaurus cyclops','s','{X} stomps toward the snake. It slithers away fast!','charge'],
-  ['hercules','s','Hercules strangled two snakes when he was a baby! This one slithers away fast.','charge'],
-  ['apollo','s','Apollo once beat the giant snake Python. This little snake flees!','shoo',{cry:'Sss!'}],
-  ['iuppiter','s','KA-BOOM! A thunderbolt! The snake slithers away.','bolt',{cry:'SSS!'}],
-  ['diana','s','Diana the huntress chases the snake out of the temple.','shoo',{cry:'Sss!'}],
-  ['medusa','s','Medusa’s snake hair says hello. All the snakes follow her home!','medusa'],
-  ['lyra','s','You play the lyre. The music echoes down the temple… and every snake sways and falls asleep.','lull'],
-  ['ovis pegasus','f','{X} creeps closer… “SSSS!” …and runs away.','flee'],
   ['venus mercurius neptunus','f','{X} doesn’t like snakes and vanishes!','godOut'],
   ['minerva','f','Minerva whispers a clue: “What do snakes like to eat?”','godHint',{say:'Mus…'}]
  ],
  anims:{
-  chase:async(A,e,n)=>{const M=snNext(A.S),m=stopM(A,M);
-    if(n.fly!=null){await A.tw(e,{x:ctr(m)-6,y:56},600);await A.wait(300);A.tw(e,{x:A.S.ww+40,y:20},1600)}
-    else{A.set('obj',{flip:1});await A.walk('obj',m.x-ew(e)-4,e.y,600);await A.say('obj',n.say,600);await A.hop('obj',m.x+ew(m)+4,e.y,450);A.walk('obj',A.S.ww+40,e.y,1600)}
-    await A.say(M,'Sss!',500);await snOff(A,M);A.hide('obj');return snMore(A.S)},
-  pounce:async(A,e)=>{const M=snNext(A.S),m=stopM(A,M);A.set('obj',{flip:1});await A.walk('obj',m.x-ew(e)-6,e.y,500);await A.hop('obj',m.x-ew(e)+6,e.y,400);A.burst(ctr(m),80,'w',12);await A.say(M,'SSS!',500);await snOff(A,M);return snMore(A.S)},
-  grab:async(A,e)=>{e.grab=1;snSword(A);return {pend:'Press Space to pick up the sword, then walk up to each snake!'}},
-  charge:async(A,e)=>{const M=snNext(A.S),m=stopM(A,M);A.set('obj',{flip:1});await A.walk('obj',m.x-ew(e)-6,e.y,600);A.shake(4);await A.say(M,'Sss…',600);await snOff(A,M);return snMore(A.S)},
-  shoo:async(A,e,n,x)=>{const M=snNext(A.S),m=stopM(A,M);A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,m.x-ew(e)-10),e.y,600);if(n.say)await A.say('obj',n.say,700);A.shake(3);await A.say(M,x.cry||'Sss!',500);await snOff(A,M);await godOut(A,e);return snMore(A.S)},
-  bolt:async(A,e,n,x)=>{const M=snNext(A.S),m=stopM(A,M);if(n.say)await A.say('obj',n.say,600);A.flash();A.shake(6);A.sfx('no');A.burst(ctr(m),m.y+6,'y',18);await A.say(M,x.cry||'SSS!',500);await snOff(A,M);await godOut(A,e);return snMore(A.S)},
-  shiny:async(A,e)=>{const M=snNext(A.S),m=stopM(A,M),tx=Math.round((ctr(A.E('hero'))+ctr(m))/2);await A.tw(e,{x:tx-ew(e)/2,y:80},500);A.sfx('coin');m.flip=tx>ctr(m)?1:0;await A.walk(M,tx-ew(m)/2,76,900);A.set(M,{zzz:1});await A.say(M,'Ooh… shiny…',900);return snMore(A.S)},
   pluck:async(A,e)=>{const c=A.E('corona'),h=A.E('hero'),tx=h.x>24?h.x-16:h.x+HW+4;A.set('obj',{vflip:1});await A.tw(e,{x:c.x-6,y:40},900);await Promise.all([A.tw(e,{x:tx-6,y:40},1400),A.tw('corona',{x:tx,y:72},1400)]);await A.tw(e,{y:-60},400);A.hide('obj')},
   friend:async(A,e)=>{const M=snNext(A.S),m=stopM(A,M);A.set('obj',{flip:1});await A.walk('obj',m.x-ew(e)-4,e.y,600);A.burst(ctr(m),76,'p',12);await A.say(M,'Sss <3',700);A.walk('obj',A.S.ww+30,e.y,2200);await snOff(A,M);A.hide('obj');return snMore(A.S)},
   medusa:async(A,e)=>{const l=snLeft(A.S);l.forEach(k=>stopM(A,k));A.set('obj',{flip:1});await A.walk('obj',e.x+20,e.y,600);await A.say('obj','Venite, serpentes!',1000);for(const k of l)A.burst(ctr(A.E(k)),74,'p',8);await A.wait(300);A.walk('obj',A.S.ww+40,e.y,2600);await Promise.all(l.map(k=>snOff(A,k)));A.hide('obj')},
-  lull:async(A,e)=>{const l=snLeft(A.S);l.forEach(k=>stopM(A,k));for(let i=0;i<4;i++){A.burst(e.x+ew(e)/2,e.y+4,'y',4);A.sfx('tap');await A.wait(220)}await A.say('obj','La la la…',800);for(const k of l){A.say(k,'Yaaawn…',700);A.set(k,{zzz:1})}await A.wait(800)},
-  flee:async(A,e,n)=>{const M=snNext(A.S),m=A.E(M);A.set('obj',{flip:1});await A.walk('obj',m.x-ew(e)-14,e.y,600);await A.say(M,'SSSS!',700);if(n.say)A.say('obj','Eek!',600);A.set('obj',{flip:0});await A.walk('obj',(A.S.cam||0)-40,e.y,900);A.hide('obj')},
   stay2:async(A,e,n,x)=>ANIM.stay2(A,e,n,Object.assign({},x,{who:snNext(A.S)||'hero'})),
   bath:async(A,e)=>{const M=snNext(A.S),m=stopM(A,M);await A.tw(e,{x:m.x-2,y:68},500);A.burst(ctr(m),78,'c',18);A.hide('obj');await A.say(M,'Sss… ahh.',1000);m.pat=1}
  }},
@@ -2508,6 +2622,7 @@ function sleepPig(p){p.busy=0;p.calm=1;p.zzz=1;p.grab=1;p.walking=0;p.hop=null}
 function penTrig(A){A.trig({drop:1,test:(S,d)=>d===S.pig&&d.x+7<46,run:async A=>{const p=A.S.pig;p.calm=1;p.zzz=1;p.grab=0;bubble(p,'Oink!',800);A.S.scoop=0;await A.wait(500);await A.done('The pig is home! Go and get your reward.')}})}
 function A0snag(S){const r=S.ents.rival,k=S.snagKind;if(k==='rock'){burst(r.x+ew(r)-4,r.y+24,'b',14);shakeA=4;bubble(r,'Eheu! Rota!',1100);sfx('no')}else if(k==='pig')bubble(r,'Eheu! Porcus!',1100);else{bubble(r,'Mmm… cibus!',1100);if(S.snagFood)S.snagFood.vis=0}}
 const DEATH={
+  attacked:['Ouch! That creature is dangerous. Deal with it first!',async(A,h)=>{const id=A.S.biter,L=A.E(id);A.shake(5);await A.tw(id,{x:h.x+(ctr(L)>h.x+6?4:-4)},150);A.burst(h.x+6,h.y+8,'w',18);await A.say(id,aiSay(L).toUpperCase(),600);A.set('hero',{vflip:1});await A.wait(400);A.hide('hero');await A.wait(300)}],
   chomp:['CHOMP! The lion ate you. Summon something to deal with it first!',async(A,h)=>{const L=A.E('leo'),lx=L.x;A.set('leo',{bob:0});await A.tw('leo',{x:h.x-6},160);A.hide('hero');A.burst(h.x+6,h.y+8,'w',18);A.shake(5);await A.say('leo','CHOMP!',700);await A.tw('leo',{x:lx},400);await A.say('leo','Mmm…',600)}],
   bite:['The snake bit you! Get rid of it first.',async(A,h)=>{const id=A.S.biter||'serpens',L=A.E(id),lx=L.x;await A.tw(id,{x:h.x-4},150);A.set('hero',{tint:'#5aa83f'});await A.say(id,'SSS!',500);await A.tw(id,{x:lx},300);A.set('hero',{vflip:1});await A.wait(500);A.burst(h.x+6,h.y+10,'w',16);A.hide('hero');await A.wait(400)}],
   bonk:['BONK! The guard sent you flying. Find a way to open the gate first.',async(A,h)=>{await A.say('guard','ABI!',500);A.shake(4);A.flash();const fly=A.tw('hero',{x:-30,y:-40},700);for(let i=0;i<6;i++){A.set('hero',{flip:i%2});await A.wait(110)}await fly;A.hide('hero');await A.wait(300)}],
@@ -2575,7 +2690,7 @@ function physics(dt){
   if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
   if(fy==null&&h.y>(s.quest?qFallY(s,h.x+HW/2):S.gy+9)){die(s.fall||'splash');return}
   const tr=S.trig.find(t=>!t.up&&!t.drop&&t.test(S,h,cx));if(tr){runTrig(tr);return}
-  const d=s.danger&&s.danger(S,h,cx);if(d){die(d);return}
+  const d=(s.danger&&s.danger(S,h,cx))||(s.ai&&aiDanger(S,h,cx));if(d){die(d);return}
   if(S.cleared?(s.reached?s.reached(S,h,cx):touching(h,cx)):touching(h,cx))finish();
 }
 async function runTrig(tr){
@@ -2707,6 +2822,7 @@ function drawScene(S,sc,t){
 function frame(now){
   const dt=Math.min(3,lastT?(now-lastT)/16.67:1);physics(dt);lastT=now;
   {const tk=SCENES[si].tick;if(tk&&S.ents.hero&&modal.hidden&&!solvedNow)tk(S,dt,now)}
+  if(SCENES[si].ai&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)aiTick(S,dt,now);
   birdTick(now);
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
@@ -2901,10 +3017,10 @@ async function summon(){
   const my=tok;let A=api(my);
   if(sc().quest){try{await qSummon(n,w,my)}catch(err){if(err==='abort')return;console.error(err)}if(my!==tok)return;busy=false;render();return}
   {const h=S.ents.hero;h.walking=0;h.flip=S.flip0;S.vy=0;if(S.air){const f=floorAt(h.x+HW/2);if(f!=null&&f>=h.y-1){h.y=f;S.air=0}}}
-  const done=!!S.cleared;let noun=n,rule=done?null:findRule(w),e=null;
+  const done=!!S.cleared;let noun=n,rule=done?null:findRule(w),e=null,aiRes=null;
   A=api(my,'-');/* a noun that doesn't appear has no 'obj' of its own */
   try{
-    if(n.fx==='help'&&!done){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];e=spawnEnt(noun);e.noun=w;A=api(my,e.oid);await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
+    if(n.fx==='help'&&!done){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];e=spawnEnt(noun);e.noun=w;e.aiKey=noun.la;A=api(my,e.oid);await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
     else if(!n.fx||n.spawn||(done&&n.spr)){e=spawnEnt(n);A=api(my,e.oid)}
     if(done){if(e&&noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,900);else await A.wait(400);setFb(`${art(noun)} <b>${noun.la}</b> (${noun.en}) appears. The way is already clear — go get the golden wreath!`,'ok')}
     else if(rule){
@@ -2916,6 +3032,9 @@ async function summon(){
       else if(res&&res.more)setFb(`${fill(rule[2],noun)} ${res.more}`,'ok');
       else if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};if(e)S.pendBy[e.oid]=S.pend;setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
       else setFb(fill(rule[2],noun),'no');
+    }else if(sc().ai&&e&&(aiRes=await aiSettle(A,e),aiRes.msgs.length||aiRes.hint)){
+      if(!aiRes.msgs.length)setFb(aiRes.hint,'ok');
+      else{const m=aiRes.msgs.join(' ');if(!aiLeft(S).length){rule=[w,'s',m];await clear(A,w,rule,noun)}else setFb(`${m} ${aiRes.prog?aiMore(S):''}${aiRes.warn}`,aiRes.prog?'ok':'no')}
     }else{
       if(n.fx&&ANIM[n.fx]&&!(n.fx==='help')){await ANIM[n.fx](A,e,n);setFb(FXMSG[n.fx]||'Nothing happens.','no')}
       else{if(noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,1100);else await A.wait(500);setFb(defMsg(noun),'no')}
