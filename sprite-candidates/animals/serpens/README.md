@@ -15,3 +15,13 @@ Every frame is left-facing with a contact point on y=19; use bottom-centre ancho
 ## Note for Claude
 
 David specifically requested this new creature. Please review the art candidate and confirm dimensions/usage if adding a snake encounter or replacing an existing serpent. David has final say. No game files changed.
+
+## Smoother slither (David's follow-up)
+
+Use [serpens_slither_12f.png](../../native/serpens_slither_12f.png) as the preferred **moving** strip: 12 horizontal frames of 36 × 20 (432 × 20 total), tested for unique frames and binary alpha, with one full travelling S-wave. The head stays fixed while the wave runs down its tapering body. Original four-frame strip stays available as a fallback. Do not use the hiss as the movement animation.
+
+- [In-place animated loop](slither-loop.gif)
+- [Travelling preview across the ground](slither-travel-demo.gif)
+- [All twelve frames](slither-12f-preview.png)
+
+For Claude: select the 12-frame strip only while travelling; preserve existing collision/AI and mirror the sprite with direction. Draw the bottom at the same ground line for every frame; no vertical translation of the whole sprite. For a natural looking cycle, advance frame index by distance moved, e.g. `Math.floor(distanceInFinePixels / 1.4) % 12` (roughly 80 ms/frame at 17.5 fine pixels/s), freezing or using idle/hiss when stationary. This is a suggested visual linkage, not a game behavior or speed change. Demo shows that translation and animation together. Still requires in-engine testing.
