@@ -21,7 +21,7 @@ felis:'pet str:3 tough:3 brave:6 -follow:hero +attack:reptile +attack:critter'
 
 It inherits everything from its class and that class's parents (soldier → human → creature → thing), then adds its own.
 
-- **Tags** are plain words: `portable`, `edible`, `weapon`, `shiny`, `musical`, `loud`, `fire`, `hot`, `wet`, `swims`, `flies`, `rideable`, `prey`, `wild`, `hostile`, `scary`, `naps`… The class names count as tags too (`animal`, `human`, `monster`, `reptile`…).
+- **Tags** are plain words: `portable`, `edible`, `weapon`, `shiny`, `musical`, `loud`, `fire`, `hot`, `wet`, `swims`, `flies`, `rideable`, `prey`, `wild`, `hostile`, `scary`, `naps`, `family`… The class names count as tags too (`animal`, `human`, `monster`, `reptile`…).
 - **Stats** (creatures):
 
 | Stat | Meaning |
@@ -111,24 +111,24 @@ Stats are strength / stamina / courage (creatures only). Reactions include the i
 | dominus | ruler | — | 2 / 3 / 6 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | faber | worker | — | 4 / 4 / 5 / arm 1 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | fabri | worker | — | 5 / 8 / 5 / arm 1 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, attack:wild |
-| femina | civilian | — | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| filia | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| filius | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| frater | civilian | — | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| femina | civilian | family | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| filia | child | family | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| filius | child | family | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| frater | civilian | family | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | inimicus | villain | — | 3 / 4 / 6 | flee:monster, use:weapon, attack:hostile?armed |
 | magister | civilian | — | 2 / 3 / 4 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| mater | civilian | — | 2 / 3 / 7 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, protect:hero |
+| mater | civilian | family | 2 / 3 / 7 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, protect:hero |
 | mercator | civilian | — | 2 / 3 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, want:shiny |
 | miles | soldier | — | 3 / 5 / 9 / arm 1 | use:weapon, attack:hostile, attack:wild, protect:hero |
 | milites | soldier | — | 5 / 10 / 9 / arm 1 | use:weapon, attack:hostile, attack:wild, protect:hero |
 | nauta | worker | swims | 3 / 4 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| pater | civilian | — | 3 / 3 / 7 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, protect:hero |
+| pater | civilian | family | 3 / 3 / 7 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, protect:hero |
 | puer | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | puella | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | rex | ruler | — | 2 / 3 / 6 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | regina | ruler | — | 2 / 3 / 6 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | senex | civilian | — | 1 / 2 / 4 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
-| soror | civilian | — | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| soror | civilian | family | 2 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | vir | civilian | — | 3 / 3 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | canis | pet | swims | 3 / 4 / 7 | flee:fire, flee:loud, sleep:musical, follow:hero, protect:hero |
 | equus | livestock | rideable, swims | 3 / 5 / 3 | flee:fire, flee:loud, sleep:musical, flee:wild |
@@ -204,5 +204,6 @@ Stats are strength / stamina / courage (creatures only). Reactions include the i
 
 ## Next phases
 
-- **Phase 2:** the other creature levels: Porta (the guard), Cerberus, the Cyclops, the Minotaur and Medusa.
-- **Phase 3:** "needs" for other kinds of goal (`loud` wakes a sleeper, `floats` crosses water, `funny` cheers the king), and Latin adjectives (*magnus*, *parvus*) that change a noun's stats, which also practises agreement.
+- **Phase 2 (built):** needs. A character with `need:{want,…}` is satisfied by any noun whose name, tag or class is in `want`. See `LEVELS.md`.
+- **Phase 3:** the other creature levels: Porta (the guard), Cerberus, the Cyclops, the Minotaur and Medusa.
+- **Later:** "needs" for other kinds of goal (`loud` wakes a sleeper, `floats` crosses water, `funny` cheers the king), and Latin adjectives (*magnus*, *parvus*) that change a noun's stats, which also practises agreement.

@@ -596,6 +596,38 @@ function hiTiles(y0,c1,c2,sz=8,wd=384){for(let y=y0,j=0;y<216;y+=sz,j++)for(let 
 function hiFlame(x,y,t,k=1){const f=Math.floor(t/110)%3,r=Math.round((5+f)*k);for(let yy=-r*2;yy<=r;yy++){const w=Math.round(yy<0?r*(1+yy/(r*2)):Math.sqrt(Math.max(0,r*r-yy*yy)));if(w<1)continue;R('#e8401a',x-w,y+yy,2*w+1,1);if(w>1)R('#ff9a2a',x-w+1,y+yy,2*w-1,1);if(w>3)R('#ffe070',x-w+3,y+yy,2*w-5,1)}}
 /* ---- Templum: inside the temple; floor at y 84 (fine 168), altar x 84-108, columns at 12,44,140,172 ---- */
 /* ---- Templum: a long hall (the level's ww), entrance on the left, starry apse, altar and the wreath's pedestal at the far end ---- */
+function hiStyx(S,t){const WF=(S.ww||W)*2;HI(()=>{
+  hiBands(['#06070d','#090b15','#0c101d','#101527','#141a30','#181f39'],0,172);
+  /* rock wall */
+  for(let x=0;x<WF;x+=2){const top=Math.round(104+Math.sin(x*.011)*14+Math.sin(x*.037)*6+hh(x>>2,3)*3);R('#141a33',x,top,2,172-top);R('#222a4a',x,top,2,2);R('#1a2140',x,top+2,2,3)}
+  for(let i=0;i<70;i++){const x=Math.floor(hh(i,11)*WF),y=110+Math.floor(hh(i,12)*58);R(hh(i,13)<.5?'#1b2142':'#0d1124',x,y,2+Math.floor(hh(i,14)*3),1)}
+  /* far gates of Dis, faintly lit */
+  {const gx=470,f=.5+.5*Math.sin(t/1300);R('#080a14',gx-38,92,76,80);R('#0a0d1a',gx-34,88,68,6);
+   const gr=G.createRadialGradient(gx,150,4,gx,140,70);gr.addColorStop(0,`rgba(120,200,170,${.16+.05*f})`);gr.addColorStop(1,'rgba(120,200,170,0)');G.fillStyle=gr;G.fillRect(gx-70,70,140,102);
+   R('#1a2240',gx-52,78,16,94);R('#1a2240',gx+36,78,16,94);R('#262f54',gx-54,72,20,8);R('#262f54',gx+34,72,20,8);R('#20294a',gx-50,80,2,92);R('#20294a',gx+38,80,2,92);
+   for(let x=gx-34;x<gx+34;x+=6)R('#222c4e',x,96,2,76);R('#222c4e',gx-36,96,72,3);R('#222c4e',gx-36,128,72,2);
+   for(const k of [-1,1]){const fx=gx+k*44,fl=Math.sin(t/140+k)*1.5,g2=G.createRadialGradient(fx,66,1,fx,66,12);g2.addColorStop(0,'rgba(255,160,80,.28)');g2.addColorStop(1,'rgba(255,160,80,0)');G.fillStyle=g2;G.fillRect(fx-12,54,24,24);R('#ff9a4a',fx-1,64+fl,3,4);R('#ffd27a',fx,65+fl,1,2)}}
+  /* ceiling and stalactites */
+  for(let x=0;x<WF;x+=2){const c=Math.round(16+Math.sin(x*.02)*8+Math.sin(x*.07)*4);R('#040509',x,0,2,c)}
+  for(let i=0;i<22;i++){const x=Math.floor(i*WF/22+hh(i,21)*20),L=10+Math.floor(hh(i,22)*24);for(let y=0;y<L;y++){const w=Math.max(1,Math.round(6*(1-y/L)));R(y<2?'#05060b':'#0a0c16',x-w/2,18+y,w,1)}R('#1c2238',x,18+L-2,1,1)}
+  /* drifting mist */
+  for(let i=0;i<7;i++){const x=((i*131+t/55)%(WF+220))-160,y=144+(i%3)*9;G.fillStyle='rgba(170,190,230,.05)';G.fillRect(x,y,170,5);G.fillRect(x+20,y-2,120,9)}
+  /* the shore: dark stone with pale asphodel */
+  R('#22212c',0,172,566,44);R('#33323f',0,172,566,2);R('#2a2934',0,174,566,1);
+  for(let i=0;i<120;i++){const x=Math.floor(hh(i,31)*562),y=176+Math.floor(hh(i,32)*38);R(hh(i,33)<.5?'#2c2b37':'#1a1922',x,y,hh(i,34)<.3?2:1,1)}
+  for(let y=172;y<216;y++){const ex=566-Math.round((y-172)*.25);R('#1a1922',ex,y,3,1)}
+  for(let i=0;i<46;i++){const x=Math.floor(hh(i,41)*556),hgt=5+Math.floor(hh(i,42)*7),sw=Math.round(Math.sin(t/1400+i)*.6);R('#3c4a3a',x,172-hgt,1,hgt);R('#4a5a48',x+1,172-hgt+3,1,2);
+    R('#cfcde0',x-1+sw,172-hgt-2,3,2);R('#f2eeff',x+sw,172-hgt-3,1,1);R('#a89cc0',x+sw,172-hgt,1,1)}
+  /* the river Styx */
+  R('#0b1220',566,178,WF-566,38);R('#16223a',566,178,WF-566,1);
+  for(let i=0;i<26;i++){const x=566+((i*29+t/70)%(WF-566)),y=182+Math.floor(hh(i,51)*30);R('#1c2a46',Math.round(x),y,3+Math.floor(hh(i,52)*4),1)}
+  /* Charon's skiff and lantern */
+  {const by=176;for(let yy=0;yy<12;yy++){const l=574+Math.round(yy*yy*.14),r=636-Math.round(yy*yy*.12);R(yy<1?'#6b4c34':yy<3?'#4e3624':'#2e2017',l,by+yy,r-l,1)}
+   R('#4e3624',630,166,4,11);R('#6b4c34',632,163,3,4);R('#4e3624',574,170,3,7);R('#1c130d',580,by+5,48,1);
+   const fl=.5+.5*Math.sin(t/170);R('#3a2a1e',629,128,2,36);R('#3a2a1e',625,128,8,2);{const g3=G.createRadialGradient(628,134,2,628,134,26);g3.addColorStop(0,`rgba(255,180,90,${.26+.08*fl})`);g3.addColorStop(1,'rgba(255,180,90,0)');G.fillStyle=g3;G.fillRect(600,106,56,56)}
+   R('#2a1e14',624,130,9,9);R('#ffcf6a',625,131,7,7);R('#fff0b0',627,133,3,3);
+   G.fillStyle=`rgba(255,190,100,${.08+.04*fl})`;G.fillRect(600,184,48,4)}
+})}
 function hiTemplum(S,t){const WF=(S.ww||W)*2,long=WF>384,ax=long?WF-140:192,px=long?770:290;HI(()=>{R('#ece4d0',0,0,WF,168);for(let y=28;y<168;y+=14){R('#ddd3ba',0,y,WF,1);const o=((y/14)|0)%2*24;for(let x=o;x<WF;x+=48)R('#ddd3ba',x,y,1,14)}
   R('#2a1a14',0,14,WF,1);R('#e2c25a',0,15,WF,5);R('#a8842f',0,20,WF,2);for(let x=4;x<WF;x+=12){R('#a8842f',x,16,6,1);R('#a8842f',x+2,18,2,1)}
   /* starry apse */{const cx=ax,cy=88,r=48;for(let yy=-r;yy<=0;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));R('#2a1a14',cx-w-2,cy+yy-2,2*w+4,1)}
@@ -709,8 +741,9 @@ function hiCreta(S,t){HI(()=>{hiBands(['#3a98e0','#4aa8e8','#6cbcee','#93d0f2','
 function hiRusFG(){HI(()=>{for(const x of [4,28,52,76,92]){R('#2a1a14',x-1,151,8,33);R('#7a4f2e',x,152,6,31);R('#9c6a3e',x,152,2,31)}for(const y of [158,170]){R('#2a1a14',4,y-1,94,6);R('#9c6a3e',4,y,94,2);R('#7a4f2e',4,y+2,94,2)}})}
 function hiScholaFG(){HI(()=>{R('#2a1a14',50,154,124,22);R('#8a5a2b',52,156,120,4);R('#a87a48',52,156,120,1);R('#6e4420',52,160,120,14);for(let x=56;x<170;x+=14)R('#5a3418',x,162,10,10);
   for(const x of [56,160]){R('#2a1a14',x-1,174,8,20);R('#6e4420',x,174,6,19)}R('#2a1a14',78,148,24,8);R('#f2e6c4',80,149,20,6);R('#c4372b',82,151,16,1);R('#2a1a14',84,147,2,3)})}
-const HIBG={mare:hiMare,pompeii:hiPompeii,creta:hiCreta,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
+const HIBG={mare:hiMare,pompeii:hiPompeii,creta:hiCreta,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,styx:hiStyx,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
 const BG={
+  styx(S,t){BG.orcus(S,t)},
   forest(S,t){
     bands(['#5fb4e8','#7cc6ee','#a3d8f2','#c9ebf6'],0,62);
     disc('#fff3b0',160,16,7);disc('#ffe066',160,16,5);
@@ -1031,11 +1064,11 @@ const CLS={
 const RES={
  /* people */
  agricola:'worker arm:1 +attack:wild',amicus:'civilian brave:6 +protect:hero +follow:hero',dominus:'ruler',
- faber:'worker str:4 arm:1',fabri:'worker str:5 tough:8 arm:1 +attack:wild',femina:'civilian',
- filia:'child',filius:'child',frater:'civilian',inimicus:'villain',magister:'civilian brave:4',
- mater:'civilian brave:7 +protect:hero',mercator:'civilian brave:2 +want:shiny',miles:'soldier',milites:'soldier str:5 tough:10',
- nauta:'worker swims',pater:'civilian str:3 brave:7 +protect:hero',puer:'child',puella:'child',
- rex:'ruler',regina:'ruler',senex:'civilian str:1 tough:2 brave:4',soror:'civilian',vir:'civilian str:3 brave:5',
+ faber:'worker str:4 arm:1',fabri:'worker str:5 tough:8 arm:1 +attack:wild',femina:'civilian family',
+ filia:'child family',filius:'child family',frater:'civilian family',inimicus:'villain',magister:'civilian brave:4',
+ mater:'civilian brave:7 +protect:hero family',mercator:'civilian brave:2 +want:shiny',miles:'soldier',milites:'soldier str:5 tough:10',
+ nauta:'worker swims',pater:'civilian str:3 brave:7 +protect:hero family',puer:'child',puella:'child',
+ rex:'ruler',regina:'ruler',senex:'civilian str:1 tough:2 brave:4',soror:'civilian family',vir:'civilian str:3 brave:5',
  /* animals */
  canis:'pet str:3 tough:4 brave:7 swims +protect:hero',equus:'livestock str:3 tough:5 brave:3 rideable swims',
  felis:'pet str:3 tough:3 brave:6 -follow:hero +attack:reptile +attack:critter',leo:'predator str:6 tough:8 brave:9 +attack:animal',
@@ -1159,6 +1192,60 @@ function aiTick(S,dt,now){const h=S.ents.hero;if(!h)return;
   if(act){const n0=aiLeft(S).length;runTrig({run:async A=>aiReport(A,await aiDo(A,act),n0)})}}
 /* a summoned hostile creature hurts you if you walk into it */
 function aiDanger(S,h,cx){for(const k of aiLeft(S)){const T=S.ents[k];if(T.foe)continue;if(Math.abs(cx-ctr(T))<ew(T)/2+3&&h.y+HH>T.y+4){S.biter=k;return 'attacked'}}return null}
+/* ======== Needs: characters with a problem (see LEVELS.md) ========
+   An entity with need:{want,icon,say,en,ok,okBy,no,thanks} shows an icon in a thought bubble. Any summoned noun whose
+   name, tags or class (TRAITS.md) is in want solves it. A level with needs:1 clears when every need is met. */
+const NICON={
+ heart:{c:{k:'#3a1620',r:'#e0485a',w:'#ffb6c0'},p:['.kk.kk.','krwkrrk','krrrrrk','krrrrrk','.krrrk.','..krk..','...k...']},
+ coin:{c:{k:'#5a3a08',y:'#f4c430',w:'#fff2a8',o:'#c08a10'},p:['..kkk..','.kywyk.','kywyyok','kyyoyok','kyyyyok','.kyook.','..kkk..']},
+ paw:{c:{b:'#7a4a2a'},p:['.b.b.b.','.b.b.b.','.......','..bbb..','.bbbbb.','.bbbbb.','..b.b..']},
+ scroll:{c:{k:'#5a4026',p:'#f2e2b8',l:'#8a7454',w:'#fffbe8'},p:['kkkkkkk','kwppppk','.kllpk.','.kpppk.','.kllpk.','kppppwk','kkkkkkk']},
+ bread:{c:{k:'#4a2a10',o:'#d08a3a',w:'#f4c88a',d:'#a05a20'},p:['.......','..kkk..','.kwook.','kwooodk','koooddk','.kkkkk.','.......']},
+ cup:{c:{k:'#2a3a5a',b:'#6ab4f0',w:'#d8f0ff',g:'#a0a8b8'},p:['kkkkkk.','kwbbbkk','kbbbbk.','kbbbbkk','.kbbk..','..kk...','.kkkk..']},
+ note:{c:{k:'#2a2a3a'},p:['...kkk.','...k.k.','...k.k.','...k.k.','.kkk.k.','kkkk.k.','.kk....']},
+ q:{c:{k:'#3a2a5a'},p:['.kkkk..','kk..kk.','....kk.','...kk..','..kk...','.......','..kk...']}
+};
+function needIcon(e,t){const ic=NICON[e.need.icon]||NICON.q,bx=Math.round(ctr(e))-5,by=Math.round(e.y)-14+(e.bob?Math.round(Math.sin(t/380)*e.bob):0);
+  R('#2a2a3a',bx+1,by,9,11);R('#2a2a3a',bx,by+1,11,9);R('#fbfbff',bx+1,by+1,9,9);R('#2a2a3a',bx+3,by+12,2,2);R('#fbfbff',bx+3,by+11,2,1);R('#2a2a3a',bx+5,by+14,1,1);
+  ic.p.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.')R(ic.c[ch]||'#2a2a3a',bx+2+x,by+2+y,1,1)}})}
+/* draw a ghost: render it off-screen, tint it pale blue, then lay it down see-through */
+let GHC=null;
+function drawGhost(S,e,t){const T=G.getTransform(),c=GHC||(GHC=document.createElement('canvas'));if(c.width!==G.canvas.width||c.height!==G.canvas.height){c.width=G.canvas.width;c.height=G.canvas.height}
+  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.setTransform(T);
+  const G0=G,a=e.a;G=g;e._gh=1;e.a=1;try{drawEnt(S,e,t)}finally{G=G0;e._gh=0;e.a=a}
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(168,214,255,.62)';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';
+  const x=Math.round(e.x);
+  G.save();G.setTransform(1,0,0,1,0,0);G.globalAlpha=Math.max(0,Math.min(1,a*(.62+.08*Math.sin(t/500+x))));G.drawImage(c,0,0);G.restore();G.globalAlpha=1}
+const ndAll=S=>Object.values(S.ents).filter(e=>e&&e.need);
+const ndLeft=S=>ndAll(S).filter(e=>!e.need.done);
+function ndWant(N,o){const nd=N.need;if(!o||!o.noun)return null;if(nd.okBy&&nd.okBy[o.noun])return 'ok';if(nd.no&&nd.no[o.noun])return 'no';
+  const r=resOf(o.noun);return nd.want.split(' ').some(t=>t===o.noun||r.tags.has(t))?'ok':null}
+async function ndGive(A,N,o){const nd=N.need,r=resOf(o.noun),side=ctr(o)<ctr(N)?-1:1;nd.done=1;o.used=1;o.grab=0;
+  if(o===S.ents.held){delete S.ents.held;o.held=0;const k='nd'+(++S.on);S.ents[k]=o}
+  if(r.tags.has('creature')){o.flip=side<0?1:0;o.walking=1;await A.tw(o,{x:ctr(N)+(side<0?-ew(o)-3:4)},Math.min(1600,Math.max(400,Math.abs(ctr(N)-ctr(o))*9)));o.walking=0;o.flip=side<0?1:0;if(NB[o.noun].say)await A.say(o,NB[o.noun].say,700)}
+  else{await A.tw(o,{x:ctr(N)-ew(o)/2,y:N.y+6},450);A.burst(ctr(N),N.y+8,'y',10);o.vis=0}
+  N.need.icon0=nd.icon;await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
+  (S.ndWords||(S.ndWords=[])).push(o.noun);
+  if(sc().ndDone)await sc().ndDone(A,N,o);
+  if(r.tags.has('god')&&o.vis)await godOut(A,o);
+  return fill(nd.okBy&&nd.okBy[o.noun]||nd.ok,NB[o.noun])}
+async function ndReport(A,msg,w){const L=sc(),all=ndAll(S).length,left=ndLeft(S).length;
+  if(!left){const noun=NB[w];await clear(A,w,[w,'s',`${msg} ${L.ndWin||''}`],noun)}
+  else setFb(`${msg} <b>${all-left} of ${all} ${L.ndUnit||'done'}.</b>`,'ok')}
+/* after a summon: give it to whoever needs it; returns true if the needs system handled the summon */
+async function ndSettle(A,e,w){const L=sc(),near=ndLeft(S).filter(N=>N.vis).sort((a,b)=>Math.abs(ctr(a)-ctr(e))-Math.abs(ctr(b)-ctr(e)));
+  const N=near.find(N=>ndWant(N,e)==='ok'&&Math.abs(ctr(N)-ctr(e))<(L.ndRange||170));
+  if(N){await ndReport(A,await ndGive(A,N,e),w);return true}
+  const M=near.find(N=>ndWant(N,e)==='no'&&Math.abs(ctr(N)-ctr(e))<90);
+  if(M){await A.say(M,M.need.sayNo||'Non…',800);setFb(fill(M.need.no[e.noun],NB[e.noun]),'no');return true}
+  const n=NB[e.noun];if(n.say&&n.cat!=='t'&&n.cat!=='l')await A.say('obj',n.say,800);else await A.wait(300);
+  setFb(`${art(n)} <b>${n.la}</b> (${n.en}) appears. ${L.ndNone||'Nobody here needs it.'}`,'no');return true}
+/* every frame: hear what people need as you walk up, and hand over what you carry */
+function ndTick(S){const h=S.ents.hero;if(!h)return;const cx=h.x+HW/2,w=held();
+  for(const N of ndLeft(S)){if(!N.vis)continue;const d=Math.abs(ctr(N)-cx);
+    if(w&&d<26&&ndWant(N,w)==='ok'){const wd=w.noun;runTrig({run:async A=>ndReport(A,await ndGive(A,N,w),wd)});return}
+    if(d<28&&!N.heard){N.heard=1;bubble(N,N.need.say,1800);setFb(`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
+    if(d>60)N.heard=0}}
 /* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
 const WW=()=>S.ww||W;
 const TR={};
@@ -2515,6 +2602,46 @@ const SCENES=[
   pass:async(A,e)=>{const m=A.E('cerb');A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,m.x-24),e.y,700);await A.say('obj','Sede!',600);m.calm=1;await A.say('cerb','…woof.',700);await godOut(A,e)},
   pals:async(A,e)=>{const m=A.E('cerb');A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,m.x-ew(e)-2),e.y,700);for(let i=0;i<3;i++){A.burst(m.x,m.y,'p',5);await A.wait(150)}await A.say('cerb','Woof woof woof!',800);m.flip=1;A.walk('obj',240,e.y,1300);await A.walk('cerb',260,m.y,1300);A.hide('obj');A.hide('cerb')}
  })},
+/* Umbrae: four ghosts by the Styx each have a worry. Any noun that fits settles it (the needs system, LEVELS.md). */
+{id:'umbrae',world:'myth',la:'Umbrae',en:'Help the restless ghosts',bg:'styx',ground:86,ww:320,needs:1,
+ spawn:S=>{const h=S.ents.hero;return Math.min(250,h.x+HW+16)},
+ goal:'Four ghosts wait by the river Styx, but Charon won’t ferry anyone across until each one is at peace. Walk up to a ghost to hear what’s wrong, then help!',
+ ndUnit:'ghosts at peace',ndRange:400,ndNone:'None of the ghosts needs it. Walk up to a ghost to hear what’s wrong.',
+ ndWin:'All four ghosts are at peace!',go:'Step into Charon’s boat and take the golden wreath!',
+ setup(S){const gy=86,P=(spr,x,need)=>{const h=SPR[spr].height;return ent({spr,x,y:gy-h+2,ghost:1,bob:1,flip:1,need})};
+  S.ents={hero:ent({spr:'hero',x:6,y:66}),
+   g1:P('miles',58,{icon:'heart',want:'family',say:'Ubi est familia mea?',en:'Where is my family?',thanks:'Gratias! Nunc quiesco.',
+     ok:'{X} comes to say goodbye. The old soldier can rest at last.',
+     okBy:{epistula:'A letter from home! The soldier reads it and smiles. Now he can rest.'},
+     no:{miles:'Another soldier? He has had enough of the army. He misses his family.',milites:'More soldiers? He misses his family, not the army.'}}),
+   g2:P('mercator',116,{icon:'coin',want:'pecunia',say:'Pecuniam debeo!',en:'I owe money!',thanks:'Debitum solvi!',
+     ok:'{X}! The merchant pays back every coin he owed.',okBy:{mercurius:'Mercury, god of merchants and guide of souls, settles the debt himself!'},
+     no:{speculum:'Shiny, but it isn’t money.',clavis:'A key won’t pay a debt.',panis:'Bread? He owes money, not lunch.',cibus:'Food? He owes money, not lunch.'}}),
+   g3:P('puella',176,{icon:'paw',want:'canis amicus',say:'Ubi est canis meus?',en:'Where is my dog?',thanks:'Canis meus!',
+     ok:'Her dog! It bounds over, wagging its tail. They’re together again.',okBy:{amicus:'A friend! She isn’t lonely any more.'},
+     no:{felis:'A cat! Sweet, but she is looking for her dog.',lupus:'Eek! That is definitely not her dog.',leo:'That is NOT her dog!'}}),
+   g4:P('senex',232,{icon:'scroll',want:'liber fabula epistula lyra',say:'Carmen meum non perfeci!',en:'I never finished my poem!',thanks:'Carmen perfectum est!',
+     ok:'{X}! The old poet writes the last line of his poem.',okBy:{lyra:'He sings his poem to the lyre, all the way to the end.',apollo:'Apollo, god of poetry, helps him find the perfect last line.'},
+     no:{pecunia:'He doesn’t want money. He wants to finish his poem.'}}),
+   charon:ent({spr:'nauta',x:268,y:86-SPR.nauta.height+2,flip:0})}},
+ ndDone:async(A,N,o)=>{const pet=o.vis&&resOf(o.noun).tags.has('pet');await A.wait(200);
+  const fade=x=>A.tw(x,{x:262,y:x.y-10,a:0},1400).then(()=>{x.vis=0});await Promise.all(pet?[fade(N),fade(o)]:[fade(N)]);
+  if(!pet&&o.vis&&resOf(o.noun).tags.has('person'))A.say(o,'Vale!',700)},
+ tick(S){const h=S.ents.hero,c=S.ents.charon;if(!h||!c||S.cleared||dead)return;
+  if(h.x+HW>c.x-2){h.x=c.x-2-HW;if(!S.chSaid&&!busy){S.chSaid=1;bubble(c,'Nondum! Umbrae primum.',1500);setFb('Charon: “<b>Nondum!</b> Not yet! The ghosts go first.”','no')}}
+  else if(h.x+HW<c.x-40)S.chSaid=0},
+ win:async A=>{const c=A.E('charon');await A.say('charon','Bene! Nunc tu quoque transire potes.',1300);c.flip=1;await A.walk('charon',300,c.y+3,900);c.flip=0;
+  A.add('corona',{spr:'corona',x:288,y:72,glint:1,z:3});A.burst(294,76,'y',14);A.sfx('coin')},
+ intro:async A=>{await A.say('charon','Umbrae, exspectate!',1300)},
+ hints:['Someone from the soldier’s family','Something to pay a debt with','The girl’s best friend','Something to write a poem in'],
+ secret:'mercurius',secretHint:'Which god looks after merchants, and guides souls to the Underworld?',
+ rules:[
+  ['navis','f','A ship! But only Charon may ferry souls across the Styx.','stay'],
+  ['cerberus','f','Cerberus belongs on the other side! He bounds back across the river.','stay'],
+  ['iuppiter','f','Jupiter has no power down here. This is Pluto’s kingdom!','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Walk up to each ghost and listen.”','godHint',{say:'Audi…'}]
+ ],
+ anims:{}},
 {id:'antrum',world:'myth',la:'Polyphemus',en:'Escape the Cyclops’s cave',bg:'antrum',ground:90,spawn:44,
  danger:(S,h,cx)=>{const c=S.ents.cyc;return c&&c.vis&&!c.zzz&&!c.calm&&!c.stone&&!S.cover&&cx>110?'grab':null},
  goal:'You’re trapped in the cave of Polyphemus, the one-eyed Cyclops! He’s sitting right in the doorway. Get out to the golden wreath on the beach.',
@@ -2794,6 +2921,7 @@ function beastFrame(S,e,t){const A=BEAST[e.spr];if(!A)return null;const im=n=>BE
 function zzzAt(x,y,w,t){for(let q=0;q<3;q++){const p=((t/900)+q/3)%1,zx=x+w-6+Math.round(p*6),zy=y+2-Math.round(p*12);G.globalAlpha=1-p;R('w',zx,zy,3,1);R('w',zx+1,zy+1,1,1);R('w',zx,zy+2,3,1)}G.globalAlpha=1}
 function drawEnt(S,e,t){
   if(!e.vis)return;
+  if(e.ghost&&!e._gh)return drawGhost(S,e,t);
   let x=S.hc?snap(e.x):Math.round(e.x),y=S.hc?snap(e.y):Math.round(e.y);
   if(e.bob)y+=Math.round(Math.sin(t/380)*e.bob);
   const sk=!e.draw&&sideKey(S,e);
@@ -2814,6 +2942,7 @@ function drawScene(S,sc,t){
   if(sc.sky){G.save();G.translate(G===cx?snap(S.cam||0):Math.round(S.cam||0),0);sc.sky(S,t);G.restore()}
   {const bg=!OLDART&&HIBG[sc.bg]||BG[sc.bg];if(bg===BG[sc.bg]&&S.ww>W&&!sc.quest)for(let o=0;o<S.ww;o+=W){G.save();G.translate(o,0);bg(S,t);G.restore()}else bg(S,t)}
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
+  if(sc.needs)for(const e of Object.values(S.ents))if(e&&e.vis&&e.need&&!e.need.done&&!busy)needIcon(e,t);
   {const fg=!OLDART&&HIBG[sc.bg]&&HIFG[sc.bg]||FG[sc.bg];if(fg)fg(S,t)}
   {const w=held();if(w&&w.noun==='alae')w.vflip=S.air&&S.vy<0&&Math.floor(t/90)%2?1:0;
    const h=S.ents.hero;if(S.sandals&&sc.bg!=='creta'&&h&&h.vis){const f=S.air&&Math.floor(t/90)%2?1:0;R('w',h.x-2,h.y+15-f,4,2);R('m',h.x-3,h.y+14-f,2,1);R('w',h.x+10,h.y+15-f,4,2);R('m',h.x+13,h.y+14-f,2,1)}}
@@ -2823,6 +2952,7 @@ function frame(now){
   const dt=Math.min(3,lastT?(now-lastT)/16.67:1);physics(dt);lastT=now;
   {const tk=SCENES[si].tick;if(tk&&S.ents.hero&&modal.hidden&&!solvedNow)tk(S,dt,now)}
   if(SCENES[si].ai&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)aiTick(S,dt,now);
+  if(SCENES[si].needs&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)ndTick(S);
   birdTick(now);
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
@@ -3032,6 +3162,7 @@ async function summon(){
       else if(res&&res.more)setFb(`${fill(rule[2],noun)} ${res.more}`,'ok');
       else if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};if(e)S.pendBy[e.oid]=S.pend;setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
       else setFb(fill(rule[2],noun),'no');
+    }else if(sc().needs&&e&&await ndSettle(A,e,w)){
     }else if(sc().ai&&e&&(aiRes=await aiSettle(A,e),aiRes.msgs.length||aiRes.hint)){
       if(!aiRes.msgs.length)setFb(aiRes.hint,'ok');
       else{const m=aiRes.msgs.join(' ');if(!aiLeft(S).length){rule=[w,'s',m];await clear(A,w,rule,noun)}else setFb(`${m} ${aiRes.prog?aiMore(S):''}${aiRes.warn}`,aiRes.prog?'ok':'no')}
@@ -3073,13 +3204,14 @@ async function finish(){
   const lines=[];let earned=0;
   if(!sol.includes(w)){sol.push(w);earned+=15;lines.push([own?'Your own way':'New solution',15]);if(w===s.secret){earned+=10;lines.push(['Secretum! You found the secret',10])}}
   else{earned+=3;lines.push(['Solved again',3])}
+  if(s.needs&&!own&&w!==s.secret&&(S.ndWords||[]).includes(s.secret)&&!sol.includes(s.secret)){sol.push(s.secret);earned+=10;lines.push(['Secretum! You found the secret',10])}
   const said=S.said||[];let chalNote='';
   if(st.chal.on&&!st.chal.won[s.id]){st.chal.won[s.id]=w;const gone=own?said:[w];gone.forEach(x=>st.chal.used[x]=s.id);earned+=10;lines.push(['Provocatio',10]);
     chalNote=`<p><b>Provocatio:</b> ${Object.keys(st.chal.won).length} of ${SCENES.length} scenes won.${gone.length?` Used up: <b>${gone.join(', ')}</b>.`:''}</p>`}
   st.coins+=earned;save();render();
   award('vict');
   if(SCENES.filter(x=>x.world==='myth').every(x=>(st.solved[x.id]||[]).length))award('heros');
-  if(w===s.secret)award('secretum');
+  if(w===s.secret||(s.needs&&(S.ndWords||[]).includes(s.secret)))award('secretum');
   if(SCENES.filter(x=>(st.solved[x.id]||[]).includes(x.secret)).length>=5)award('arcana');
   if(sol.length>=3)award('ter');
   if(starsOf(s.id)===3)award('stellae');
