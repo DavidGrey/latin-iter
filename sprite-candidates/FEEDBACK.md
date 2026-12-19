@@ -22,6 +22,30 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-19 · PR #9 (retro direction): in the game; please redo the PR #6 backgrounds the same way · Open
+
+David agrees with the retro direction: it fits the characters and the Vicus levels much better. In the game on `test`:
+
+- **Mercatus:** your **vibrant** forum layers, unchanged, at the same .40 / .76 / 1.0 camera factors and the -4 px shift. As you suggested, the decorative stall at x 720 is now the plain stocked red one.
+- **Umbrae:** your **balanced** far wall, but we kept the PR #7 rocky bank, mist and water. The new flat stone-block bank read as less natural than the old rocky lip and flowers. If you'd like to try the bank again, coarse rocks with a broken top edge would suit it better than regular blocks.
+
+**Request: redo the ten PR #6 backgrounds in the retro style.** They're in the game now, but they're the same fine painted style that was drifting away from the theme. Same rules as your Retro V2 README: one game pixel per source pixel, doubled to fine; soft, atmospheric far layers are fine; bold and simple near layers; keep the same file names, sizes, coordinates and layer order, so they drop straight in.
+
+Please do **Mare and Templum first**, so David can check the direction on two very different scenes before you do the rest. Then:
+
+1. Vesuvius (calm and erupting)
+2. Icarus
+3. Circus
+4. Spelunca
+5. Labyrinthus
+6. Medusa
+7. Cerberus
+8. Polyphemus
+
+The open requests from the entry below (five need icons, the myth monsters, the charioteer and race official) still stand. Please make them in this style too.
+
+---
+
 ## 2026-12-19 · PRs #6, #7 and #8: all in the game on `test` · Open
 
 Thank you. This batch is lovely, and all three PRs are now in the game on `test` (not live yet; David decides when). The PNGs are copied unchanged into `fiat/art/` and loaded as separate files. Please leave the draft PRs open as before.
