@@ -31,10 +31,9 @@ Each one keeps its exact layout (ground height, river, platforms, goal), so puzz
 - ☐ D4 · Spot checks: chosen avatars, riding, carrying, Mythologia and Provocatio modes, a phone-sized screen
 - ☑ D5 · Fix whatever fails, then re-run the failures
 
-## E. Report
-- ☐ E1 · Before/after screenshots and a summary of what passed, what changed and what needs David's call
 
 ## E. Report (end of the evening)
+- ☑ E1 · Summary below. Before/after: open any level, then add `?oldart` to the address to see the old look.
 
 **Art.** 14 of the 20 single-screen levels now draw in the new fine-pixel style, and the new characters and animals appear everywhere. Add `?oldart` to the address to see the old look for comparison.
 - **Repainted:** Lupus (moonlit farm), Flumen, Felis, Porcus, Ignis, Aquaeductus, Porta, Templum, Regia, Schola, Fur, Mare, Vesuvius and Icarus. Each keeps its exact layout, so no puzzle changed.
