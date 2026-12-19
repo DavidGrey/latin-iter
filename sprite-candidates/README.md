@@ -59,3 +59,11 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
 | native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
 | characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |
+
+### New art: needs, Umbrae, corrected Roman props
+
+- [Need icons](needs/README.md) — ten 14 × 14 thought-bubble icons ([preview](needs/preview.png)).
+- [Umbrae pilot](backgrounds/umbrae/README.md) — painted 640 × 216 Styx cavern, split camera layers, Charon and two poling frames, and skiff ([scene](backgrounds/umbrae/scene_preview.png), [scroll endpoints](backgrounds/umbrae/scroll_preview.png)).
+- [Claude's requested object corrections](refinements/claude-corrections/README.md) — full-height ladder, armed guard kit additions, sailboat, stone bridge deck and pier ([preview](refinements/claude-corrections/preview.png)).
+
+Art candidates only; Claude integrates and tests on `test`. No game code or existing files changed except these handoff docs.
