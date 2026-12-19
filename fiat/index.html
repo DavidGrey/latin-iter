@@ -95,6 +95,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .big{font-size:20px}
 .coinline{display:grid;gap:2px;margin:8px 0;font-size:17px}
+.indicia{margin-top:4px}
 .tip{background:rgba(242,193,78,.14);border:2px solid #f2c14e;border-radius:8px;padding:8px 10px;margin:10px 0}
 .tip b{color:#f2c14e}
 .hidnote{font-style:italic;opacity:.75;margin:4px 0 12px}
@@ -246,6 +247,8 @@ Object.assign(SPR,{
   terra:mk(["....bb....","...bbbb...","..bbBbbb..",".bbbbbbBb.","bbBbbbbbbb"]),
   liber:mk(["RRRRRRRR","RrrrrrrR","RryyyyrR","RrrrrrrR","RrrrrrrR","RRRRRRRR","mmmmmmmm"]),
   charta:mk(["mmmmmw..","mmmmmmw.","mGGGGmmw","mmmmmmmm","mGGGGGmm","mmmmmmmm","mGGGmmmm","mmmmmmmm"]),
+  semen:mk(["..BB..",".bmmb.","bmmmmb","bmYmYb","bmmYmb",".bbbb."]),
+  flos:mk(["..r.r..",".rryrr.","..rrr..","...N...",".nnN...","...Nnn.","...N..."]),
   fabula:mk(["M........M","mwwwwwwwwm","mwkkwkkwwm","mwwwwwwwwm","mwkkkwkkwm","mwwwwwwwwm","M........M"]),
   annus:mk(["YYYYYYY",".wlllw.","..wlw..","...l...","..w.w..",".wlllw.","YYYYYYY"]),
   iter:mk(["MmmmmmmmmM","mmmrmmmmmm","mmrmrmmmmm","mrmmmrmmrm","mmmmmmrrmm","MmmmmmmmmM"]),
@@ -403,6 +406,8 @@ N('cibus','food','t',{spr:'cibus',art:'Some'});
 N('epistula','letter','t',{spr:'scroll'});
 N('fabula','story','t',{spr:'fabula'});
 N('charta','paper','t',{spr:'charta',art:'A sheet of',isNew:1});
+N('semen','seed','t',{spr:'semen',art:'Some',isNew:1});
+N('flos','flower','t',{spr:'flos',isNew:1});
 N('gladius','sword','t',{spr:'swordH'});
 N('ascia','axe','t',{spr:'ascia',isNew:1});
 N('iter','journey','t',{spr:'iter',fx:'journey'});
@@ -444,7 +449,7 @@ const art=n=>n.art||(/^[aeiou]/i.test(n.la)?'An':'A');
 
 /* accusatives & other known words */
 const ACC={};
-const ACC3={pistor:'pistorem',leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',testudo:'testudinem',sol:'solem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem',iuppiter:'iovem',hercules:'herculem',venus:'venerem',apollo:'apollinem',cyclops:'cyclopem',ovis:'ovem',alae:'alas'};
+const ACC3={flos:'florem',pistor:'pistorem',leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',testudo:'testudinem',sol:'solem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem',iuppiter:'iovem',hercules:'herculem',venus:'venerem',apollo:'apollinem',cyclops:'cyclopem',ovis:'ovem',alae:'alas'};
 for(const w in NB){let a=ACC3[w];if(!a&&w.endsWith('a'))a=w+'m';if(!a&&w.endsWith('us'))a=w.slice(0,-2)+'um';if(a&&a!==w)ACC[a]=w}
 const OTHER={};
 const addO=(s,kind)=>s.split('|').forEach(p=>{const [a,b]=p.split(':');OTHER[a]=[b,kind]});
@@ -583,6 +588,23 @@ function hiAquae(S,t){HI(()=>{hiDay(t,{m:120,mx:150,c:null});hiStrip(tintImg(BGN
   if(S.crum<2||S.cy<70){const sh=S.crum===1?(Math.floor(t/50)%2?2:-2):0,dy=S.crum===2?S.cy:0;G.globalAlpha=S.crum===2?Math.max(0,1-S.cy/70):1;
     for(let i=0;i<4;i++){const x=Math.round(124+i*12+(i%2?sh:-sh)),yy=128+Math.round(dy*2*(1+i*.15));R('#2a1a14',x,yy,12,12);R(i%2?'#c8b690':'#b8a47c',x+1,yy+1,10,10);R('#e2d2a8',x+1,yy+1,10,2);R('#8a7656',x+1,yy+9,10,2);R('#7a6a4c',x+4,yy+4,2,3)}G.globalAlpha=1}
   for(const rx of [80,284,320]){R('#2a1a14',rx-13,176,26,8);R('#9c8c70',rx-12,177,24,7);R('#b8a88a',rx-10,177,14,2)}})}
+/* ---- Hortus: a villa garden on a grey day; the bed is a build site (drawBed shows its stage) ---- */
+function hiHortus(S,t){HI(()=>{hiDay(t,{c:178,cx:250});
+  if(!S.sunny){G.fillStyle='rgba(96,104,124,.55)';G.fillRect(0,0,384,150);for(let i=0;i<5;i++){const x=((i*97+t/90)%520)-60;disc('#9aa0ae',x,30+i*11,22);disc('#8a90a0',x+26,34+i*11,18);disc('#a6acb8',x+12,26+i*11,16)}}
+  hiGround(LAY.pratum,S,t,0);hiHouse(152,46,34,42,0);hiFence(56,88,88);
+  if(!S.sunny){G.fillStyle='rgba(40,48,70,.18)';G.fillRect(0,150,384,66)}})}
+function drawBed(e,x,y,t){const k=e.site.k;HI(()=>{bedSoil(e,x,y,t,k);const X=x*2,W=e.w*2,bot=y*2+e.h*2;
+  R('#2a1a14',X-3,bot-5,W+6,6);R('#8a5a32',X-2,bot-4,W+4,4);R('#b07a44',X-2,bot-4,W+4,1);for(let i=0;i<W;i+=26)R('#5a3a20',X+i,bot-4,1,4);R('#5a3a20',X-3,bot-14,3,14);R('#5a3a20',X+W,bot-14,3,14)})}
+function bedSoil(e,x,y,t,k){{const X=x*2,W=e.w*2,top=y*2+4,bot=y*2+e.h*2-4;
+  if(k===0){R('#2a1a14',X-1,top-1,W+2,bot-top+1);R('#a88a58',X,top,W,bot-top);for(let i=0;i<9;i++){const cx=X+4+Math.floor(hh(i,61)*(W-8));R('#7a5e36',cx,top+2+(i%3)*3,6,1);R('#7a5e36',cx+5,top+3+(i%3)*3,1,2)}
+    for(let i=0;i<5;i++){const cx=X+6+Math.floor(hh(i,62)*(W-12));R('#8c8478',cx,top+1+(i%2)*5,3,2);R('#b8b0a2',cx,top+1+(i%2)*5,2,1)}return}
+  const wet=k>=3,soil=wet?'#4a3220':'#6a4a2c',hi=wet?'#5e4230':'#8a6440';R('#2a1a14',X-1,top-1,W+2,bot-top+1);R(soil,X,top,W,bot-top);
+  for(let r=0;r<2;r++){const ry=top+1+r*4;R(hi,X+1,ry,W-2,2);R(wet?'#3a2618':'#54381e',X+1,ry+2,W-2,1)}
+  if(k===2)for(let i=0;i<14;i++)R('#e8d8a0',X+4+Math.floor(hh(i,63)*(W-8)),top+1+(i%2)*4,1,1);
+  if(k===3)for(let i=0;i<12;i++){const cx=X+5+Math.floor(hh(i,64)*(W-10)),cy=top+1+(i%2)*4;R('#2f7a2a',cx,cy-6,1,7);R('#5ea83a',cx-2,cy-5,2,1);R('#8fd160',cx+1,cy-7,2,1)}
+  if(k>=4)for(let i=0;i<14;i++){const cx=X+4+Math.floor(hh(i,65)*(W-8)),base=top+2+(i%2)*4,hgt=14+Math.floor(hh(i,66)*12),sw=Math.round(Math.sin(t/700+i)*1);
+    R('#2f7a2a',cx,base-hgt,1,hgt);R('#5ea83a',cx+1,base-hgt+4,2,1);const c=['#e84a5f','#f2c14e','#f07ab0','#ffffff','#b45ae0'][i%5];
+    R(c,cx-1+sw,base-hgt-2,3,3);R(c,cx+sw,base-hgt-3,1,5);R('#f2c14e',cx+sw,base-hgt-1,1,1)}}}
 /* ---- Porta: the town wall (crenels at y 24-30) with a gate at x 122-150 that slides open (S.door) ---- */
 function hiPorta(S,t){HI(()=>{hiDay(t,{c:null,m:null});
   if(imgOK(MURUS)){for(let x=0;x<384;x+=32){G.drawImage(MURUS,x,50);for(let y=50+47;y<168;y+=14)G.drawImage(MURUS,0,19,32,14,x,y,32,14)}}
@@ -635,21 +657,21 @@ const FOR=n=>'forum/'+n;
 function hiForum(S,t){if(!paOK(FOR('sky_city_far'),FOR('facades_mid'),FOR('pavement_near'),FOR('scenery/taberna_red_closed'),FOR('scenery/furnus_cold'),FOR('scenery/taberna_teal_closed')))return hiMercatus(S,t);HI(()=>{
   G.save();G.translate(Math.round((S.cam||0)*2),0);hiSky(S,t,1);G.restore();/* the shared Vicus sky (drawn in screen space), clouds and mountains behind ChatGPT's see-through city layer */
   paL(S,FOR('sky_city_far'),.4);
-  const c=Math.round((S.cam||0)*2);paL(S,FOR('facades_mid'),.76,0,-4);G.save();G.beginPath();G.rect(116,0,768,216);G.clip();paL(S,FOR('pavement_near'),1,0,-4);R('#9e8867',116,212,652,4);G.restore();
-  /* the wheat field outside town */
-  {const cut=S.cut;R('#6a5030',0,168,116,48);R('#7a5a38',0,168,116,2);for(let i=0;i<40;i++)R(hh(i,77)<.5?'#5a4228':'#86653e',Math.floor(hh(i,78)*112),172+Math.floor(hh(i,79)*40),3,1);
+  const c=Math.round((S.cam||0)*2);paL(S,FOR('facades_mid'),.76,0,-4);G.save();G.beginPath();G.rect(S.open?0:116,0,768,216);G.clip();paL(S,FOR('pavement_near'),1,0,-4);R('#9e8867',S.open?0:116,212,768,4);G.restore();
+  /* the wheat field outside town (not when S.open: the forum is paved right across) */
+  if(!S.open){const cut=S.cut;R('#6a5030',0,168,116,48);R('#7a5a38',0,168,116,2);for(let i=0;i<40;i++)R(hh(i,77)<.5?'#5a4228':'#86653e',Math.floor(hh(i,78)*112),172+Math.floor(hh(i,79)*40),3,1);
    R('#8a6a2a',0,150,112,18);for(let x=0;x<112;x+=2){const hgt=cut?3+Math.floor(hh(x,71)*3):16+Math.floor(hh(x,72)*10),sw=cut?0:Math.round(Math.sin(t/900+x*.15));
     R(cut?'#b8963a':'#d8a838',x,168-hgt,2,hgt);if(!cut){R('#f2d06a',x+sw,168-hgt-3,2,4);R('#b88a28',x+sw,168-hgt+1,1,1)}}
    if(cut)for(const sx of [20,66])paAt(FOR('props/frumentum'),sx,168)||R('#a87a22',sx,150,10,18);
    for(let x=0;x<112;x+=14)R('#7a5a34',x,150,2,18);R('#7a5a34',0,152,112,2)}
-  R('#2a1a14',114,166,3,50);R('#8a7e70',116,166,4,50);
+  if(!S.open){R('#2a1a14',114,166,3,50);R('#8a7e70',116,166,4,50)}
   /* bakery stall and oven */
   paAt(FOR(S.loaves>0?'scenery/taberna_red_stocked':S.oven?'scenery/taberna_red_empty':'scenery/taberna_red_closed'),190,170);
   if(S.oven){paAt(FOR('scenery/furnus_lit'),270,170);const f=PA(FOR('scenery/furnus_fire_2f'));if(imgOK(f))G.drawImage(f,Math.floor(t/280)%2*54,0,54,52,243,118,54,52);
     for(let i=0;i<3;i++){const p=((t/1400)+i/3)%1;G.globalAlpha=.45*(1-p);R('#d8d0ca',276+Math.round(Math.sin(p*6+i)*3),108-Math.round(p*30),4,4);G.globalAlpha=1}}
   else paAt(FOR('scenery/furnus_cold'),270,170);
   /* background crowd and the merchant's stall */
-  {const tb=PA(FOR('scenery/turba_murmur_2f'));if(imgOK(tb))G.drawImage(tb,Math.floor(t/650)%2*76,0,76,30,462,134,76,30)}
+  if(!S.open){const tb=PA(FOR('scenery/turba_murmur_2f'));if(imgOK(tb))G.drawImage(tb,Math.floor(t/650)%2*76,0,76,30,462,134,76,30)}
   paAt(FOR('props/amphora'),548,170);paAt(FOR('props/amphora'),562,170);
   paAt(FOR(S.shop?'scenery/taberna_teal_stocked':'scenery/taberna_teal_closed'),600,170);
   paAt(FOR('scenery/taberna_red_stocked'),720,170)})}
@@ -919,7 +941,7 @@ function hiAntrumP(S,t){const C=n=>LV('antrum/'+n);if(!paOK(C('outside_sea'),C('
   paL(S,C('cave_wall_and_mouth'),0);paL(S,C('stalactites'),0);
   paFloor(178,'#3e3024','#5a4a38','#2e2219','#4a3a2a',0,312);
   R('#e8d08a',312,178,72,38);R('#d4b66c',312,178,72,2);for(let i=0;i<8;i++)R('#c9a85c',316+Math.floor(hh(i,43)*64),186+Math.floor(hh(i,44)*26),3,1)})}
-const HIBG={mare:hiMareP,pompeii:hiPompeiiP,creta:hiCretaP,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplumP,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
+const HIBG={hortus:hiHortus,mare:hiMareP,pompeii:hiPompeiiP,creta:hiCretaP,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplumP,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
 const BG={
   styx(S,t){BG.orcus(S,t)},
   mercatus(S,t){BG.porta(S,t)},
@@ -962,6 +984,7 @@ const BG={
     R('#8a7450',gx-3,gy-14,3,14);R('#8a7450',gx+gw,gy-14,3,14);
     R('#9d9184',0,84,W,24);for(let y=86;y<H;y+=5)for(let x=(y%2)*4;x<W;x+=9)R('#877b6e',x,y,6,1);
   },
+  hortus(S,t){return BG.pratum(S,t)},
   pratum(S,t){
     bands(['#78c2ef','#a2d6f3','#d0ecf8'],0,56);
     disc('#fff0a0',160,16,6);cloud((t/160)%260-30,10);cloud((140+t/220)%260-30,20);
@@ -1263,7 +1286,7 @@ const RES={
  /* things */
  gladius:'weapon arm:4',ascia:'weapon tool arm:3',scutum:'item',saxum:'item heavy',clavis:'item',lucerna:'item light',
  cibus:'food',panis:'food',frumentum:'item grain',vinum:'drink sleepy',aqua:'drink wet',pecunia:'item shiny',speculum:'item shiny',
- lyra:'item musical',liber:'item',charta:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
+ lyra:'item musical',liber:'item',charta:'item',semen:'item',flos:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
  fabula:'idea',annus:'idea',iter:'idea',auxilium:'idea',vox:'idea loud',manus:'thing',
  ignis:'nature fire hot',sol:'nature hot light',luna:'nature light',tempestas:'nature loud wet',terra:'nature heavy',
  lutum:'nature wet',arbor:'nature climbable heavy',currus:'vehicle',navis:'vehicle floats',
@@ -1411,20 +1434,25 @@ function ndWant(N,o){const nd=N.need;if(!o||!o.noun)return null;if(nd.okBy&&nd.o
   const r=resOf(o.noun);return nd.want.split(' ').some(t=>t===o.noun||r.tags.has(t))?'ok':null}
 async function ndGive(A,N,o){const nd=N.need,r=resOf(o.noun),side=ctr(o)<ctr(N)?-1:1;nd.done=1;o.used=1;o.grab=0;
   if(o===S.ents.held){delete S.ents.held;o.held=0;const k='nd'+(++S.on);S.ents[k]=o}
-  if(r.tags.has('creature')){o.flip=side<0?1:0;o.walking=1;await A.tw(o,{x:ctr(N)+(side<0?-ew(o)-3:4)},Math.min(1600,Math.max(400,Math.abs(ctr(N)-ctr(o))*9)));o.walking=0;o.flip=side<0?1:0;if(NB[o.noun].say)await A.say(o,NB[o.noun].say,700)}
+  if(N.site&&NB[o.noun].fly&&!r.tags.has('creature')){A.burst(ctr(o),o.y+4,'y',10);await A.wait(300)}/* the sun or a rain cloud helps from the sky */
+  else if(r.tags.has('creature')){o.flip=side<0?1:0;o.walking=1;await A.tw(o,{x:ctr(N)+(side<0?-ew(o)-3:4)},Math.min(1600,Math.max(400,Math.abs(ctr(N)-ctr(o))*9)));o.walking=0;o.flip=side<0?1:0;if(NB[o.noun].say)await A.say(o,NB[o.noun].say,700)}
   else{await A.tw(o,{x:ctr(N)-ew(o)/2,y:N.y+6},450);A.burst(ctr(N),N.y+8,'y',10);o.vis=0}
-  N.need.icon0=nd.icon;await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
+  N.need.icon0=nd.icon;if(N.site){A.burst(ctr(N),N.y+2,'y',14);A.sfx('pop');await A.wait(350)}else await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
   (S.ndWords||(S.ndWords=[])).push(o.noun);
   const extra=sc().ndDone?await sc().ndDone(A,N,o):'';
   if(r.tags.has('god')&&o.vis)await godOut(A,o);
+  if(nd.on)await nd.on(A,N,o);
+  if(N.site){const st=N.site;st.k++;if(st.k<st.stages.length){N.need=Object.assign({},st.stages[st.k]);N.heard=0}}
   return fill(nd.okBy&&nd.okBy[o.noun]||nd.ok,NB[o.noun])+(extra?' '+extra:'')}
 /* a need that settles itself once something else is true (nd.cond) */
 async function ndCond(A,N){const nd=N.need;nd.done=1;await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
   const extra=sc().ndDone?await sc().ndDone(A,N,null):'';return nd.okCond+(extra?' '+extra:'')}
-async function ndReport(A,msg,w){const L=sc(),all=ndAll(S).length,left=ndLeft(S).length;w=w||(S.ndWords||[]).slice(-1)[0]||'auxilium';
+/* build sites count every stage; plain needs count once each */
+function ndCount(S){let all=0,dn=0;for(const N of ndAll(S)){if(N.site){all+=N.site.stages.length;dn+=N.site.k}else{all++;if(N.need.done)dn++}}return [dn,all]}
+async function ndReport(A,msg,w){const L=sc(),[dn,all]=ndCount(S),left=ndLeft(S).length;w=w||(S.ndWords||[]).slice(-1)[0]||'auxilium';
   if(L.ndGoal){const g=S.ents[L.ndGoal];if(g&&g.need.done)await clear(A,w,[w,'s',[msg,L.ndWin].filter(Boolean).join(' ')],NB[w]);else setFb(msg,'ok');return}
   if(!left){const noun=NB[w];await clear(A,w,[w,'s',`${msg} ${L.ndWin||''}`],noun)}
-  else setFb(`${msg} <b>${all-left} of ${all} ${L.ndUnit||'done'}.</b>`,'ok')}
+  else setFb(`${msg} <b>${dn} of ${all} ${L.ndUnit||'done'}.</b>`,'ok')}
 /* after a summon: give it to whoever needs it; returns true if the needs system handled the summon */
 async function ndSettle(A,e,w){const L=sc(),near=ndLeft(S).filter(N=>N.vis).sort((a,b)=>Math.abs(ctr(a)-ctr(e))-Math.abs(ctr(b)-ctr(e)));
   const N=near.find(N=>ndWant(N,e)==='ok'&&Math.abs(ctr(N)-ctr(e))<(L.ndRange||170));
@@ -1440,6 +1468,30 @@ function ndTick(S){const h=S.ents.hero;if(!h)return;const cx=h.x+HW/2,w=held();
     if(N.need.cond&&N.need.cond(S)){runTrig({run:async A=>ndReport(A,await ndCond(A,N))});return}
     if(d<28&&!N.heard){N.heard=1;if(!N.need.sign)bubble(N,N.need.say,1800);setFb(sc().ndLatin?`“<b>${N.need.say}</b>”`:`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
     if(d>60)N.heard=0}}
+/* ======== Build sites (LEVELS.md): a needs entity with stages. Each stage is a need; meeting it moves the
+   site to its next stage, and the site's draw() shows how far it has got. The level clears when every site is finished.
+   siteEnt({x,y,w,h,draw,site:{stages:[{want,say,en,ok,okBy,no,icon,on}]}}) ======== */
+function siteEnt(o){const e=ent(o);e.site.k=0;e.need=Object.assign({},e.site.stages[0]);return e}
+/* ======== Clues (LEVELS.md): people who say something in Latin. Walk up to read it (click for the English);
+   everything read goes in the Indicia list under the goal. Then accuse: stand by a suspect and summon one of the
+   level's accuse nouns (a soldier). Ents: clue:{la,en}; suspects also have suspect:1, guilty, deny, confess. ======== */
+function clShow(){const s=sc(),L=S.clues||[];$('#goal').innerHTML=`<b>Goal:</b> ${s.goal}`+(L.length?`<div class="indicia"><b>Indicia</b> <small>(clues)</small>: ${L.map(c=>`<i>${c}</i>`).join(' · ')}</div>`:'')}
+function clTick(S){const h=S.ents.hero;if(!h)return;const cx=h.x+HW/2;
+  for(const e of Object.values(S.ents)){if(!e||!e.vis||!e.clue)continue;const d=Math.abs(ctr(e)-cx);
+    if(d<22&&!e.heard){e.heard=1;bubble(e,e.clue.la,2400);setFb(`“<b>${e.clue.la}</b>” <small>— click them for the English</small>`,'hint');
+      const L=S.clues||(S.clues=[]);if(!L.includes(e.clue.la)){L.push(e.clue.la);clShow()}}
+    if(d>46)e.heard=0}}
+const clAccuses=w=>(sc().accuse||'').split(' ').includes(w);
+async function clLeave(A,e){e.flip=0;await A.walk('obj',-30,e.y,900);A.hide('obj')}
+async function clSettle(A,e,w){const L=sc(),h=S.ents.hero,hx=h.x+HW/2;
+  const sus=Object.keys(S.ents).filter(k=>S.ents[k].vis&&S.ents[k].suspect).sort((a,b)=>Math.abs(ctr(S.ents[a])-hx)-Math.abs(ctr(S.ents[b])-hx));
+  const sid=sus[0],s=sid&&S.ents[sid];
+  if(!s||Math.abs(ctr(s)-hx)>(L.clRange||26)){await A.say('obj',L.clWho||'Quis est fur?',1000);setFb(L.clFar||'Who is it? Read the clues, stand right next to the one you think did it, then summon again.','no');await clLeave(A,e);return}
+  await A.walk('obj',ctr(s)<ctr(e)?ctr(s)+ew(s)/2+2:ctr(s)-ew(s)/2-ew(e)-2,e.y,500);
+  await A.say('obj',L.clAsk||'Tune es fur?',1000);
+  if(s.guilty){await A.say(sid,s.confess||'Eheu! Ego sum fur.',1300);if(L.clCaught)await L.clCaught(A,sid,e);
+    await clear(A,w,[w,'s',L.clWin||'You caught the thief!'],NB[w])}
+  else{await A.say(sid,s.deny||'Non sum fur!',1300);setFb(`${s.denyEn?`“${s.denyEn}” `:''}<b>Wrong person!</b> Read the clues again.`,'no');await clLeave(A,e)}}
 /* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
 const WW=()=>S.ww||W;
 const TR={};
@@ -2257,6 +2309,30 @@ const SCENES=[
   fuel:async(A,e)=>{await A.tw(e,{x:130,y:38},450);A.hide('obj');A.burst(140,40,'#ff8a1e',20);await A.tw(A.S,{fire:1.7},500);await A.wait(500);await A.tw(A.S,{fire:1},700)},
   burnHand:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:126,y:14},500);await A.say('obj','OW!',600);await A.tw(e,{y:-60},400);A.hide('obj')}
  }},
+/* Hortus: the first build-site level. One garden bed, four stages (dig, seed, water, sun). See LEVELS.md. */
+{id:'hortus',la:'Hortus',en:'Plant a garden',bg:'hortus',ground:88,needs:1,spawn:S=>Math.max(60,Math.min(176,S.ents.hero.x+22)),prize:['mater',60],ndRange:400,ndUnit:'garden jobs done',
+ ndNone:'The garden doesn’t need that. Walk up to the flower bed to see what it needs.',ndWin:'The flowers bloom! Mater has her garden.',go:'Take the golden wreath from Mater!',
+ goal:'Mater wants a garden full of flowers for the feast, but the flower bed is hard, bare earth and the day is grey. Make the garden grow!',
+ setup(S){S.sunny=0;S.ents={hero:ent({spr:'hero',x:6,y:68}),mater:ent({spr:'mater',x:34,y:88-SPR.mater.height,talk:['Hortum pulchrum volo!','I want a beautiful garden!']}),
+   bed:siteEnt({x:96,y:80,w:52,h:8,draw:drawBed,site:{stages:[
+    {want:'agricola ascia porcus hercules faber fabri manus',icon:'tool',say:'Terra dura est.',en:'The ground is hard.',ok:'{X} breaks up the hard ground.',
+     okBy:{porcus:'The pig roots up the whole bed with its snout. Oink!',manus:'A giant hand rakes the ground soft.',hercules:'Hercules digs the whole bed in one mighty heave.',ascia:'Chop chop! The axe breaks up the hard ground.'},
+     no:{aqua:'The water just runs off the hard ground. Dig it first!',semen:'The seeds bounce off the hard ground. Dig it first!',frumentum:'The grain bounces off the hard ground. Dig it first!'}},
+    {want:'semen frumentum flos',icon:'grain',say:'Semina desunt.',en:'There are no seeds.',ok:'{X}! The seeds go into the soft earth.',
+     okBy:{frumentum:'Grain is seed too! It goes into the soft earth.',flos:'Flowers! You plant them in the soft earth.'},no:{avis:'The bird would eat the seeds, not plant them!',panis:'You can’t grow bread!'}},
+    {want:'aqua tempestas neptunus',icon:'cup',say:'Terra sicca est.',en:'The earth is dry.',ok:'{X}! The thirsty earth drinks it up, and green shoots appear.',
+     okBy:{tempestas:'A little rain shower waters the bed. Green shoots appear!',neptunus:'Neptune sprinkles the bed. Green shoots appear!'},no:{mare:'A whole sea would wash the garden away!',vinum:'Wine?! Plants drink water.'}},
+    {want:'sol apollo',icon:'q',say:'Sol non lucet.',en:'The sun isn’t shining.',ok:'{X}! The clouds part and the sun shines on the garden.',
+     okBy:{apollo:'Apollo drives the sun out from behind the clouds.'},no:{luna:'The moon is pretty, but flowers need the sun.',lucerna:'A lamp is far too small to grow a garden.'},on:async A=>{A.S.sunny=1}}]}})}},
+ intro:async A=>{await A.say('mater','Hortum pulchrum volo!',1400)},
+ hints:['Someone or something to dig the hard ground','Something to plant','Something to wet the dry earth','Something bright in the sky'],
+ secret:'venus',secretHint:'Which goddess looked after gardens and flowers?',
+ rules:[
+  ['venus','s','Venus, goddess of gardens, smiles. The clouds part and flowers burst open everywhere!','bloomAll'],
+  ['ignis','f','Fire in the garden?! That would burn it, not grow it.','stay'],
+  ['lupus leo serpens','f','{X} tramples straight through the garden. Not helpful!','stay']
+ ],
+ anims:{bloomAll:async(A,e)=>{const b=A.E('bed');A.S.sunny=1;b.site.k=b.site.stages.length;b.need.done=1;for(let i=0;i<4;i++){A.burst(ctr(b)-20+i*13,b.y,'p',6);await A.wait(150)}await godOut(A,e)}}},
 {id:'aquae',la:'Aquaeductus',en:'Cross the broken aqueduct',bg:'aquae',ground:62,spawn:22,fall:'tumble',
  floor:(S,cx)=>{if(S.crum>=2&&cx>=62&&cx<86)return null;return segFloor(AQ,cx)},
  goal:'Walk along the top of the old aqueduct to reach Rome. Jump the cracks, don’t stand still on loose stones — and find a way over the big broken gap!',
@@ -2519,6 +2595,33 @@ const SCENES=[
   ['minerva','f','Minerva whispers a clue: “Bread starts in the field…”','godHint',{say:'Frumentum…'}]
  ],
  anims:{}},
+/* Quis est fur?: the first clues level. Read what everyone says, then stand by the thief and summon a soldier. */
+{id:'quisfur',la:'Quis est fur?',en:'Who is the thief?',bg:'mercatus',ground:84,ww:384,clues:1,accuse:'miles milites',prize:['merc',60],
+ spawn:S=>S.ents.hero.x+14,
+ goal:'Someone has stolen the merchant’s money! Walk up to everyone and read what they say. When you know who did it, stand next to the thief and summon someone to arrest him.',
+ clWin:'The sailor confesses and hands back the money. Off to the judge with him!',go:'Take the golden wreath from the merchant!',
+ setup(S){S.open=1;S.oven=1;S.loaves=1;S.shop=1;const gy=84,C=(spr,x,la,en,o={})=>ent(Object.assign({spr,x,y:gy-SPR[spr].height,clue:{la,en},talk:[la,en]},o));
+  S.ents={hero:ent({spr:'hero',x:10,y:64}),
+   merc:C('mercator',40,'Fur pecuniam meam cepit!','A thief took my money!',{flip:1}),
+   puella:C('puella',112,'Fur canem habet.','The thief has a dog.'),
+   agricola:C('agricola',170,'Agricola sum. Canem habeo.','I am a farmer. I have a dog.',{suspect:1,deny:'Non sum fur! Agricola sum.',denyEn:'I’m not the thief! I’m a farmer.'}),
+   canis1:ent({spr:'canis',x:186,y:gy-SPR.canis.height,flip:1}),
+   nauta:C('nauta',220,'Nauta sum. Canem habeo.','I am a sailor. I have a dog.',{suspect:1,guilty:1,confess:'Eheu! Ego sum fur.'}),
+   canis2:ent({spr:'canis',x:236,y:gy-SPR.canis.height,flip:1}),
+   faber:C('faber',270,'Faber sum. Canem non habeo.','I am a blacksmith. I do not have a dog.',{suspect:1,deny:'Non sum fur! Canem non habeo.',denyEn:'I’m not the thief! I don’t have a dog.'}),
+   senex:C('senex',330,'Fur agricola non est.','The thief is not a farmer.')}},
+ clCaught:async(A,sid,e)=>{const t=A.E(sid);A.burst(ctr(t),t.y+6,'y',12);A.sfx('coin');await A.say('merc','Pecunia mea! Gratias!',1100);
+  t.flip=1;e.flip=1;A.walk(sid,A.S.ww+30,t.y,2400);await A.walk('obj',A.S.ww+50,e.y,2600);A.hide(sid);A.hide('obj')},
+ hints:['Walk up to everyone and read what they say','Who has a dog?','Who is not a farmer?','Stand next to the thief and summon a soldier'],
+ secret:'mercurius',secretHint:'Which god looks after thieves (and merchants)?',
+ rules:[
+  ['mercurius','s','Mercury, god of thieves, knows every thief in Rome. He points straight at the sailor, who hands back the money!','godPoint'],
+  ['canis','f','Another dog! Now that doesn’t help you tell who the thief is.','stay'],
+  ['pecunia','f','Some money for the merchant… but the thief still has his! Find the thief.','stay'],
+  ['iuppiter','f','Jupiter booms: “Find the thief yourself, mortal!” and vanishes.','godOut']
+ ],
+ anims:{godPoint:async(A,e)=>{const t=A.E('nauta');await A.walk('obj',ctr(t)-24,e.y,700);await A.say('obj','Ille est fur!',1000);await A.say('nauta','Eheu! Ego sum fur.',1100);
+  A.burst(ctr(t),t.y+6,'y',12);A.sfx('coin');await A.say('merc','Pecunia mea! Gratias!',1000);t.flip=1;A.walk('nauta',A.S.ww+30,t.y,2400);await godOut(A,e);await A.wait(900);A.hide('nauta')}}},
 {id:'tecta',la:'Fur',en:'Catch the rooftop thief',bg:'tecta',ground:58,spawn:24,bounce:(S,cx)=>AWN.some(([a,b])=>cx>=a&&cx<b)?3.9:0,
  floor:(S,cx)=>segFloor(TE,cx),
  goal:'A thief has stolen the golden wreath and is laughing at you from the rooftops! He’s faster than you — stop him, then climb up and get it back.',
@@ -3258,6 +3361,7 @@ function frame(now){
   {const tk=SCENES[si].tick;if(tk&&S.ents.hero&&modal.hidden&&!solvedNow)tk(S,dt,now)}
   if(SCENES[si].ai&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)aiTick(S,dt,now);
   if(SCENES[si].needs&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)ndTick(S);
+  if(SCENES[si].clues&&S.ents.hero&&modal.hidden&&!solvedNow&&!busy&&!dead)clTick(S);
   birdTick(now);
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];const p=Math.min(1,(now-a.t0)/a.dur);const k=p<.5?2*p*p:1-((-2*p+2)**2)/2;
     for(const key in a.props)a.o[key]=a.s0[key]+(a.props[key]-a.s0[key])*k;
@@ -3468,6 +3572,7 @@ async function summon(){
     if(n.fx==='help'&&!done){const ok=HELPERS.filter(h=>(findRule(h)||[])[1]==='s');const pool=ok.length?ok:HELPERS;noun=NB[pool[Math.floor(Math.random()*pool.length)]];e=spawnEnt(noun);e.noun=w;e.aiKey=noun.la;A=api(my,e.oid);await A.say('obj','Auxilium adsum!',900);rule=findRule(noun.la)}
     else if(!n.fx||n.spawn||(done&&n.spr)){e=spawnEnt(n);A=api(my,e.oid)}
     if(done){if(e&&noun.say&&noun.cat!=='t'&&noun.cat!=='l')await A.say('obj',noun.say,900);else await A.wait(400);setFb(`${art(noun)} <b>${noun.la}</b> (${noun.en}) appears. The way is already clear — go get the golden wreath!`,'ok')}
+    else if(sc().clues&&e&&clAccuses(w)){await clSettle(A,e,w)}
     else if(rule){
       const [nm,param]=rule[3].split(':');
       const fn=(sc().anims&&sc().anims[nm])||MYA[nm]||ANIM[nm];

@@ -17,8 +17,8 @@ The idea, from ChatGPT's Scribblenauts research: design levels around **making s
 | **Res** (`TRAITS.md`) | what every noun is; creatures react to each other | built (Lupus, Templum) |
 | **Needs** | characters with a problem; any fitting noun solves it | built (Umbrae, Mercatus, Ludi) |
 | **Nova** | big scrolling levels with stops and *folia* | built (Vicus) |
-| **Clues** | Latin statements to read, then a choice or a proof to summon | **to build** (investigation levels) |
-| **Build sites** | spots in the scene that change, stage by stage, as the right nouns arrive | **to build** (construction levels) |
+| **Clues** | Latin statements to read, then a choice or a proof to summon | **built** (`clues:1`, pilot: Quis est fur?). People with `clue:{la,en}` speak when you walk up; what they said is listed under the goal as *Indicia*. Stand by a `suspect` and summon an `accuse` noun (miles). |
+| **Build sites** | spots in the scene that change, stage by stage, as the right nouns arrive | **built** (`siteEnt`, on the Needs engine, pilot: Hortus). Each stage is a need; a site's `draw` shows its stage. |
 | **Riddles** | a speaker asks in Latin; the answer is a noun | **to build** (Oraculum, Sphinx), small |
 
 ## 2. The mix
