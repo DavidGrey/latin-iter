@@ -59,3 +59,7 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
 | native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
 | characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |
+
+### Forum — The Market Crisis
+
+[Forum art pack](backgrounds/forum/README.md): three modular parallax layers, recognizable state changes for bakery and market stalls, brick oven (cold/lit and animated), baker/merchant character kits, crowd, grain and market goods. [Full scene](backgrounds/forum/scene_preview.png) · [Asset preview](backgrounds/forum/asset_preview.png). Art coordinates are provisional pending Claude's final level layout; test only.
