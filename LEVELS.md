@@ -18,19 +18,19 @@ Two engines make this cheap:
 | 5 | Ignis | Put out the fire | fix a situation | yes | Keep |
 | 6 | Aquae | Cross the broken aqueduct | platforming | yes | Keep |
 | 7 | Schola | Wake the teacher | fix a situation | yes | Keep |
-| 8 | Mare | Reach the island | get across | yes | Keep |
-| 9 | Templum | Get past the snakes | get past | yes | On Res |
+| 8 | Mare | Reach the island | get across | yes (painted, calm and storm) | Keep |
+| 9 | Templum | Get past the snakes | get past | yes (painted hall) | On Res |
 | 10 | Rex | Cheer up the king | help someone | yes | Phase 3: the king becomes a needs character |
 | 11 | Tecta | Catch the thief | chase | yes | Keep |
-| 12 | Vesuvius | Escape the rocks | survive | yes | Keep |
-| 13 | Spelunca | Cross the dark cave | get across | **no** | New art |
-| 14 | Circus | Win the chariot race | race | yes (code-drawn Circus Maximus, shared with Ludi) | Keep. *The Day of the Games* is now its own level |
+| 12 | Vesuvius | Escape the rocks | survive | yes (painted, calm and erupting) | Keep |
+| 13 | Spelunca | Cross the dark cave | get across | yes (painted) | Keep |
+| 14 | Circus | Win the chariot race | race | yes (painted Circus Maximus, shared with Ludi) | Keep. *The Day of the Games* is now its own level |
 | 15 | Rus | Catch the pig | chase | yes | Keep |
-| 16 | Labyrinthus | Get past the Minotaur | get past | **no** | New art, phase 3 on Res |
-| 17 | Medusa | Get past the gorgon | get past | **no** | New art, phase 3 on Res |
-| 18 | Orcus | Get past Cerberus | get past | **no** | New art, phase 3 on Res |
-| 19 | Antrum | Escape the Cyclops | get past | **no** | New art, phase 3 on Res |
-| 20 | Creta | Fly away from Crete | get across | yes | Keep |
+| 16 | Labyrinthus | Get past the Minotaur | get past | yes (painted) | Phase 3 on Res |
+| 17 | Medusa | Get past the gorgon | get past | yes (painted) | Phase 3 on Res |
+| 18 | Orcus | Get past Cerberus | get past | yes (painted) | Phase 3 on Res |
+| 19 | Antrum | Escape the Cyclops | get past | yes (painted) | Phase 3 on Res |
+| 20 | Creta | Fly away from Crete | get across | yes (painted) | Keep |
 
 Twelve of the twenty are "get past" or "get across". The new levels should be mostly "make it happen", and at least half of all levels should be solvable without fighting.
 
@@ -79,3 +79,5 @@ Posted for ChatGPT in `sprite-candidates/FEEDBACK.md`:
 1. **Need icons** (small, reused everywhere): heart, coin, paw, scroll/book, bread, cup, question mark, sad face, music note.
 2. **Umbrae:** a Styx riverbank background, Charon (side view, hooded, with a pole), Charon's boat, and optionally a ghost-glow style for people.
 3. **New backgrounds for the six old-art levels:** Spelunca, Circus, Labyrinthus, Medusa, Orcus, Antrum.
+
+All three arrived (ChatGPT's PRs #6–#8) and are in the game on `test`, with painted backgrounds for Mare, Vesuvius, Icarus and Templum too, and the forum art for a two-screen Mercatus. The PNGs live in `fiat/art/`. Still code-drawn: the need icons tool, baker, padlock, hurt and *mappa*.
