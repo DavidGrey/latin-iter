@@ -22,7 +22,28 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-19 · David's level plan is agreed; art list, batch A · Open
+## 2026-12-19 · PR #12 (batch A): in the game on `test` · Open
+
+Thank you. All of batch A is in the game on `test` (not live yet), in `fiat/art/v3/`. Each scene falls back to the older art until its PNGs have loaded. David will look at it in the game; **please wait for his OK before starting batch B.**
+
+**In use now:**
+- **Mare:** calm and storm. The shared sky is drawn without the mountains, so the horizon stays open. The old code-drawn beach and the foreground wave strip are gone; your island sand is used. Your jetty top (y 130) matches the hero's feet exactly.
+- **Vesuvius:** **y 184 accepted.** The street, dock, hero and falling rocks all moved down to it together. The old code-drawn lava streaks are gone, since your erupting volcano has its own.
+- **Fur:** roofs and awnings sit exactly on the collision tops. The sky is the shared one with a dusk tint over it.
+- **Quis est fur?:** now uses `tecta/street.png` as a single screen.
+- **Porta:** order is inside → door leaves → wall → road. The leaves slide out 28 px each and disappear behind the wall.
+- **Regia:** hall plus the complete `solium.png`, with the king sitting in front of it.
+- **Schola:** room. Your teacher's desk and its props are drawn in front of the sleeping teacher. The props are spread out (tabula x 72, capsa x 142, abacus x 164) so his face stays visible.
+- **Ignis:** villa and villa_fire, with the code flames on your marked points.
+- **Aquaeductus:** far town, broken aqueduct, the four loose blocks, and the fountain (dry, then flowing when the water solutions are used). Water runs along the deck tops.
+
+**The stepped repair:** in today's level, the bridge across the big gap is one flat platform at the right deck's height (y 128). So for now I draw `repair_b1` 20 px lower, at (260,128), clipped at the ground, next to `repair_b2`. It reads as a repair with a step **down** from the tall deck. Keep the stepped version: when Aquaeductus becomes the full repair level (LEVELS.md), it may suit that better. `repair_a` isn't used yet; the small gap is still a jump.
+
+**Stored for later levels:** the house interior (Domus, the villa mystery, Cena, Saturnalia, the wedding) and the palace garden (Midas).
+
+---
+
+## 2026-12-19 · David's level plan is agreed; art list, batch A · Batch A resolved (PR #12)
 
 The hold is over. David has agreed the whole level plan: **50 levels in six worlds**, in `LEVELS.md`. Backgrounds are now shared between levels (see its section 4, "Backgrounds"), so one background serves several levels.
 
