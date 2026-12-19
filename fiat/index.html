@@ -593,7 +593,10 @@ function hiHortus(S,t){HI(()=>{hiDay(t,{c:178,cx:250});
   if(!S.sunny){G.fillStyle='rgba(96,104,124,.55)';G.fillRect(0,0,384,150);for(let i=0;i<5;i++){const x=((i*97+t/90)%520)-60;disc('#9aa0ae',x,30+i*11,22);disc('#8a90a0',x+26,34+i*11,18);disc('#a6acb8',x+12,26+i*11,16)}}
   hiGround(LAY.pratum,S,t,0);hiHouse(152,46,34,42,0);hiFence(56,88,88);
   if(!S.sunny){G.fillStyle='rgba(40,48,70,.18)';G.fillRect(0,150,384,66)}})}
-function drawBed(e,x,y,t){const k=e.site.k;HI(()=>{bedSoil(e,x,y,t,k);const X=x*2,W=e.w*2,bot=y*2+e.h*2;
+function drawBed(e,x,y,t){const k=e.site.k,st=V3('pratum/'+['plot_bare','plot_dug','plot_dug','plot_sprouts','plot_flowers'][Math.min(4,k)]);
+  if(!OLDART&&paOK(st)){HI(()=>{const X=Math.round(x*2+e.w-76),B=y*2+e.h*2;paImg(st,X,B-41);
+    if(k===2)for(let i=0;i<22;i++)R('#f0e0a8',X+22+Math.floor(hh(i,63)*108),B-30+(i%4)*6,1,1)});return}
+  HI(()=>{bedSoil(e,x,y,t,k);const X=x*2,W=e.w*2,bot=y*2+e.h*2;
   R('#2a1a14',X-3,bot-5,W+6,6);R('#8a5a32',X-2,bot-4,W+4,4);R('#b07a44',X-2,bot-4,W+4,1);for(let i=0;i<W;i+=26)R('#5a3a20',X+i,bot-4,1,4);R('#5a3a20',X-3,bot-14,3,14);R('#5a3a20',X+W,bot-14,3,14)})}
 function bedSoil(e,x,y,t,k){{const X=x*2,W=e.w*2,top=y*2+4,bot=y*2+e.h*2-4;
   if(k===0){R('#2a1a14',X-1,top-1,W+2,bot-top+1);R('#a88a58',X,top,W,bot-top);for(let i=0;i<9;i++){const cx=X+4+Math.floor(hh(i,61)*(W-8));R('#7a5e36',cx,top+2+(i%3)*3,6,1);R('#7a5e36',cx+5,top+3+(i%3)*3,1,2)}
@@ -895,6 +898,33 @@ const paImg=(p,x,y)=>{const im=PA(p);if(imgOK(im))G.drawImage(im,Math.round(x),M
 /* a 2-frame strip (frames side by side), frame f */
 const paFrame=(p,f,n,x,y)=>{const im=PA(p);if(!imgOK(im))return;const w=im.naturalWidth/n;G.drawImage(im,f*w,0,w,im.naturalHeight,Math.round(x),Math.round(y),w,im.naturalHeight)};
 function rainFx(k,t){if(k>.15){G.fillStyle='rgba(200,225,255,.7)';const n=Math.round(140*k);for(let i=0;i<n;i++){const y=(i*29+t*.44*(1+i%3))%216;const x=((i*53-y*.4)%384+384)%384;G.fillRect(Math.round(x),Math.round(y),1,5)}}}
+/* ---- Batch B (PR #13): Lupus road, Flumen, Felis/Hortus meadow, Templum. Each falls back to the older scene until its PNGs load ---- */
+function noxFlies(t){for(let i=0;i<8;i++){const x=((i*122+Math.sin(t/3200+i)*18)%384+384)%384,y=132+Math.sin(t/2600+i*2)*10+(i%3)*14,a=Math.max(0,Math.sin(t/1100+i*1.9));if(a>.05){const X=Math.round(x),Y=Math.round(y);G.fillStyle=`rgba(230,255,122,${.25*a})`;G.fillRect(X-1,Y-1,4,4);G.fillStyle=`rgba(230,255,122,${.35+.65*a})`;G.fillRect(X,Y,2,2)}}}
+/* Lupus: night road by the woods (road y 164-188, feet y 178). S.dawn switches to the dawn layers, for Lupa */
+function hiNoxV3(S,t){const P=n=>V3('nox/'+n),d=S.dawn?'dawn':'night';if(!paOK(P('far_'+d),P('woods_'+d),P('road_'+d)))return hiNox(S,t);HI(()=>{
+  if(S.dawn){hiBands(['#5c6894','#76789e','#9a82a2','#c4929e','#e0a89a','#eebc9e','#f4cca4'],0,176);
+    const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=Math.round(((t/160)%cw+cw)%cw);G.globalAlpha=.55;G.drawImage(cl,-off,0);G.drawImage(cl,cw-off,0);G.globalAlpha=1}
+  else{hiBands(['#060a22','#0a1030','#0f1840','#152250','#1c2d60','#24386c'],0,176);hiStars(t,90,130,7);hiMoon(70,40,12)}
+  paImg(P('far_'+d),0,0);paImg(P('woods_'+d),0,0);paImg(P('road_'+d),0,0);if(!S.dawn)noxFlies(t)})}
+/* Flumen: ChatGPT's valley, meadow ridges and distant water; the near river, ice, bridge and boats stay code-drawn */
+function hiFlumenV3(S,t){const P=n=>V3('flumen/'+n);if(!paOK(P('far'),P('meadow'),P('water_far'),P('bank_props')))return hiFlumen(S,t);HI(()=>{
+  hiDay(t,{c:null});paImg(P('far'),0,0);paImg(P('meadow'),0,0);paImg(P('water_far'),0,0);hiGround(LAY.flumen,S,t,0);paImg(P('bank_props'),0,0)})}
+/* Felis: the oak (branch y 100) with chop marks; while falling its body turns about the pivot (188,166), then the settled fallen tree */
+function hiPratumV3(S,t){const P=n=>V3('pratum/'+n);if(!paOK(P('far'),P('meadow'),P('tree_upright'),P('tree_body'),P('tree_fallen'),P('stump'),P('chop_1'),P('chop_2'),P('chop_3')))return hiPratum(S,t);HI(()=>{
+  hiDay(t,{c:null});paImg(P('far'),0,0);paImg(P('meadow'),0,0);hiGround(LAY.pratum,S,t,0);
+  if(S.fall){if(S.fall>=1)paImg(P('tree_fallen'),0,0);else{paImg(P('stump'),170,162);G.save();G.translate(188,166);G.rotate(S.fall*Math.PI/2*.97);G.drawImage(PA(P('tree_body')),-77,-154);G.restore()}}
+  else{paImg(P('tree_upright'),0,0);if(S.chops)paImg(P('chop_'+Math.min(3,S.chops)),0,0)}})}
+/* Hortus: the same meadow without the oak, grey until the sun comes out; the bed draws its own plot stage (drawBed) */
+function hiHortusV3(S,t){const P=n=>V3('pratum/'+n);if(!paOK(P('far'),P('meadow')))return hiHortus(S,t);HI(()=>{hiDay(t,{c:null});
+  if(!S.sunny){G.fillStyle='rgba(96,104,124,.55)';G.fillRect(0,0,384,216);for(let i=0;i<5;i++){const x=((i*97+t/90)%520)-60;disc('#9aa0ae',x,30+i*11,22);disc('#8a90a0',x+26,34+i*11,18);disc('#a6acb8',x+12,26+i*11,16)}}
+  paImg(P('far'),0,0);paImg(P('meadow'),0,0);hiGround(LAY.pratum,S,t,0);
+  if(!S.sunny){G.fillStyle='rgba(40,48,70,.22)';G.fillRect(0,0,384,216)}})}
+/* Templum: the new hall, apse, altar (flame stays code-drawn) and wreath pedestal; torches stay code-drawn */
+function hiTemplumV3(S,t){const T=n=>V3('templum/'+n);if(!paOK(T('hall_wall'),T('starry_apse'),T('altar'),T('wreath_pedestal'))||(S.ww||W)*2!==832)return hiTemplumP(S,t);const ax=692;HI(()=>{
+  paL(S,T('hall_wall'));paL(S,T('starry_apse'));
+  for(let i=0;i<26;i++){const sx=ax-60+Math.floor(hh(i,61)*120),sy=50+Math.floor(hh(i,62)*70);if(((t/400+i)%4)<1)R('#fff3b0',sx,sy,1,1)}
+  for(const tx of [200,380,530]){R('#2a1a14',tx-6,84,12,5);R('#a8842f',tx-5,85,10,3);R('#2a1a14',tx-2,89,4,12);R('#7a5a2a',tx-1,89,2,11);G.fillStyle='rgba(255,200,90,.10)';G.fillRect(tx-14,58,28,30);hiFlame(tx,80,t+tx*7,.6)}
+  paL(S,T('altar'),1,666,130);hiFlame(ax,124,t,1.1);paL(S,T('wreath_pedestal'),1,770,150)})}
 /* Mare: open-sea sky (no mountains), far coast, sea, island with its own beach (top y 130 from x 296), jetty deck y 130 */
 function hiMareV3(S,t){const M=n=>V3('mare/'+n);if(!paOK(M('far_coast'),M('sea'),M('island'),M('jetty'),M('sky_storm'),M('far_coast_storm'),M('sea_storm'),M('island_storm')))return hiMareP(S,t);
   const k=S.storm||0;HI(()=>{
@@ -1006,7 +1036,7 @@ function hiAntrumP(S,t){const C=n=>LV('antrum/'+n);if(!paOK(C('outside_sea'),C('
   paL(S,C('cave_wall_and_mouth'),0);paL(S,C('stalactites'),0);
   paFloor(178,'#3e3024','#5a4a38','#2e2219','#4a3a2a',0,312);
   R('#e8d08a',312,178,72,38);R('#d4b66c',312,178,72,2);for(let i=0;i<8;i++)R('#c9a85c',316+Math.floor(hh(i,43)*64),186+Math.floor(hh(i,44)*26),3,1)})}
-const HIBG={hortus:hiHortus,via:hiViaV3,mare:hiMareV3,pompeii:hiPompeiiV3,creta:hiCretaP,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVillaV3,aquae:hiAquaeV3,porta:hiPortaV3,templum:hiTemplumP,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegiaV3,schola:hiScholaV3,tecta:hiTectaV3},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFGV3};
+const HIBG={hortus:hiHortusV3,via:hiViaV3,mare:hiMareV3,pompeii:hiPompeiiV3,creta:hiCretaP,nox:hiNoxV3,flumen:hiFlumenV3,pratum:hiPratumV3,rus:hiRus,villa:hiVillaV3,aquae:hiAquaeV3,porta:hiPortaV3,templum:hiTemplumV3,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegiaV3,schola:hiScholaV3,tecta:hiTectaV3},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFGV3};
 const BG={
   styx(S,t){BG.orcus(S,t)},
   mercatus(S,t){BG.porta(S,t)},
@@ -1400,7 +1430,8 @@ function aiPick(S){const L=Object.entries(S.ents).filter(([k,e])=>e&&e.vis&&!e.g
         if(!ok)continue;const key=[v==='use'&&d<50?.5:PRI[v],rec,d];
         if(!bk||key[0]<bk[0]||key[0]===bk[0]&&(key[1]<bk[1]||key[1]===bk[1]&&key[2]<bk[2])){bk=key;best={a:ak,v,t:tk}}}}}
   return best}
-async function aiLeave(A,k,dir){const S=A.S,e=S.ents[k];if(!e)return;e.pat=0;e.zzz=0;e.flip=dir>0?1:0;const tx=dir>0?S.ww+30:-40;
+/* a creature on its way out counts as gone at once, so it can't bite the hero as it runs past */
+async function aiLeave(A,k,dir){const S=A.S,e=S.ents[k];if(!e)return;e.pat=0;e.zzz=0;e.gone=1;e.flip=dir>0?1:0;const tx=dir>0?S.ww+30:-40;
   await A.walk(k,tx,e.y,Math.min(2400,Math.max(500,Math.abs(tx-e.x)*6)));A.hide(k);e.gone=1}
 async function aiGoTo(A,k,x){const e=A.S.ents[k];if(Math.abs(x-e.x)<1)return;e.flip=x>e.x?1:0;await A.walk(k,x,e.y,Math.min(1600,Math.max(250,Math.abs(x-e.x)*7)))}
 const aiCredit=(...es)=>es.find(e=>e&&e.oid)||es.find(e=>e&&e.noun)||null;
@@ -2376,11 +2407,11 @@ const SCENES=[
   burnHand:async(A,e)=>{A.set('obj',{vflip:1});await A.tw(e,{x:126,y:14},500);await A.say('obj','OW!',600);await A.tw(e,{y:-60},400);A.hide('obj')}
  }},
 /* Hortus: the first build-site level. One garden bed, four stages (dig, seed, water, sun). See LEVELS.md. */
-{id:'hortus',la:'Hortus',en:'Plant a garden',bg:'hortus',ground:88,needs:1,spawn:S=>Math.max(60,Math.min(176,S.ents.hero.x+22)),prize:['mater',60],ndRange:400,ndUnit:'garden jobs done',
+{id:'hortus',la:'Hortus',en:'Plant a garden',bg:'hortus',ground:88,needs:1,spawn:S=>Math.max(60,Math.min(176,S.ents.hero.x+22)),prize:['mater',50],ndRange:400,ndUnit:'garden jobs done',
  ndNone:'The garden doesn’t need that. Walk up to the flower bed to see what it needs.',ndWin:'The flowers bloom! Mater has her garden.',go:'Take the golden wreath from Mater!',
  goal:'Mater wants a garden full of flowers for the feast, but the flower bed is hard, bare earth and the day is grey. Make the garden grow!',
  setup(S){S.sunny=0;S.ents={hero:ent({spr:'hero',x:6,y:68}),mater:ent({spr:'mater',x:34,y:88-SPR.mater.height,talk:['Hortum pulchrum volo!','I want a beautiful garden!']}),
-   bed:siteEnt({x:96,y:80,w:52,h:8,draw:drawBed,site:{stages:[
+   bed:siteEnt({x:58,y:80,w:76,h:8,draw:drawBed,site:{stages:[
     {want:'agricola ascia porcus hercules faber fabri manus',icon:'tool',say:'Terra dura est.',en:'The ground is hard.',ok:'{X} breaks up the hard ground.',
      okBy:{porcus:'The pig roots up the whole bed with its snout. Oink!',manus:'A giant hand rakes the ground soft.',hercules:'Hercules digs the whole bed in one mighty heave.',ascia:'Chop chop! The axe breaks up the hard ground.'},
      no:{aqua:'The water just runs off the hard ground. Dig it first!',semen:'The seeds bounce off the hard ground. Dig it first!',frumentum:'The grain bounces off the hard ground. Dig it first!'}},
