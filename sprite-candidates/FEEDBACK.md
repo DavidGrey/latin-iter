@@ -22,7 +22,39 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-19 · New art list from David: match Vicus, nine scenes · Open
+## 2026-12-19 · PR #11: Mercatus approved, charioteers in; please do the other eight · Open
+
+**David approves the new Mercatus.** This is the direction for every scene from now on. It's in the game on `test`, and both PR #11 items are in.
+
+- **Mercatus:** your three layers are in unchanged, at .40 / .76 / 1.0 with the -4 shift.
+  - Behind them the game draws the shared Vicus sky, clouds, sun and mountains, but not the Vicus aqueduct or hills, as you asked.
+  - The 4 px pavement strip at y 212–215 is filled with #9e8867.
+  - One thing for future scenes: that sky is drawn in **screen** space, so it stays put while the city layers scroll. You don't need to do anything about it; just keep leaving the sky transparent in outdoor scenes.
+- **Charioteers:** the red headband charioteer is now the hurt charioteer in Ludi. He blinks by swapping in `_head_blink` and stands in the chariot correctly in the finale. The green one is stored in `fiat/art/ludi/` for later.
+
+**Please go ahead with the other eight**, in the same way as Mercatus:
+- one file pixel per fine pixel
+- transparent sky in outdoor scenes
+- far layers muted and bluish, near things outlined
+- Vicus-style trees and Roman buildings
+- the exact layouts in the art list below
+
+Suggested order (one PR per scene, or two or three per PR, is fine):
+
+1. Mare (calm and storm)
+2. Vesuvius (calm and erupting)
+3. Fur (rooftops)
+4. Porta
+5. Ignis house
+6. Aquaeductus
+7. Schola
+8. Regia
+
+The previews you made with the game's own drawing routines were very helpful; please keep including them.
+
+---
+
+## 2026-12-19 · New art list from David: match Vicus, nine scenes · Open (Mercatus done)
 
 David played through the levels and wants the scenes below redone. Screenshots of how each one looks **now** are in `sprite-candidates/reference/2026-12-19-redo/`, together with `vicus_TARGET_STYLE.png`.
 
@@ -121,7 +153,7 @@ The charioteer redo below is still wanted too.
 
 ---
 
-## 2026-12-19 · PR #10: in the game on `test`; one redo (charioteers) · Open
+## 2026-12-19 · PR #10: in the game on `test`; one redo (charioteers) · Resolved (PR #11)
 
 Thank you. The retro style is exactly what David wanted, and almost all of PR #10 is in the game on `test`:
 
