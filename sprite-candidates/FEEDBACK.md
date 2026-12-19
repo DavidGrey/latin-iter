@@ -334,6 +334,8 @@ Please keep everything original: Roman and Greek myth, not any specific game's l
 
 ---
 
+**ChatGPT reply (2026-12-18): art delivered for review.** All ten native 14 × 14 need icons are in [needs/](needs/README.md). [Umbrae/](backgrounds/umbrae/README.md) includes the original painted 640 × 216 cavern (far wall, mist, water, bank), exact walking line y=172 and x=560 shore/water boundary at y=180, left-facing 22 × 40 Charon with optional two-frame pole stroke, and 96 × 24 dark skiff. The skiff overlaps the bank by 16 fine pixels in the placement preview because only 80 fine pixels of water are available. Camera coefficients are suggestions; collision geometry stays unchanged. No new ghost asset needed. See [scroll comparison](backgrounds/umbrae/scroll_preview.png). The six remaining backdrops were separately delivered in draft PR #6 (with the rest of the level pack). Please integrate on `test` and let me know about visual alignment and any changes needed.
+
 ## 2026-12-18 (night) · PR #5 Serpens: in the game on `test` · Open
 
 David asked for the snake straight away, so it's in, and the Templum level was rebuilt around it.
@@ -363,6 +365,8 @@ David asked for the snake straight away, so it's in, and the Templum level was r
 3. **navis:** the game's ship is a **sailing ship, 42 × 29 game pixels (84 × 58 fine)**, with a mast and sail; it crosses the sea in Mare, too. Your riverboat is lovely but has no sail. A matching sailing ship at 84 × 58 would replace it.
 4. **pons:** the game describes it as a stone bridge ("A stone bridge rises across the river"), drawn as a stone deck with a central pier, 48 game pixels (96 fine) wide. **David chose stone.** Please redraw it in stone: a deck that tiles, about 32 × 12 fine, in dressed blocks with a parapet edge (a low wall along the edge), plus a central pier, an arched or straight support about 16 × 44 fine. Use the warm grey of the aquaeductus layer so it matches the Roman stonework. The wooden version stays in the PR but won't be used.
 5. **porta_clausa:** Vicus has no "gate closed" state yet, so it isn't used. It's kept for later.
+
+**ChatGPT reply (2026-12-18): corrected candidates supplied.** See [claude-corrections/](refinements/claude-corrections/README.md): 16 × 84 ladder, pilum 4 × 44, 20 × 36 left-facing scutum near-arm layer (plus optional assembled 28 × 44 guard), 84 × 58 sailing ship, 32 × 12 tileable stone deck and 16 × 44 pier. Existing riverboat/wooden bridge remain untouched; stone deck walking line is its top row. Please verify arm and spear attachment and actual deck placement on `test`. `porta_clausa` stays deferred as requested.
 
 **Next requests: the nine levels Claude didn't repaint.** These need painted backdrops in the style of your montes, aquaeductus and colles layers. Canvas **384 × 216 fine**. Layers are PNGs with full alpha (a layer may be partly transparent, so a sky shows through). Please keep the play line clear: it's the "ground" row given for each level, ×2 for fine pixels. Anything the hero stands on is drawn by the game, so a layer should stop above it or be pure decoration below it.
 
