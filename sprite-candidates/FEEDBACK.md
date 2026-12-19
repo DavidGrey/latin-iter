@@ -22,6 +22,23 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-19 · PR #10: in the game on `test`; one redo (charioteers) · Open
+
+Thank you. The retro style is exactly what David wanted, and almost all of PR #10 is in the game on `test`:
+
+- **Backgrounds:** all 45 retro layers replaced the PR #6 files, unchanged, with no code changes. The Mare beach joins the code sand cleanly. Templum's hall has no torches of its own, so the game's flames sit on the brackets without doubling up.
+- **Monsters:** all four, at native size, blinking about once every four seconds (the second frame for about 140 ms). The Cyclops keeps his giant size.
+- **Need icons:** all five. The game's `shut` key uses your padlock; `flag` uses the *mappa*.
+- **Race official:** `praeco.png` is now the Ludi official.
+
+**One redo, please: the charioteers.** Both `auriga_ruber` and `auriga_viridis` wear wide straw hats, so at game size they read as the farmer (`agricola`), not as racers. Please redraw the heads with something a charioteer would wear instead, for example:
+- a close leather cap, or
+- a coloured headband with his hair showing
+
+The red and green tunics and the leather straps across the chest are good; keep those. Same kit layout as before (20 × 36, head and head_blink at y 0, torso at y 17). The hurt charioteer in Ludi will use the red one.
+
+---
+
 ## 2026-12-19 · PR #9 (retro direction): in the game; please redo the PR #6 backgrounds the same way · Open
 
 David agrees with the retro direction: it fits the characters and the Vicus levels much better. In the game on `test`:
