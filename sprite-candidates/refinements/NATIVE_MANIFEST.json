@@ -1,0 +1,574 @@
+{
+  "native/murus_end.png": {
+    "size": [
+      16,
+      64
+    ],
+    "colors": 9,
+    "bbox": [
+      0,
+      0,
+      16,
+      64
+    ]
+  },
+  "native/porta_clausa.png": {
+    "size": [
+      64,
+      64
+    ],
+    "colors": 11,
+    "bbox": [
+      0,
+      0,
+      64,
+      64
+    ]
+  },
+  "native/pinus_soft.png": {
+    "size": [
+      70,
+      110
+    ],
+    "colors": 22,
+    "bbox": [
+      0,
+      0,
+      70,
+      110
+    ]
+  },
+  "characters/kit/puella_head.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 10,
+    "bbox": [
+      1,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/puella_head_blink.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 10,
+    "bbox": [
+      1,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/puella_torso.png": {
+    "size": [
+      20,
+      14
+    ],
+    "colors": 6,
+    "bbox": [
+      3,
+      0,
+      17,
+      14
+    ]
+  },
+  "characters/kit/puella_arm_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      10,
+      19,
+      14,
+      28
+    ]
+  },
+  "characters/kit/puella_legs_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      4,
+      29,
+      15,
+      36
+    ]
+  },
+  "native/puella.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 18,
+    "bbox": [
+      1,
+      0,
+      20,
+      36
+    ]
+  },
+  "characters/kit/agricola_head.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 13,
+    "bbox": [
+      0,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/agricola_head_blink.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 13,
+    "bbox": [
+      0,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/agricola_torso.png": {
+    "size": [
+      20,
+      14
+    ],
+    "colors": 9,
+    "bbox": [
+      4,
+      0,
+      15,
+      12
+    ]
+  },
+  "characters/kit/agricola_arm_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      10,
+      19,
+      14,
+      28
+    ]
+  },
+  "characters/kit/agricola_legs_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      4,
+      29,
+      15,
+      36
+    ]
+  },
+  "native/agricola.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 20,
+    "bbox": [
+      0,
+      0,
+      20,
+      36
+    ]
+  },
+  "characters/kit/senex_head.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 8,
+    "bbox": [
+      1,
+      0,
+      18,
+      18
+    ]
+  },
+  "characters/kit/senex_head_blink.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 8,
+    "bbox": [
+      1,
+      0,
+      18,
+      18
+    ]
+  },
+  "characters/kit/senex_torso.png": {
+    "size": [
+      20,
+      14
+    ],
+    "colors": 8,
+    "bbox": [
+      4,
+      0,
+      15,
+      12
+    ]
+  },
+  "characters/kit/senex_arm_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      10,
+      19,
+      14,
+      28
+    ]
+  },
+  "characters/kit/senex_legs_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      4,
+      29,
+      15,
+      36
+    ]
+  },
+  "native/senex.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 15,
+    "bbox": [
+      1,
+      0,
+      18,
+      36
+    ]
+  },
+  "characters/kit/miles_head.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 14,
+    "bbox": [
+      1,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/miles_head_blink.png": {
+    "size": [
+      20,
+      18
+    ],
+    "colors": 14,
+    "bbox": [
+      1,
+      0,
+      20,
+      18
+    ]
+  },
+  "characters/kit/miles_torso.png": {
+    "size": [
+      20,
+      14
+    ],
+    "colors": 10,
+    "bbox": [
+      4,
+      0,
+      15,
+      12
+    ]
+  },
+  "characters/kit/miles_arm_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      10,
+      19,
+      14,
+      28
+    ]
+  },
+  "characters/kit/miles_legs_idle.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      4,
+      29,
+      15,
+      36
+    ]
+  },
+  "native/miles_profile.png": {
+    "size": [
+      20,
+      36
+    ],
+    "colors": 15,
+    "bbox": [
+      1,
+      0,
+      20,
+      36
+    ]
+  },
+  "characters/kit/puer_legs_walk_8f.png": {
+    "size": [
+      160,
+      36
+    ],
+    "colors": 5,
+    "bbox": [
+      3,
+      27,
+      156,
+      36
+    ]
+  },
+  "characters/kit/puer_arm_walk_8f.png": {
+    "size": [
+      160,
+      36
+    ],
+    "colors": 4,
+    "bbox": [
+      10,
+      19,
+      157,
+      28
+    ]
+  },
+  "native/puer_walk_8f.png": {
+    "size": [
+      160,
+      36
+    ],
+    "colors": 16,
+    "bbox": [
+      1,
+      0,
+      158,
+      36
+    ]
+  },
+  "native/lupus_walk_v2_4f.png": {
+    "size": [
+      144,
+      20
+    ],
+    "colors": 7,
+    "bbox": [
+      0,
+      1,
+      144,
+      20
+    ]
+  },
+  "native/pons.png": {
+    "size": [
+      32,
+      10
+    ],
+    "colors": 6,
+    "bbox": [
+      0,
+      0,
+      32,
+      10
+    ]
+  },
+  "native/pons_post_left.png": {
+    "size": [
+      8,
+      18
+    ],
+    "colors": 5,
+    "bbox": [
+      0,
+      0,
+      8,
+      18
+    ]
+  },
+  "native/pons_post_right.png": {
+    "size": [
+      8,
+      18
+    ],
+    "colors": 5,
+    "bbox": [
+      0,
+      0,
+      8,
+      18
+    ]
+  },
+  "native/scala.png": {
+    "size": [
+      16,
+      56
+    ],
+    "colors": 4,
+    "bbox": [
+      1,
+      0,
+      15,
+      56
+    ]
+  },
+  "native/navis.png": {
+    "size": [
+      64,
+      28
+    ],
+    "colors": 8,
+    "bbox": [
+      1,
+      1,
+      63,
+      28
+    ]
+  },
+  "native/clavis.png": {
+    "size": [
+      16,
+      16
+    ],
+    "colors": 4,
+    "bbox": [
+      0,
+      3,
+      16,
+      13
+    ]
+  },
+  "native/gladius.png": {
+    "size": [
+      16,
+      16
+    ],
+    "colors": 7,
+    "bbox": [
+      0,
+      0,
+      16,
+      16
+    ]
+  },
+  "native/ascia.png": {
+    "size": [
+      16,
+      16
+    ],
+    "colors": 6,
+    "bbox": [
+      0,
+      1,
+      16,
+      16
+    ]
+  },
+  "native/lucerna.png": {
+    "size": [
+      16,
+      16
+    ],
+    "colors": 6,
+    "bbox": [
+      0,
+      0,
+      16,
+      15
+    ]
+  },
+  "native/panis.png": {
+    "size": [
+      16,
+      16
+    ],
+    "colors": 5,
+    "bbox": [
+      0,
+      1,
+      16,
+      15
+    ]
+  },
+  "native/scutum.png": {
+    "size": [
+      18,
+      22
+    ],
+    "colors": 7,
+    "bbox": [
+      0,
+      0,
+      18,
+      22
+    ]
+  },
+  "native/avis2.png": {
+    "size": [
+      14,
+      10
+    ],
+    "colors": 6,
+    "bbox": [
+      0,
+      0,
+      14,
+      10
+    ]
+  },
+  "native/avis2_flap_2f.png": {
+    "size": [
+      28,
+      10
+    ],
+    "colors": 6,
+    "bbox": [
+      0,
+      0,
+      28,
+      10
+    ]
+  }
+}
