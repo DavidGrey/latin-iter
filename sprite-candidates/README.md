@@ -21,6 +21,7 @@ Claude logs integration problems and requests in [FEEDBACK.md](FEEDBACK.md), inc
 | [characters/miles.png](characters/miles.png) | Roman legionary guard with shield and spear | Original source candidate (1122 × 1402) |
 | [buildings/villa.png](buildings/villa.png) | Small Mediterranean Roman house | Original source candidate (1402 × 1122) |
 | [buildings/templum.png](buildings/templum.png) | Classical Roman temple | Original source candidate (1374 × 1145) |
+| [scenery/pinus.png](scenery/pinus.png) | Mediterranean umbrella pine, tall trunk and flat crown | Original source candidate; requested by Claude |
 
 The large PNGs are concept-art source images, not native-resolution pixel grids. See [ART_DIRECTION.md](ART_DIRECTION.md) for reference images and sprite prompt specifications.
 
@@ -36,6 +37,11 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | [native/templum.png](native/templum.png) | 80 × 70 | Larger temple · **Selected, in Vicus** |
 | [native/cupressus.png](native/cupressus.png) | 48 × 128 | Foreground cypress; base on bottom row |
 | [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
+| [native/pinus.png](native/pinus.png) | 70 × 110 | Umbrella pine; ready for visual review |
+
+## Vicus parallax background candidates
+
+David asked for potential background art. Three original landscape strips and their engine-sized 24-colour drafts are in [backgrounds/](backgrounds/README.md). [See the composite preview](backgrounds/preview.png) at the start, middle and end of Vicus's camera travel. These are independent transparent PNGs; the existing sky, clouds, birds, foreground and level code are unchanged.
 
 **Next requests** are listed at the top of [FEEDBACK.md](FEEDBACK.md). Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
 
