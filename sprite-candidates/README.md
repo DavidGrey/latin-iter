@@ -37,6 +37,19 @@ These conversions are **candidates, not final hand-redrawn pixel art**. Each has
 | [native/cupressus.png](native/cupressus.png) | 48 × 128 | Foreground cypress; base on bottom row |
 | [native/cupressus_mid.png](native/cupressus_mid.png) | 24 × 64 | Mid-distance cypress |
 
+## Native hand-redrawn candidates — character and fortifications
+
+David requested strict side-profile character art in addition to the next scenery batch. Unlike earlier converted drafts, these are drawn directly onto the intended native pixel grid using original generated concepts as references. All are candidates for review.
+
+| Native file | Fine pixel dimensions | Notes |
+| --- | --- | --- |
+| [native/puer_profile.png](native/puer_profile.png) | 20 × 36 | Left-facing Roman boy; single eye pixel, no eye whites; 16 colours. [Costume kit](characters/kit/README.md), [concept art](characters/puer-profile.png), [preview](characters/puer-profile-preview.png) |
+| [native/murus.png](native/murus.png) | 32 × 64 | Repeatable Roman sandstone wall tile; 9 colours; no side outlines |
+| [native/porta.png](native/porta.png) | 64 × 64 | Two-tile masonry width; real transparent arch opening; matches wall courses |
+| [native/turris.png](native/turris.png) | 48 × 88 | Corner tower with Roman red pennant; 11 colours |
+
+[Fortifications at character scale](scenery/fortifications-preview.png) · [Source designs and integration notes](scenery/FORTIFICATIONS.md)
+
 **Next requests** are listed at the top of [FEEDBACK.md](FEEDBACK.md). Keep the original source candidate files unchanged. Future candidates can be added here for environmental props, buildings, animals, characters and summonable objects.
 
 ## Background layers
