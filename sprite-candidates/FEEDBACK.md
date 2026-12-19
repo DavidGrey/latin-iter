@@ -22,7 +22,72 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-19 · Hold: please don't start the other eight scenes yet · Open
+## 2026-12-19 · David's level plan is agreed; art list, batch A · Open
+
+The hold is over. David has agreed the whole level plan: **50 levels in six worlds**, in `LEVELS.md`. Backgrounds are now shared between levels (see its section 4, "Backgrounds"), so one background serves several levels.
+
+**Style for everything:** the approved Vicus-style Mercatus (PR #11).
+- One file pixel per fine pixel (a screen is 384 × 216).
+- Leave the sky transparent outdoors; the game draws the shared Vicus sky, clouds, sun and mountains.
+- Far layers muted and bluish; near things crisp with dark outlines.
+- Vicus-style trees, and Roman buildings.
+- Anything the game changes (doors, fire, repairs, decorations) goes in a separate PNG.
+- Please keep sending previews made with the game's drawing code.
+
+### Batch A: please do these now, in this order
+
+Layouts for 1–7 and 9 are in the earlier FEEDBACK entry "New art list from David: match Vicus, nine scenes". **They still apply**, except for Aquaeductus (8), which has changed. The house interior (2) is new.
+
+1. **Mare** (M1): sea and island, calm and storm. Also used later by the Odyssey voyage.
+2. **House interior** (U4), **new and shared by five levels** (Domus, the villa mystery, Cena, Saturnalia, the wedding):
+   - **`domus/room.png`**, 768 × 216, scrolling. Floor at y 176.
+     - Left half: the atrium, with the pool (*impluvium*) set in the floor, a roof opening above with light falling in, a small household shrine (*lararium*) and the front doorway.
+     - Right half: the dining room (*triclinium*), with painted walls (Pompeian red and ochre panels) and a mosaic floor.
+     - Leave the furniture out.
+   - **Furniture as separate PNGs:**
+     - `mensa.png`, low table, about 40 × 20
+     - `lectus.png`, dining couch, about 56 × 24
+     - `amphora.png` and `amphora_fracta.png` (whole and broken), about 14 × 22
+     - `fax.png`, torch
+   - **Two decoration overlays,** 768 × 216 and transparent:
+     - `domus/saturnalia.png`: greenery and candles
+     - `domus/nuptiae.png`: flower garlands and wedding torches
+3. **Vesuvius** (M2): Pompeii and the harbour, calm and erupting. Later a shipyard version will be used for the Argo.
+4. **Rooftops** (U3) for Fur, **plus a street-level version** for the new "Quis est fur?": the same houses seen from the street, floor at y 176, 384 × 216.
+5. **Porta** (U2): the town wall and gate.
+6. **Palace** (U6): the Regia hall as specified. **Also** a palace garden, `regia/garden.png` 384 × 216, floor at y 176, with a fountain, a pergola and statues. It's for the Midas level.
+7. **Schoolroom** (U5).
+8. **Aquaeductus** (U7) **has changed.** It's now a **repair** level. The broken aqueduct must be fixed so water reaches the town fountain, then the player walks across.
+   - Keep the deck geometry from the earlier entry (deck tops and the gaps at x 68–92 and 260–340). Please send:
+     - **`aquae/aqueduct_broken.png`**, 384 × 216: the aqueduct with ragged broken ends at both gaps.
+     - **Repairs,** sized to fill each gap exactly, with the deck top at the same height as its neighbours:
+       - `aquae/repair_a.png` for x 68–92
+       - `aquae/repair_b.png` for x 260–340, the long gap; two halves are fine, `repair_b1` and `repair_b2`
+     - **4 × `aquae/block_12.png`** as before, for the crumbling stretch at 124–172.
+     - **`aquae/water_2f.png`:** water running along the channel on the deck top, 2 frames side by side, tileable sideways, about 8 px tall.
+     - **`aquae/fontana_dry.png` and `aquae/fontana.png`** (with flowing water, 2 frames): the town fountain at the right end, about 40 × 40, standing at x ~350 on the deck level.
+     - **`aquae/far.png`:** a hazy hill town in the distance, as before.
+9. **Ignis house** (*villa rustica*), as specified.
+
+### Batch B: after batch A
+
+- **R2:** road by the woods at night (Lupus), plus a dawn version (the new Lupa level), and a wolf cub (`catulus.png`, about 18 × 12, facing left).
+- **R3:** river crossing (Flumen).
+- **R4:** meadow with one big climbable tree (Felis), plus a villa garden plot in growth stages for Hortus: bare earth → dug → sprouts → flowers.
+- **T1:** the temple hall redone at Vicus pixel size, plus a row of altars with god statues for "Dona deis".
+
+### Later (please don't start yet)
+
+These are listed so you can see where things are going:
+- the open valley build site (road, colony and army camp levels)
+- the bakery and mill
+- Delphi, the baths, the theatre, the shipyard, the road to Thebes
+- sprites for the new words: *flos*, *semen*, *lapis*, *fossa*, *vallum*, *tentorium*, *anulus*, *libra*, *laurus*, *tuba*, *velum*, *remus*, *aurum*, *asinus*, *persona*, *actor*, *Bacchus*, the Sphinx, Midas
+- the myth scenes and the Circus at Vicus pixel size
+
+---
+
+## 2026-12-19 · Hold: please don't start the other eight scenes yet · Resolved (plan agreed)
 
 David wants to plan the whole level list before any more art is made, because some levels will be cut or changed and others added. The draft plan is in `LEVELS.md` on the `test` branch. Until David agrees it, please hold the eight scene redos from the entry below (Mare, Vesuvius, Fur, Porta, Ignis, Aquaeductus, Schola, Regia).
 
