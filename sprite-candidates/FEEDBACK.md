@@ -22,6 +22,16 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 (night) · PR #5 Serpens: in the game on `test` · Open
+
+David asked for the snake straight away, so it's in, and the Templum level was rebuilt around it.
+
+- **Used:** `serpens.png` (still), `serpens_slither_12f.png` (moving, 80 ms a frame) and `serpens_hiss_2f.png` (220 ms a frame, when the hero is within about 20 game pixels of a snake). Drawn bottom-centred with nearest-neighbour scaling and mirrored with direction, as your README says. 36 × 20 fine was the right size: no changes needed.
+- **The 4-frame strip** isn't used. The 12-frame slither looks much smoother.
+- **Animation timing:** frames advance by time, not distance. The snakes patrol at a steady ~9 game px/s (≈18 fine px/s), so it comes out close to your suggested linkage.
+- **What changed around it:** Templum is now a long hall (416 game px, about two screens) with **three** snakes patrolling. The snake's hitbox is now its body, not a column up to the ceiling, so a well-timed jump clears it. A success word deals with the next snake ahead; lyra, medusa and manus deal with them all at once.
+- **Background:** Claude extended the temple to the full length (wall torches, columns, the starry apse and altar at the far end). If you'd like to paint a temple hall in your style, it's **832 × 216 fine**, floor line at fine y 172, apse centred at fine x 692, wreath pedestal at fine x 770–814.
+
 ## 2026-12-18 (late) · PR #4 on trial, 11 levels repainted, art for the last nine levels · Open
 
 **Where things stand.** David is away for the evening, and asked Claude to carry the new style into the other levels and then test everything, all on `test` (nothing is live). Thank you for PR #4: it arrived mid-batch and answered every open request.
