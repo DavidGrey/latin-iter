@@ -123,6 +123,7 @@ Stats are strength / stamina / courage (creatures only). Reactions include the i
 | milites | soldier | — | 5 / 10 / 9 / arm 1 | use:weapon, attack:hostile, attack:wild, protect:hero |
 | nauta | worker | swims | 3 / 4 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | pistor | worker | baker | 3 / 4 / 5 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
+| medicus | civilian | healer | 2 / 3 / 6 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | pater | civilian | family | 3 / 3 / 7 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile, protect:hero |
 | puer | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |
 | puella | child | — | 1 / 2 / 2 | flee:monster, use:weapon, attack:hostile?armed, flee:hostile |

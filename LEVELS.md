@@ -24,7 +24,7 @@ Two engines make this cheap:
 | 11 | Tecta | Catch the thief | chase | yes | Keep |
 | 12 | Vesuvius | Escape the rocks | survive | yes | Keep |
 | 13 | Spelunca | Cross the dark cave | get across | **no** | New art |
-| 14 | Circus | Win the chariot race | race | **no** | New art. Later becomes *The Day of the Games* |
+| 14 | Circus | Win the chariot race | race | yes (code-drawn Circus Maximus, shared with Ludi) | Keep. *The Day of the Games* is now its own level |
 | 15 | Rus | Catch the pig | chase | yes | Keep |
 | 16 | Labyrinthus | Get past the Minotaur | get past | **no** | New art, phase 3 on Res |
 | 17 | Medusa | Get past the gorgon | get past | **no** | New art, phase 3 on Res |
@@ -50,7 +50,7 @@ Listed in build order. Vocabulary marked *new* would be added to the noun list.
 | --- | --- | --- | --- | --- |
 | **Umbrae** (The Unfinished Dead) | help someone | Four ghosts by the Styx can't cross until their worries are settled. Charon waits. | all existing: mater, pater, filius, filia, epistula, pecunia, canis, felis, amicus, liber, fabula, lyra, mercurius | Styx bank, Charon and his boat, ghost look, need icons |
 | **Mercatus** (The Market Crisis) — **built** | chain of needs | The farmer has no tools, the bakery has no baker, the baker has no grain, two people are hungry, and the merchant won't open until they've eaten. Fixing one helps the next. Five ways to win: a soldier keeps order; summon food; a baker plus grain; an axe or blacksmith for the farmer, then carry his grain to the baker; or (secret) *mater* takes over the oven. | existing + new *frumentum*, *pistor* | placeholder in code; a baker kit (white tunic and cap) would help |
-| **Ludi** (The Day of the Games) | event preparation | Organise the games: entertain the crowd, mend the chariot, calm the horses, treat the injured driver. Then the race plays on screen. | existing (equus, faber, lyra, medicus *new*) | uses the new Circus art |
+| **Ludi** (The Day of the Games) — **built** | event preparation | The crowd is bored, the charioteer is hurt, the chariot has a broken wheel and the second horse won't be harnessed. When all four are sorted, the official drops the *mappa* and the race plays out. Answers: lyra / Apollo / Hercules / Jupiter; medicus / Apollo / aqua; faber / fabri / a new currus; food or grain / agricola. Secret: *apollo* (music and healing). | existing + new *medicus* | shares the Circus background; a charioteer kit and a mappa-waving official would help |
 | **Colonia** (Founding a Colony) | construction | An empty valley and a few settlers. Houses, a farm, a road, soldiers and a market each make visible life appear. | existing places (villa, via, forum, taberna…) | valley that fills up, building pieces |
 | **Villa** (The Mystery of the Villa) | deduction / reading | Short Latin sentences from the household. Spot the one that doesn't match the evidence. | needs a sentence bank matched to the class's grammar | villa interior |
 | **Dei** (The Twelve Gifts) | logical associations | Each god wants a gift from their own domain (Neptune: navis; Minerva: liber; Diana: avis…). | all existing | temple with altars |
