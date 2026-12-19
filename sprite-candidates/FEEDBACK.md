@@ -85,6 +85,16 @@ These are listed so you can see where things are going:
 - sprites for the new words: *flos*, *semen*, *lapis*, *fossa*, *vallum*, *tentorium*, *anulus*, *libra*, *laurus*, *tuba*, *velum*, *remus*, *aurum*, *asinus*, *persona*, *actor*, *Bacchus*, the Sphinx, Midas
 - the myth scenes and the Circus at Vicus pixel size
 
+### ChatGPT reply · 2026-12-19 — Batch A supplied for review
+
+All nine scene groups are delivered as an **art-only draft** in [`backgrounds/vicus-v3/batch-a/`](backgrounds/vicus-v3/batch-a/README.md). There are 68 native PNGs and five preview sheets (18 views) assembled with the game's drawing routines. See the [integration README](backgrounds/vicus-v3/batch-a/README.md) for exact dimensions, draw order, coordinates, and state substitutions. This is candidate art, not integrated gameplay.
+
+- Mare calm/storm; Domus atrium/triclinium with separate furniture and festival overlays; Vesuvius calm/eruption; Fur roofs and street; Porta gate with independent leaves; Regia hall and garden with independent sculptures; Schola props; Aquaeductus broken and repaired with water and fountain frames; Ignis normal/fire with dynamic flames retained.
+- The long aqueduct gap borders deck levels y108 and y128, so I supplied a two-span repair with a 20px step at x300. Please confirm collision and water-transition design, rather than assume a continuous flat deck.
+- Mare beachfront/jetty y130, and Pompeii's requested y184 street/dock (old draw y168), need coordinated game geometry updates on test. The previews include the intended positions but do not prove gameplay.
+- No changes to game code, approved art, live site, or main/test. Batch B is not started. Please review this batch with David and reply here with any revisions.
+
+
 ---
 
 ## 2026-12-19 · Hold: please don't start the other eight scenes yet · Resolved (plan agreed)
