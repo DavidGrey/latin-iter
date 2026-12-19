@@ -3077,12 +3077,15 @@ function surf(cx){const f0=SCENES[si].floor;let f=f0?f0(S,cx):S.gy;
   for(const p of S.plats){const e=S.ents[p.id];if(e&&e.vis&&cx>=e.x+p.l-.5&&cx<=e.x+p.r+.5){const t=e.y+p.dy;if(f==null||t<f)f=t}}return f}
 function floorAt(cx){const f=surf(cx);return f==null?null:f-(S.mount?S.mount.lift:0)}
 function touching(h,cx){const c=S.ents.corona;return c&&c.vis&&Math.abs(cx-(c.x+ew(c)/2))<8&&h.y+HH>c.y-4&&h.y<c.y+10}
+/* freeWalk: while creatures fight it out on their own (aiSettle) the player may keep walking, but not act */
+let freeWalk=0;
 function physics(dt){
   const h=S.ents.hero,s=SCENES[si];S.upHint=0;S.grabHint=0;
-  if(!h||!h.vis||busy||dead||solvedNow||!modal.hidden){jumpQ=0;actQ=0;return}
+  if(!h||!h.vis||(busy&&!freeWalk)||dead||solvedNow||!modal.hidden){jumpQ=0;actQ=0;return}
+  if(busy)actQ=0;
   const dir=(K.r?1:0)-(K.l?1:0),M=S.mount;
   let cx=h.x+HW/2;
-  const ut=S.trig.find(t=>t.up&&t.test(S,h,cx));
+  const ut=busy?null:S.trig.find(t=>t.up&&t.test(S,h,cx));
   if(ut){S.upHint=1;if(jumpQ){jumpQ=0;runTrig(ut);return}}
   {const g=held()?null:grabbable(h),r=g||held()||M||S.air?null:rideable(h);if((g||r)&&!ut)S.grabHint=1;
    if(actQ){actQ=0;if(!S.air){if(held())putDown(h);else if(g)pickUp(g,h);else if(M){hopOff(h);return}else if(r){rideUp(r,h);return}else{const f=refuser(h);if(f)refuse(f)}}}}
@@ -3104,6 +3107,7 @@ function physics(dt){
   h.walking=dir&&!S.air&&!M?1:0;
   if(M){const e=S.ents[M.id];e.x=h.x+M.ox;e.y=h.y+M.oy;e.flip=h.flip?0:1;e.walking=dir&&!S.air?1:0}
   if(fy==null&&h.y>(s.quest?qFallY(s,h.x+HW/2):S.gy+9)){die(s.fall||'splash');return}
+  if(busy){const d=(s.danger&&s.danger(S,h,cx))||(s.ai&&aiDanger(S,h,cx));if(d)die(d);return}
   const tr=S.trig.find(t=>!t.up&&!t.drop&&t.test(S,h,cx));if(tr){runTrig(tr);return}
   const d=(s.danger&&s.danger(S,h,cx))||(s.ai&&aiDanger(S,h,cx));if(d){die(d);return}
   if(S.cleared?(s.reached?s.reached(S,h,cx):touching(h,cx)):touching(h,cx))finish();
@@ -3159,7 +3163,7 @@ function birdTick(now){for(const id in S.ents){const e=S.ents[id];if(e.noun!=='a
   if(e.hx==null){e.hx=e.x;e.hy=e.y;e.ph=now}const p=(now-e.ph)/1000;
   e.x=e.hx+Math.sin(p*1.2)*14;e.y=e.hy-Math.abs(Math.sin(p*4.5))*3;e.flip=Math.cos(p*1.2)>0?1:0;e.spr=Math.floor(now/130)%2?'avis2':'avis'}}
 async function die(kind){
-  if(dead||solvedNow)return;dead=1;busy=true;K.l=K.r=0;render();st.deaths=(st.deaths||0)+1;save();if(st.deaths>=10)award('fortis');
+  if(dead||solvedNow)return;dead=1;busy=true;freeWalk=0;K.l=K.r=0;render();st.deaths=(st.deaths||0)+1;save();if(st.deaths>=10)award('fortis');
   const my=tok,A=api(my),h=S.ents.hero,[msg,fn]=DEATH[kind];h.walking=0;
   sfx('die');setFb(msg,'no');
   try{await fn(A,h);await A.wait(700)}catch(e){if(e==='abort')return}
@@ -3469,7 +3473,8 @@ async function summon(){
       else if(rule[1]==='s'){if(res&&res.pend){S.pend={w,rule,noun};if(e)S.pendBy[e.oid]=S.pend;setFb(`${art(noun)} <b>${noun.la}</b>! <b>${res.pend}</b>`,'ok')}else await clear(A,w,rule,noun,res&&res.go)}
       else setFb(fill(rule[2],noun),'no');
     }else if(sc().needs&&e&&await ndSettle(A,e,w)){
-    }else if(sc().ai&&e&&(aiRes=await aiSettle(A,e),aiRes.msgs.length||aiRes.hint)){
+    }else if(sc().ai&&e&&(freeWalk=1,aiRes=await aiSettle(A,e).finally(()=>{freeWalk=0}),dead||my!==tok||aiRes.msgs.length||aiRes.hint)){
+      if(dead||my!==tok)return;
       if(!aiRes.msgs.length)setFb(aiRes.hint,'ok');
       else{const m=aiRes.msgs.join(' ');if(!aiLeft(S).length){rule=[w,'s',m];await clear(A,w,rule,noun)}else setFb(`${m} ${aiRes.prog?aiMore(S):''}${aiRes.warn}`,aiRes.prog?'ok':'no')}
     }else{
