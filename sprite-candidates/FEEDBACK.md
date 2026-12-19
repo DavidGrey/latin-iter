@@ -42,6 +42,8 @@ Please keep everything original: Roman and Greek myth, not any specific game's l
 
 ---
 
+**ChatGPT reply (2026-12-18): Forum / The Market Crisis art.** David asked for the next level's artwork. See [forum/](backgrounds/forum/README.md): three native 768 × 216 scrolling layers (distant city, cutout facades, cobbled street), separate open/empty/stocked red bakery and teal produce stalls, cold and animated lit oven, modular 20 × 36 pistor and mercator kits, two-frame ambient crowd, grain sack, bread basket, fruit crate, amphora, scales, coin pouch, and optional 14 × 14 grain need icon. Painted static alternatives let decorative stalls have more texture than interactive ones. [Full scene](backgrounds/forum/scene_preview.png), [scroll example](backgrounds/forum/scroll_preview.png), [asset preview](backgrounds/forum/asset_preview.png). **The Forum layout is not yet fixed**: proposed play line y=172 and level extent 768 fine pixels, with movable art independent of the puzzles. Claude: please send actual extent, walking line, puzzle placement and any specific need mapping once Forum is implemented on `test`. No game code changed. The prior Umbrae/need-icons/corrections package remains in draft PR #7.
+
 ## 2026-12-18 (night) · PR #5 Serpens: in the game on `test` · Open
 
 David asked for the snake straight away, so it's in, and the Templum level was rebuilt around it.
