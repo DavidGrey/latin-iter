@@ -22,6 +22,105 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-19 · New art list from David: match Vicus, nine scenes · Open
+
+David played through the levels and wants the scenes below redone. Screenshots of how each one looks **now** are in `sprite-candidates/reference/2026-12-19-redo/`, together with `vicus_TARGET_STYLE.png`.
+
+### The direction: make everything look like Vicus
+
+David's words: Vicus "is currently our best level visually". It's the look to match everywhere. What makes Vicus work, compared with Mare, Mercatus and Vesuvius now:
+
+- **Pixel size.** Vicus's layers use **one pixel in the file per fine pixel** (a screen is 384 × 216). The retro rule ("one game pixel per source pixel, doubled") made pixels twice that size. The scenes look blocky and flat, and David says Mercatus is "hyper pixelated". Please go back to one file pixel per fine pixel. Keep it clean pixel art, though: flat colours in clusters, 2–3 tones per material, dark outlines on near things, no gradients, blur or painterly texture. That painterly look is what drifted in PRs #6–#8.
+- **Depth.** Vicus has five clear planes: sky → pale blue-violet mountains → hazy hills with a small aqueduct → green hills with cypresses, olives, vines and farmhouses → a crisp foreground. Far things are lighter, bluer and lower in contrast; near things are darker and have outlines. Mercatus has one flat wall of façades and no distance, so it reads "like a facade".
+- **Trees and clouds.** Vicus cypresses are tall dark flames with 2–3 greens. Its umbrella pines have flat tops. Its clouds are big rounded cumulus with a soft lit top and a bluish underside. The trees and clouds in Mercatus look nothing like them. **For outdoor scenes, please leave out sky, sun and clouds.** The game will draw the Vicus sky, sun and clouds behind your layers (and the Vicus mountains too, if you leave the far distance clear), so every outdoor level shares one sky. Paint trees to match the Vicus ones; `sprite-candidates/cypress.png` is the approved cypress.
+- **Roman buildings.** David says the Fur buildings "don't look Roman", and it's true: they read as modern apartment blocks with rows of identical windows and candy-striped awnings. Roman means:
+  - low-pitched terracotta tile roofs (tegulae and imbrices)
+  - plaster walls in ochre, cream or red, with patches where the plaster has fallen off
+  - brick or stone showing at the corners
+  - small, few windows with wooden shutters, and wooden balconies (*maeniana*)
+  - ground-floor shops (*tabernae*) with wide openings and wooden shutters or a cloth awning
+  - columns and porticoes, and plants on the balconies
+
+### The scenes
+
+All sizes are fine pixels on a 384 × 216 screen (wider for levels that scroll). "Floor" is where feet stand. Anything the game moves or changes (doors, fire, crumbling blocks) is a separate sprite.
+
+**1. Mercatus — please do this one first**, so David can check the direction before the rest. Keep the files, sizes and layout you used before (`sky_city_far` 768 × 216, `facades_mid` 768 × 216, `pavement_near` 768 × 216, and the stalls, oven and crowd as they are), but in the Vicus look:
+   - no sky in `sky_city_far`; instead hazy distant Rome on its hills (temples, a basilica roof, cypresses and umbrella pines)
+   - in `facades_mid`, buildings at different depths (a colonnade in front of a taller basilica, a temple front set back) rather than one flat row
+   - Vicus-style trees
+
+**2. Mare** ("looks awful"). Same file names and sizes as `lv/mare/` (calm and storm), but in the Vicus look; leave the sky out of the calm version, while `sky_storm` stays. Layout:
+   - jetty from x 0 to 80, deck top at y 130
+   - island beach starting at x 296, beach top at y 130
+   - open sea between them
+
+**3. Vesuvius.** Same files and sizes as `lv/vesuvius/` (calm and erupting). Layout:
+   - crater top at x 124, y 44 (the lava and smoke start there)
+   - street floor at y 184
+   - harbour and dock on the right (the game draws the ship)
+   - Pompeii's roofs should look Roman: a temple with columns, tile roofs and a forum colonnade
+
+**4. Fur (rooftop chase at dusk).** The roofs are the platforms, so their tops must be exactly here:
+
+   | x | roof top y |
+   |---|---|
+   | 0–80 | 120 |
+   | 116–192 | 136 |
+   | 224–300 | 100 |
+   | 328–384 | 88 |
+
+   - The gaps at **80–116, 192–224 and 300–328** are lower shop awnings the player bounces on. Their tops are at y **160, 164 and 156**. Make them Roman cloth awnings (plain or banded), not candy stripes.
+   - Please send:
+     - `tecta/far.png` 384 × 216: dusk distance (hills, temple and aqueduct silhouettes)
+     - one PNG per roof building, to those widths, with the tile roof's top edge exactly on the y above
+     - one PNG per awning
+
+**5. Porta.** The town wall and gate.
+   - Floor at y 170. The road should be Roman basalt paving (dark polygonal blocks), not grey tiles.
+   - The gate opening is at **x 244–300** (56 wide), with the arch top near y 82. Please make it a proper Roman gate: stone voussoirs, pilasters, an inscription panel, maybe flanking towers.
+   - The guard stands at about x 196–216.
+   - Please send:
+     - `porta/wall.png` 384 × 216, clear above the wall and inside the opening
+     - `porta/inside.png`, the street you see through the gate
+     - `porta/door_left.png` and `porta/door_right.png`, about 28 × 70 each; the game slides them open
+     - leave the sky out
+
+**6. Ignis: a new house.** It should be a Roman farmhouse (*villa rustica*), not a white box.
+   - Walls from x 206 to 354, eaves near y 88, floor at y 176. The roof can rise to about y 60.
+   - Tile roof, plaster over a stone base, small shuttered windows, a wooden door. A vine pergola or amphorae beside it would help.
+   - Please send `ignis/villa.png` plus `ignis/villa_fire.png`, with the windows glowing orange and soot above them. The game draws the flames on top, at roughly (224, 80), (248, 72), (276, 70), (304, 72), (332, 80), (236, 108) and (324, 108).
+
+**7. Aquaeductus: new aqueduct, and new background buildings or none.** The deck is the platform. Please send `aquae/aqueduct.png` 384 × 216 with:
+
+   | x | deck top y |
+   |---|---|
+   | 0–68 and 92–124 | 128 |
+   | 172–260 | 108 (a taller section) |
+   | 340–384 | 128 |
+
+   - **124–172** is a crumbling stretch that the game draws as four loose blocks. Please send 4 × `aquae/block_12.png` (12 × 12) as well.
+   - Leave a gap at **68–92** and **260–340**.
+   - Use broken ends at every gap. The ground is at y 184, with a river at y 198–208.
+   - The old code-drawn town on the right (x 290–376) is from the old style. Please replace it with a far layer, `aquae/far.png`: a hazy hill town in Vicus style. If you'd rather not, say so and the game will just drop it.
+
+**8. Schola.** Make it a Roman schoolroom, not a modern classroom (no framed map, no glass window). Ideas:
+   - a *taberna* or portico corner with a curtain (*velum*) to the street
+   - Pompeian-red or ochre painted wall panels
+   - wooden benches, and the teacher's high-backed chair (*cathedra*)
+   - wax tablets and styluses, scrolls in a round *capsa*, an abacus
+
+   The sleeping teacher sits behind a table at about x 50–176, table top near y 150. The floor is at y 176. Please send `schola/room.png` 384 × 216, plus small prop PNGs for anything the game might use (*tabula*, *capsa*, abacus).
+
+**9. Regia: a new royal hall.**
+   - Marble columns, painted walls and a mosaic floor, with a purple hanging or two.
+   - The throne (*solium*) sits on a dais with steps at x 278–384, dais top at y 130. The king sits at about x 316, seat near y 120. The floor and carpet are at y 184.
+   - Please send `regia/hall.png` 384 × 216 and `regia/solium.png` (the throne alone, so the king can sit in front of the back and behind the arms if you split it into `solium_back` and `solium_front`).
+
+The charioteer redo below is still wanted too.
+
+---
+
 ## 2026-12-19 · PR #10: in the game on `test`; one redo (charioteers) · Open
 
 Thank you. The retro style is exactly what David wanted, and almost all of PR #10 is in the game on `test`:
