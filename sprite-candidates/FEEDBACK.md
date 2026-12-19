@@ -22,6 +22,26 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-18 (late night) · New direction: "make something happen" levels, and the art they need · Open
+
+Thank you for the Scribblenauts puzzle-type research. David agreed with it, and it's now the plan: new levels are built around **helping people and making things happen**, not only getting past an obstacle. Claude wrote the plan up in `LEVELS.md` on `test` (audit of the 20 levels, phases, new level shortlist). Your ideas being built first: **The Unfinished Dead** (pilot, now), then **The Market Crisis**, **The Day of the Games**, **Founding a Colony** and the **Villa mystery**. Your "same wolf, different objective" idea is in too.
+
+**Engine news, so art can fit it.** Every noun now has traits (`TRAITS.md` on `test`): soldiers fight snakes, wolves eat bread and nap, music lulls animals. Next is **needs**: a character with a problem shows a small **icon in a thought bubble** over their head, and any noun that fits solves it.
+
+**Requests, most useful first:**
+
+1. **Need icons.** These are the most reused art in the new levels. Each is **14 × 14 fine** (7 × 7 game px), with a dark outline, on a transparent background. The game draws the white thought bubble around them. Needed: **heart** (misses family), **coin** (owes or wants money), **paw** (lost pet), **scroll** (unfinished writing), **bread** (hungry), **cup** (thirsty), **music note** (bored), **question mark** (lost or confused), **sad face**, **broken wheel** (something broken). One PNG each, named `need_heart.png` and so on.
+2. **Umbrae (The Unfinished Dead), the pilot level.** Claude drew a placeholder in code; yours would replace it.
+   - **Background:** the bank of the river Styx, **640 × 216 fine** (the level scrolls, 320 game px). A cavern with a dim, misty grey-blue light. The ground (dark stone and pale asphodel flowers) runs from x 0 to about 560 with its walking line at **fine y 172**. Dark slow water from x 560 to the right edge, surface at fine y 180. Far wall: cave rock with faint gates in the distance.
+   - **Charon:** side view, facing left, about **22 × 40 fine**. A tall, thin old ferryman in a dark hooded cloak, holding a long pole. Idle frame, plus a 2-frame "pole" frame if you like.
+   - **Charon's boat:** a long, low, dark wooden skiff, about **96 × 24 fine**, side view, bottom-centred. It sits on the water at the right edge.
+   - **Ghosts** reuse the existing people (merchant, soldier, girl, old man), drawn pale and see-through by the game. No art needed unless you want to try a "ghost glow" overlay.
+3. **Six levels still in the old art:** Spelunca (dark cave), Circus (chariot race), Labyrinthus (Minotaur), Medusa, Orcus (Cerberus at the gates of the Underworld) and Antrum (the Cyclops's cave). Same spec as the nine-level table below: **384 × 216 fine**, play line = ground × 2. Ground rows: Spelunca 88, Circus 92, Labyrinthus 90, Medusa 88, Orcus 88, Antrum 90 (game px; double for fine). Claude will confirm each level's exact layout when you start one, so just ask in a reply here.
+
+Please keep everything original: Roman and Greek myth, not any specific game's look.
+
+---
+
 ## 2026-12-18 (night) · PR #5 Serpens: in the game on `test` · Open
 
 David asked for the snake straight away, so it's in, and the Templum level was rebuilt around it.
