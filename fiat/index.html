@@ -95,6 +95,9 @@ canvas#cv{display:block;width:100%;aspect-ratio:16/9;image-rendering:crisp-edges
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .big{font-size:20px}
 .coinline{display:grid;gap:2px;margin:8px 0;font-size:17px}
+.tip{background:rgba(242,193,78,.14);border:2px solid #f2c14e;border-radius:8px;padding:8px 10px;margin:10px 0}
+.tip b{color:#f2c14e}
+.hidnote{font-style:italic;opacity:.75;margin:4px 0 12px}
 .coinline span b{color:var(--gold)}
 .stars{font-size:30px;color:var(--gold);letter-spacing:4px}
 #toasts{position:fixed;top:10px;right:10px;z-index:50;display:grid;gap:8px;pointer-events:none;width:min(300px,calc(100vw - 20px))}
@@ -242,6 +245,7 @@ Object.assign(SPR,{
   aqua:mk(["..cccc..",".bccccb.","bbbbbbbb","bBbbbbBb",".bbbbbb.",".bBbbBb."]),
   terra:mk(["....bb....","...bbbb...","..bbBbbb..",".bbbbbbBb.","bbBbbbbbbb"]),
   liber:mk(["RRRRRRRR","RrrrrrrR","RryyyyrR","RrrrrrrR","RrrrrrrR","RRRRRRRR","mmmmmmmm"]),
+  charta:mk(["mmmmmw..","mmmmmmw.","mGGGGmmw","mmmmmmmm","mGGGGGmm","mmmmmmmm","mGGGmmmm","mmmmmmmm"]),
   fabula:mk(["M........M","mwwwwwwwwm","mwkkwkkwwm","mwwwwwwwwm","mwkkkwkkwm","mwwwwwwwwm","M........M"]),
   annus:mk(["YYYYYYY",".wlllw.","..wlw..","...l...","..w.w..",".wlllw.","YYYYYYY"]),
   iter:mk(["MmmmmmmmmM","mmmrmmmmmm","mmrmrmmmmm","mrmmmrmmrm","mmmmmmrrmm","MmmmmmmmmM"]),
@@ -398,6 +402,7 @@ N('auxilium','help','t',{spr:'auxil',fx:'help',art:'Some'});
 N('cibus','food','t',{spr:'cibus',art:'Some'});
 N('epistula','letter','t',{spr:'scroll'});
 N('fabula','story','t',{spr:'fabula'});
+N('charta','paper','t',{spr:'charta',art:'A sheet of',isNew:1});
 N('gladius','sword','t',{spr:'swordH'});
 N('ascia','axe','t',{spr:'ascia',isNew:1});
 N('iter','journey','t',{spr:'iter',fx:'journey'});
@@ -1257,7 +1262,7 @@ const RES={
  /* things */
  gladius:'weapon arm:4',ascia:'weapon tool arm:3',scutum:'item',saxum:'item heavy',clavis:'item',lucerna:'item light',
  cibus:'food',panis:'food',frumentum:'item grain',vinum:'drink sleepy',aqua:'drink wet',pecunia:'item shiny',speculum:'item shiny',
- lyra:'item musical',liber:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
+ lyra:'item musical',liber:'item',charta:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
  fabula:'idea',annus:'idea',iter:'idea',auxilium:'idea',vox:'idea loud',manus:'thing',
  ignis:'nature fire hot',sol:'nature hot light',luna:'nature light',tempestas:'nature loud wet',terra:'nature heavy',
  lutum:'nature wet',arbor:'nature climbable heavy',currus:'vehicle',navis:'vehicle floats',
@@ -1432,7 +1437,7 @@ function ndTick(S){const h=S.ents.hero;if(!h)return;const cx=h.x+HW/2,w=held();
   for(const N of ndLeft(S)){if(!N.vis)continue;const d=Math.abs(ctr(N)-cx);
     if(w&&d<26&&ndWant(N,w)==='ok'){const wd=w.noun;runTrig({run:async A=>ndReport(A,await ndGive(A,N,w),wd)});return}
     if(N.need.cond&&N.need.cond(S)){runTrig({run:async A=>ndReport(A,await ndCond(A,N))});return}
-    if(d<28&&!N.heard){N.heard=1;if(!N.need.sign)bubble(N,N.need.say,1800);setFb(`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
+    if(d<28&&!N.heard){N.heard=1;if(!N.need.sign)bubble(N,N.need.say,1800);setFb(sc().ndLatin?`“<b>${N.need.say}</b>”`:`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
     if(d>60)N.heard=0}}
 /* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
 const WW=()=>S.ww||W;
@@ -1447,7 +1452,7 @@ tag('saxum testudo terra hercules cyclops','heavy');tag('saxum testudo terra','s
 tag('scala arbor manus hercules silva','tall');tag('pons scala arbor via','bridge');tag('navis insula','floats');
 tag('pegasus alae mercurius','flier');
 tag('canis felis equus porcus ovis avis mus testudo amicus mater pater frater soror filius filia puer puella femina vir magister','companion');
-tag('liber fabula epistula lyra','story');tag('lyra apollo','music');tag('pecunia','money');tag('porcus ovis mus felis','prey');
+tag('liber fabula epistula lyra charta','story');tag('lyra apollo','music');tag('pecunia','money');tag('porcus ovis mus felis','prey');
 tag('faber fabri','builder');tag('nauta','sailor');
 function traits(noun){const n=NB[noun],s=new Set(TR[noun]||[]);if(n){if(n.cat==='a')s.add('animal');if(n.cat==='p')s.add('person');if(n.cat==='l'&&n.draw===dBuilding){s.add('building');s.add('tall')}}return s}
 const GODS1=['iuppiter','neptunus','mercurius','minerva','venus','apollo','diana','hercules'];
@@ -1611,8 +1616,8 @@ async function qFinish(){
   <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
   <p>★ reach the wreath · ★★ help everyone (all the folia) · ★★★ find the secret</p>
   <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
-  ${r.secret?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
-  <div class="row"><button class="btn go" data-act="again">Iterum <small>try other words</small></button><button class="btn" data-act="map">Tabula <small>all scenes</small></button></div>`)}
+  ${r.secret?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}${liberTip()}
+  <div class="row"><button class="btn go" data-act="again">Iterum <small>try other words</small></button><button class="btn" data-act="map">Tabula <small>all scenes</small></button><button class="btn" data-act="book">Liber <small>buy words</small></button></div>`)}
 
 /* ---------- Vicus: the village (prototype big level) ---------- */
 /* ---------- hi-res art: a Shovel Knight-style pass for levels with hi:1 ----------
@@ -2227,7 +2232,7 @@ const SCENES=[
   ['milites fabri nauta agricola','s','{X} make a bucket line and soak the fire!','buckets'],
   ['vox','s','You take a huge breath and… WHOOOSH! You blow the fire out like a birthday candle.','blowOut'],
   ['ignis','f','More fire?! The flames roar even higher!','fuel'],
-  ['liber epistula fabula arbor silva','f','WHOOSH! That burns right up. Bad idea!','fuel'],
+  ['liber epistula fabula charta arbor silva','f','WHOOSH! That burns right up. Bad idea!','fuel'],
   ['panis','f','Mmm, toast. The house is still on fire.','stay'],
   ['manus','f','The giant hand pats the flames… “OW!” It flies away.','burnHand'],
   ['equus canis felis porcus','f','{X} panics and runs off!','panic'],
@@ -2886,25 +2891,25 @@ const SCENES=[
   pals:async(A,e)=>{const m=A.E('cerb');A.set('obj',{flip:1});await A.walk('obj',Math.max(e.x,m.x-ew(e)-2),e.y,700);for(let i=0;i<3;i++){A.burst(m.x,m.y,'p',5);await A.wait(150)}await A.say('cerb','Woof woof woof!',800);m.flip=1;A.walk('obj',240,e.y,1300);await A.walk('cerb',260,m.y,1300);A.hide('obj');A.hide('cerb')}
  })},
 /* Umbrae: four ghosts by the Styx each have a worry. Any noun that fits settles it (the needs system, LEVELS.md). */
-{id:'umbrae',world:'myth',la:'Umbrae',en:'Help the restless ghosts',bg:'styx',ground:86,ww:320,needs:1,
+{id:'umbrae',world:'myth',la:'Umbrae',en:'Help the restless ghosts',bg:'styx',ground:89,ww:320,needs:1,
  spawn:S=>{const h=S.ents.hero;return Math.min(250,h.x+HW+16)},
- goal:'Four ghosts wait by the river Styx, but Charon won’t ferry anyone across until each one is at peace. Walk up to a ghost to hear what’s wrong, then help!',
- ndUnit:'ghosts at peace',ndRange:400,ndNone:'None of the ghosts needs it. Walk up to a ghost to hear what’s wrong.',
+ goal:'Four ghosts wait by the river Styx, but Charon won’t ferry anyone across until each one is at peace. Walk up to a ghost and read what it says in Latin, then help!',
+ ndUnit:'ghosts at peace',ndRange:400,ndLatin:1,ndNone:'None of the ghosts needs it. Walk up to a ghost to hear what’s wrong.',
  ndWin:'All four ghosts are at peace!',go:'Step into Charon’s boat and take the golden wreath!',
- setup(S){const gy=86,P=(spr,x,need)=>{const h=SPR[spr].height;return ent({spr,x,y:gy-h+2,ghost:1,bob:1,flip:1,need})};
-  S.ents={hero:ent({spr:'hero',x:6,y:66}),
+ setup(S){const gy=88,P=(spr,x,need)=>{const h=SPR[spr].height;return ent({spr,x,y:gy-h+2,ghost:1,bob:1,flip:1,need})};
+  S.ents={hero:ent({spr:'hero',x:6,y:69}),
    g1:P('miles',58,{icon:'heart',want:'family',say:'Ubi est familia mea?',en:'Where is my family?',thanks:'Gratias! Nunc quiesco.',
      ok:'{X} comes to say goodbye. The old soldier can rest at last.',
      okBy:{epistula:'A letter from home! The soldier reads it and smiles. Now he can rest.'},
      no:{miles:'Another soldier? He has had enough of the army. He misses his family.',milites:'More soldiers? He misses his family, not the army.'}}),
-   g2:P('mercator',116,{icon:'coin',want:'pecunia',say:'Pecuniam debeo!',en:'I owe money!',thanks:'Debitum solvi!',
+   g2:P('mercator',116,{icon:'coin',want:'pecunia',say:'Pecuniam non habeo!',en:'I have no money!',thanks:'Nunc pecuniam habeo!',
      ok:'{X}! The merchant pays back every coin he owed.',okBy:{mercurius:'Mercury, god of merchants and guide of souls, settles the debt himself!'},
      no:{speculum:'Shiny, but it isn’t money.',clavis:'A key won’t pay a debt.',panis:'Bread? He owes money, not lunch.',cibus:'Food? He owes money, not lunch.'}}),
    g3:P('puella',176,{icon:'paw',want:'canis amicus',say:'Ubi est canis meus?',en:'Where is my dog?',thanks:'Canis meus!',
      ok:'Her dog! It bounds over, wagging its tail. They’re together again.',okBy:{amicus:'A friend! She isn’t lonely any more.'},
      no:{felis:'A cat! Sweet, but she is looking for her dog.',lupus:'Eek! That is definitely not her dog.',leo:'That is NOT her dog!'}}),
-   g4:P('senex',232,{icon:'scroll',want:'liber fabula epistula lyra',say:'Carmen meum non perfeci!',en:'I never finished my poem!',thanks:'Carmen perfectum est!',
-     ok:'{X}! The old poet writes the last line of his poem.',okBy:{lyra:'He sings his poem to the lyre, all the way to the end.',apollo:'Apollo, god of poetry, helps him find the perfect last line.'},
+   g4:P('senex',232,{icon:'scroll',want:'charta liber fabula epistula lyra',say:'Carmen scribere volo! Sed chartam non habeo.',en:'I want to write a poem! But I have no paper.',thanks:'Carmen perfectum est!',
+     ok:'{X}! The old poet writes the last line of his poem.',okBy:{charta:'Paper! The old poet writes the last line of his poem at last.',lyra:'He sings his poem to the lyre, all the way to the end.',apollo:'Apollo, god of poetry, helps him find the perfect last line.'},
      no:{pecunia:'He doesn’t want money. He wants to finish his poem.'}}),
    charon:ent({spr:'charon',x:268,y:86-SPR.nauta.height+2,flip:0})}},
  ndDone:async(A,N,o)=>{const pet=o.vis&&resOf(o.noun).tags.has('pet');await A.wait(200);
@@ -2916,7 +2921,7 @@ const SCENES=[
  win:async A=>{const c=A.E('charon');await A.say('charon','Bene! Nunc tu quoque transire potes.',1300);c.flip=1;await A.walk('charon',300,c.y+3,900);c.flip=0;
   A.add('corona',{spr:'corona',x:288,y:72,glint:1,z:3});A.burst(294,76,'y',14);A.sfx('coin')},
  intro:async A=>{await A.say('charon','Umbrae, exspectate!',1300)},
- hints:['Someone from the soldier’s family','Something to pay a debt with','The girl’s best friend','Something to write a poem in'],
+ hints:['Someone from the soldier’s family','Something to pay a debt with','The girl’s best friend','Something to write a poem on'],
  secret:'mercurius',secretHint:'Which god looks after merchants, and guides souls to the Underworld?',
  rules:[
   ['navis','f','A ship! But only Charon may ferry souls across the Styx.','stay'],
@@ -3233,7 +3238,7 @@ function drawScene(S,sc,t){
   if(sc.sky){G.save();G.translate(G===cx?snap(S.cam||0):Math.round(S.cam||0),0);sc.sky(S,t);G.restore()}
   {const bg=!OLDART&&HIBG[sc.bg]||BG[sc.bg];if(bg===BG[sc.bg]&&S.ww>W&&!sc.quest)for(let o=0;o<S.ww;o+=W){G.save();G.translate(o,0);bg(S,t);G.restore()}else bg(S,t)}
   Object.values(S.ents).sort((a,b)=>a.z-b.z).forEach(e=>drawEnt(S,e,t));
-  if(sc.needs)for(const e of Object.values(S.ents))if(e&&e.vis&&e.need&&!e.need.done&&!busy)needIcon(e,t);
+  if(sc.needs&&!sc.ndLatin)for(const e of Object.values(S.ents))if(e&&e.vis&&e.need&&!e.need.done&&!busy)needIcon(e,t);
   {const fg=!OLDART&&HIBG[sc.bg]&&HIFG[sc.bg]||FG[sc.bg];if(fg)fg(S,t)}
   {const w=held();if(w&&w.noun==='alae')w.vflip=S.air&&S.vy<0&&Math.floor(t/90)%2?1:0;
    const h=S.ents.hero;if(S.sandals&&sc.bg!=='creta'&&h&&h.vis){const f=S.air&&Math.floor(t/90)%2?1:0;R('w',h.x-2,h.y+15-f,4,2);R('m',h.x-3,h.y+14-f,2,1);R('w',h.x+10,h.y+15-f,4,2);R('m',h.x+13,h.y+14-f,2,1)}}
@@ -3355,6 +3360,16 @@ function showAvatar(){const cur=avKey();
   <div class="avgrid">${AVATARS.map(([k,la,en])=>`<button class="av${k===cur?' sel':''}" data-av="${k}" aria-pressed="${k===cur}"><img alt="" src="${avSrc(k)}"><b>${la}</b><span>${en}</span></button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="menu">Domus <small>menu</small></button></div>`)}
 const WEAPONS=['gladius','miles','milites'],PLURAL=['milites','fabri'],PRICE=10;
+/* Liber prices: everyday words are cheap, exciting ones cost more, the best cost a lot */
+const PRICES={};
+'leo lupus serpens equus testudo avis gladius scutum ascia lyra speculum clavis scala filum lucerna vinum miles milites rex regina medicus nauta faber fabri pons insula mare luna sol'.split(' ').forEach(k=>PRICES[k]=25);
+'iuppiter neptunus mercurius hercules minerva venus apollo diana minotaurus medusa cerberus cyclops tempestas ignis navis currus'.split(' ').forEach(k=>PRICES[k]=50);
+PRICES.alae=PRICES.pegasus=100;
+const priceOf=k=>PRICES[k]||PRICE;
+/* gods and monsters stay out of the Liber until you meet them (their Latin is just their name) */
+const metOK=k=>NB[k].cat!=='d'||st.used[k]||(st.met&&st.met[k]);
+function meetAll(){let ch=0;const m=st.met||(st.met={});for(const e of Object.values(S.ents)){for(const k of [e&&e.noun,e&&e.spr])if(k&&NB[k]&&NB[k].cat==='d'&&!m[k]){m[k]=1;ch=1}}if(ch)save()}
+const liberTip=()=>{if(st.tipLiber)return '';st.tipLiber=1;save();return `<p class="tip"><b>Novum!</b> You can now <b>buy words</b> in the <b>Liber</b>. Nouns you haven’t found yet are listed there with their English. Everyday words are cheap; powerful ones cost more.</p>`};
 function showCard(a,b,ms=1800){card.innerHTML=`<b>${a}</b><span>${b}</span>`;card.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>card.classList.remove('on'),ms)}
 const sc=()=>SCENES[si];
 function starsOf(id){const s=SCENES.find(x=>x.id===id),sol=st.solved[id]||[];if(s.quest){const r=(st.quest||{})[id]||{};return (r.won?1:0)+(r.won&&r.leaves>=s.leaves?1:0)+(r.secret?1:0)}return (sol.length>0?1:0)+(sol.length>1?1:0)+(sol.includes(s.secret)?1:0)}
@@ -3382,7 +3397,7 @@ function startScene(i,retry){
   tok++;anims.length=0;pfx.length=0;clearBubbles();flashA=0;shakeA=0;
   si=i;solvedNow=false;hintI=0;line=[];dead=0;K.l=K.r=0;jumpQ=0;actQ=0;
   S={ents:{},flood:0,dim:0,vy:0,air:0,cleared:null,pend:null,pendBy:{},trig:[],plats:[],mount:null,drops:0,last:null,on:0};SCENES[i].setup(S);S.gy=S.ents.hero.y;S.flip0=S.ents.hero.flip||0;S.ww=SCENES[i].ww||W;S.hi=!!SCENES[i].hi;S.hc=S.hi||!OLDART;S.cam=null;S.camX=null;S.look=0;S.leaves=S.leaves||0;lastTalk=null;qHud();
-  closeModal();
+  closeModal();meetAll();
   showCard(retry?'Iterum!':SCENES[i].la,retry?'try again':SCENES[i].en);
   $('#goal').innerHTML=`<b>Goal:</b> ${SCENES[i].goal}`;
   let msg='';
@@ -3535,8 +3550,8 @@ function reward(w,lines,said){
   <div class="stars" aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</div>
   <p>★ solve it · ★★ solve it two different ways · ★★★ find the secret</p>
   <div class="coinline">${lines.map(([t,v])=>`<span>${t}: <b>+${v}</b> denarii</span>`).join('')}</div>
-  ${window._chalNote||''}${found?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}
-  <div class="row"><button class="btn go" data-act="again">Iterum <small>find another way</small></button>${si<SCENES.length-1?`<button class="btn go" data-act="next">Perge <small>next scene</small></button>`:''}<button class="btn" data-act="map">Tabula <small>all scenes</small></button>${FREE?'':`<button class="btn" data-act="shop">Taberna <small>buy letters</small></button>`}</div>`);
+  ${window._chalNote||''}${found?'':`<p><b>Secret clue:</b> ${s.secretHint}</p>`}${liberTip()}
+  <div class="row"><button class="btn go" data-act="again">Iterum <small>find another way</small></button>${si<SCENES.length-1?`<button class="btn go" data-act="next">Perge <small>next scene</small></button>`:''}<button class="btn" data-act="map">Tabula <small>all scenes</small></button><button class="btn" data-act="book">Liber <small>buy words</small></button>${FREE?'':`<button class="btn" data-act="shop">Taberna <small>buy letters</small></button>`}</div>`);
 }
 function showMap(w){
   const card=i=>{const s=SCENES[i];return `<button class="sc" data-scene="${i}"><img alt="" src="${thumb(i)}"><b>${s.la}</b><span>${s.en}</span><em aria-label="${starsOf(s.id)} of 3 stars">${starStr(starsOf(s.id))}</em>${st.chal.on&&st.chal.won[s.id]?`<span class="cw">Provocatio ✓ ${st.chal.won[s.id]==='*'?'your own way':st.chal.won[s.id]}</span>`:''}</button>`};
@@ -3555,13 +3570,14 @@ function showShop(){
 function bookCard(k){
   if(st.used[k])return wordCard(k,false,'');
   if(st.bought[k])return wordCard(k,false,'bought — summon it!');
-  return wordCard(k,true,NB[k].isNew?'new word':'',`<button class="btn buy" data-eme="${k}" ${st.coins<PRICE?'disabled':''}>Eme <small>buy · ${PRICE}</small></button>`);
+  const pr=priceOf(k);return wordCard(k,true,NB[k].isNew?'new word':'',`<button class="btn buy" data-eme="${k}" ${st.coins<pr?'disabled':''}>Eme <small>buy · ${pr}</small></button>`);
 }
 function showBook(keep){
   const ks=Object.keys(NB);const got=ks.filter(k=>st.used[k]).length;const y=keep?$('.mbox').scrollTop:0;
   openModal(`<h2 id="mh">Liber Verborum</h2><p>You have summoned <b>${got}</b> of ${ks.length} nouns. Grey ones are still waiting — the English is your clue.</p>
-  <p>Stuck? <b>Buy</b> a word for ${PRICE} denarii to see its Latin. You have <b>${st.coins}</b> denarii.</p>
-  ${CAT_ORDER.map(([c,la,en])=>`<h3>${la} <small>(${en})</small></h3><div class="grid">${ks.filter(k=>NB[k].cat===c).sort().map(bookCard).join('')}</div>`).join('')}`);
+  <p>Stuck? <b>Buy</b> a word to see its Latin. Everyday words cost ${PRICE} denarii; exciting ones cost more. You have <b>${st.coins}</b> denarii.</p>
+  ${CAT_ORDER.map(([c,la,en])=>{const vk=ks.filter(k=>NB[k].cat===c&&metOK(k)).sort(),hid=ks.filter(k=>NB[k].cat===c).length-vk.length;
+    return `<h3>${la} <small>(${en})</small></h3>${vk.length?`<div class="grid">${vk.map(bookCard).join('')}</div>`:''}${hid?`<p class="hidnote">${vk.length?'More':hid} ${c==='d'?'gods, heroes and monsters':'words'} appear here once you meet them in a scene or summon them yourself.</p>`:''}`}).join('')}`);
   if(keep)$('.mbox').scrollTop=y;
 }
 function showBadges(){
@@ -3597,7 +3613,7 @@ mbody.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.scene!=null){startScene(+b.dataset.scene);return}
   if(b.dataset.av){st.avatar=b.dataset.av;save();applyAvatar();sfx('pop');intro();return}
-  if(b.dataset.eme){const k=b.dataset.eme;if(st.coins>=PRICE&&!st.bought[k]){st.coins-=PRICE;st.bought[k]=1;save();sfx('coin');render();award('emptor');toast(`<img alt="" src="${icon(NB[k])}">`,'Verbum emptum!',`<b style="display:inline">${k}</b> — ${NB[k].en}. Try summoning it!`);showBook(1)}return}
+  if(b.dataset.eme){const k=b.dataset.eme;if(st.coins>=priceOf(k)&&!st.bought[k]&&metOK(k)){st.coins-=priceOf(k);st.bought[k]=1;save();sfx('coin');render();award('emptor');toast(`<img alt="" src="${icon(NB[k])}">`,'Verbum emptum!',`<b style="display:inline">${k}</b> — ${NB[k].en}. Try summoning it!`);showBook(1)}return}
   if(b.dataset.buy){const k=b.dataset.buy;if(st.coins>=VAL[k]){st.coins-=VAL[k];st.rack[k]=(st.rack[k]||0)+1;save();sfx('coin');render();showShop()}return}
   const a=b.dataset.act;
   if(a==='again')startScene(si);
