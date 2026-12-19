@@ -49,7 +49,7 @@ Listed in build order. Vocabulary marked *new* would be added to the noun list.
 | Level | Puzzle type | What happens | Needs these nouns | Art needed |
 | --- | --- | --- | --- | --- |
 | **Umbrae** (The Unfinished Dead) | help someone | Four ghosts by the Styx can't cross until their worries are settled. Charon waits. | all existing: mater, pater, filius, filia, epistula, pecunia, canis, felis, amicus, liber, fabula, lyra, mercurius | Styx bank, Charon and his boat, ghost look, need icons |
-| **Forum** (The Market Crisis) | chain of needs | The baker has no grain, the farmer no tools, the crowd is hungry, the merchant won't open. Fixing one helps the next. | existing + *frumentum*, *pistor* (or reuse faber) | forum stalls, bread oven, crowd |
+| **Mercatus** (The Market Crisis) — **built** | chain of needs | The farmer has no tools, the bakery has no baker, the baker has no grain, two people are hungry, and the merchant won't open until they've eaten. Fixing one helps the next. Five ways to win: a soldier keeps order; summon food; a baker plus grain; an axe or blacksmith for the farmer, then carry his grain to the baker; or (secret) *mater* takes over the oven. | existing + new *frumentum*, *pistor* | placeholder in code; a baker kit (white tunic and cap) would help |
 | **Ludi** (The Day of the Games) | event preparation | Organise the games: entertain the crowd, mend the chariot, calm the horses, treat the injured driver. Then the race plays on screen. | existing (equus, faber, lyra, medicus *new*) | uses the new Circus art |
 | **Colonia** (Founding a Colony) | construction | An empty valley and a few settlers. Houses, a farm, a road, soldiers and a market each make visible life appear. | existing places (villa, via, forum, taberna…) | valley that fills up, building pieces |
 | **Villa** (The Mystery of the Villa) | deduction / reading | Short Latin sentences from the household. Spot the one that doesn't match the evidence. | needs a sentence bank matched to the class's grammar | villa interior |
@@ -68,7 +68,9 @@ ghost1:ent({spr:'mercator', need:{
 }})
 ```
 
-The level sets `needs:1`. When every need is met, it clears.
+The level sets `needs:1`. When every need is met, it clears. Or it names one goal character with `ndGoal`, and the others are ways to get there.
+
+More options: `cond:S=>…` settles a need by itself once something else is true (the merchant opens when everyone has eaten). The level's `ndDone(A,N,o)` hook runs after each need is met, so one need can unlock the next (a summoned baker gets his own need for grain).
 
 ## 5. Art requests
 

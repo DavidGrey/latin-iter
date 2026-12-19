@@ -210,7 +210,7 @@ function person(T,t,Hc,m={}){
   if(m.mane){r[1]='..o....o..';r[3]='oHHHHHHHHo';r[4]='oHHsssssHo';r[6]='osssssssSo'}
   return mk(r.map(s=>s.replace(/T/g,T).replace(/t/g,t).replace(/H/g,Hc)));
 }
-const PEOPLE={hero:['r','R','B'],agricola:['f','b','B',{hat:1}],amicus:['n','N','O'],dominus:['w','M','G',{beard:1}],faberB:['G','J','B',{beard:1}],femina:['p','r','B',{long:1,dress:1}],filia:['y','Y','O',{long:1,dress:1}],filius:['u','U','B'],frater:['n','N','Y'],inimicus:['J','k','k',{beard:1}],magister:['m','M','G',{beard:1}],mater:['u','U','O',{long:1,dress:1}],mercator:['o','O','B',{beard:1}],milesB:['g','G','B',{helmet:1}],nauta:['u','U','Y',{beard:1}],pater:['b','B','B',{beard:1}],puer:['y','Y','B'],puella:['p','r','Y',{long:1,dress:1}],rex:['v','V','G',{beard:1,crown:1}],regina:['v','V','y',{long:1,dress:1,crown:1}],senex:['M','G','g',{beard:1}],soror:['c','u','Y',{long:1,dress:1}],vir:['R','k','B',{beard:1}]};
+const PEOPLE={hero:['r','R','B'],agricola:['f','b','B',{hat:1}],amicus:['n','N','O'],dominus:['w','M','G',{beard:1}],faberB:['G','J','B',{beard:1}],femina:['p','r','B',{long:1,dress:1}],filia:['y','Y','O',{long:1,dress:1}],filius:['u','U','B'],frater:['n','N','Y'],inimicus:['J','k','k',{beard:1}],magister:['m','M','G',{beard:1}],mater:['u','U','O',{long:1,dress:1}],mercator:['o','O','B',{beard:1}],pistor:['m','M','b'],milesB:['g','G','B',{helmet:1}],nauta:['u','U','Y',{beard:1}],pater:['b','B','B',{beard:1}],puer:['y','Y','B'],puella:['p','r','Y',{long:1,dress:1}],rex:['v','V','G',{beard:1,crown:1}],regina:['v','V','y',{long:1,dress:1,crown:1}],senex:['M','G','g',{beard:1}],soror:['c','u','Y',{long:1,dress:1}],vir:['R','k','B',{beard:1}]};
 const SPR={};
 for(const k in PEOPLE){const [T,t,h,m]=PEOPLE[k];SPR[k]=person(T,t,h,m)}
 SPR.magisterAv=mk(["..........","..........","..yyyyyy..",".yyyyyyyy.",".yYsssssY.",".osksskso.",".osssSsso.","..oooooo..","...oOOo...",".jjjwwjjj.","sjjjwrjjjs","sjjjwrjjjs","s.jjwrjj.s","..JJJJJJ..","..JJ..JJ..","...JJ.JJ..","...JJ.JJ..","..kkk.kkk."]);
@@ -235,6 +235,7 @@ Object.assign(SPR,{
   ascia:mk(["..GGg","bbGGg","b.GGg","b....","b....","b....","b...."]),
   corona:mk(["..n.....n..",".nN.....Nn.","nN.......Nn","nN.......Nn",".nN.....Nn.","..nnN.Nnn..","....yyy...."]),
   scroll:mk(["MmmmmmmM","MmGGGGmM","MmmmmmmM","MmGGGmmM","MmmrrmmM","MmmmmmmM"]),
+  frumentum:mk(["..y.y.y..",".yYyYyYy.","..MmMmM..",".MmmmmmM.","MmmMmmmmM","MmmmmmMmM",".MMMMMMM."]),
   panis:mk(["..ffff..",".fyyyyf.","fyyfyyyf","fyyyyfyf",".ffffff."]),
   pecunia:mk([".yy..yy..","yYyy.yYy.","yyyyyyyyy",".yYyyyYy.","yyyyyyyyy"]),
   cibus:mk(["...ff...","..fnnf..",".ffooff.","wwwwwwww",".MMMMMM."]),
@@ -378,7 +379,7 @@ function dBridge(e,x,y){
 /* ---------- noun bank ---------- */
 const NB={};
 function N(la,en,cat,o){NB[la]=Object.assign({la,en,cat},o)}
-[['agricola','farmer','Salve!'],['amicus','friend','Salve, amice!'],['dominus','master','Ubi sunt servi?'],['faber','blacksmith','Clang clang!'],['fabri','blacksmiths','Clang clang clang!'],['femina','woman','Salve!'],['filia','daughter','Mater?'],['filius','son','Pater?'],['frater','brother','Salve!'],['inimicus','enemy','Ha! Ha!'],['magister','teacher','Salvete, discipuli!'],['mater','mother','Fili mi!'],['mercator','merchant','Pecunia?'],['miles','soldier','Salve!'],['milites','soldiers','Salve!'],['nauta','sailor','Ahoy… er, salve!'],['pater','father','Salve, fili!'],['puer','boy','Salve!'],['puella','girl','Salve!'],['rex','king','Ego sum rex!'],['regina','queen','Salve!'],['senex','old man','Eheu, my back…'],['soror','sister','Salve!'],['vir','man','Salve.']]
+[['agricola','farmer','Salve!'],['amicus','friend','Salve, amice!'],['dominus','master','Ubi sunt servi?'],['faber','blacksmith','Clang clang!'],['fabri','blacksmiths','Clang clang clang!'],['femina','woman','Salve!'],['filia','daughter','Mater?'],['filius','son','Pater?'],['frater','brother','Salve!'],['inimicus','enemy','Ha! Ha!'],['magister','teacher','Salvete, discipuli!'],['mater','mother','Fili mi!'],['mercator','merchant','Pecunia?'],['miles','soldier','Salve!'],['milites','soldiers','Salve!'],['nauta','sailor','Ahoy… er, salve!'],['pater','father','Salve, fili!'],['pistor','baker','Panem coquo!'],['puer','boy','Salve!'],['puella','girl','Salve!'],['rex','king','Ego sum rex!'],['regina','queen','Salve!'],['senex','old man','Eheu, my back…'],['soror','sister','Salve!'],['vir','man','Salve.']]
   .forEach(([la,en,say])=>N(la,en,'p',{spr:la,say}));
 NB.fabri.art=NB.milites.art='Some';
 [['canis','dog','Bau! Bau!'],['equus','horse','Hiii!'],['felis','cat','Miau!'],['leo','lion','ROAR!'],['porcus','pig','Oink!'],['serpens','snake','Ssss…'],['lupus','wolf','Auuu!']].forEach(([la,en,say])=>N(la,en,'a',{spr:la,say}));
@@ -402,6 +403,7 @@ N('iter','journey','t',{spr:'iter',fx:'journey'});
 N('liber','book','t',{spr:'liber'});
 N('manus','hand','t',{spr:'manus',sc:2,art:'A giant'});
 N('panis','bread','t',{spr:'panis',art:'Some'});
+N('frumentum','grain','t',{spr:'frumentum',art:'Some',isNew:1});
 N('pecunia','money','t',{spr:'pecunia',art:'Some'});
 N('tempestas','storm','t',{draw:dCloud,w:44,h:34,fly:2,fx:'storm',spawn:1});
 N('terra','earth','t',{spr:'terra',art:'Some'});
@@ -436,7 +438,7 @@ const art=n=>n.art||(/^[aeiou]/i.test(n.la)?'An':'A');
 
 /* accusatives & other known words */
 const ACC={};
-const ACC3={leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',testudo:'testudinem',sol:'solem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem',iuppiter:'iovem',hercules:'herculem',venus:'venerem',apollo:'apollinem',cyclops:'cyclopem',ovis:'ovem',alae:'alas'};
+const ACC3={pistor:'pistorem',leo:'leonem',rex:'regem',miles:'militem',canis:'canem',panis:'panem',felis:'felem',serpens:'serpentem',senex:'senem',soror:'sororem',urbs:'urbem',vox:'vocem',tempestas:'tempestatem',navis:'navem',ignis:'ignem',clavis:'clavem',pons:'pontem',arbor:'arborem',avis:'avem',testudo:'testudinem',sol:'solem',mercator:'mercatorem',vir:'virum',puer:'puerum',magister:'magistrum',liber:'librum',faber:'fabrum',fabri:'fabros',pater:'patrem',mater:'matrem',frater:'fratrem',iuppiter:'iovem',hercules:'herculem',venus:'venerem',apollo:'apollinem',cyclops:'cyclopem',ovis:'ovem',alae:'alas'};
 for(const w in NB){let a=ACC3[w];if(!a&&w.endsWith('a'))a=w+'m';if(!a&&w.endsWith('us'))a=w.slice(0,-2)+'um';if(a&&a!==w)ACC[a]=w}
 const OTHER={};
 const addO=(s,kind)=>s.split('|').forEach(p=>{const [a,b]=p.split(':');OTHER[a]=[b,kind]});
@@ -596,6 +598,35 @@ function hiTiles(y0,c1,c2,sz=8,wd=384){for(let y=y0,j=0;y<216;y+=sz,j++)for(let 
 function hiFlame(x,y,t,k=1){const f=Math.floor(t/110)%3,r=Math.round((5+f)*k);for(let yy=-r*2;yy<=r;yy++){const w=Math.round(yy<0?r*(1+yy/(r*2)):Math.sqrt(Math.max(0,r*r-yy*yy)));if(w<1)continue;R('#e8401a',x-w,y+yy,2*w+1,1);if(w>1)R('#ff9a2a',x-w+1,y+yy,2*w-1,1);if(w>3)R('#ffe070',x-w+3,y+yy,2*w-5,1)}}
 /* ---- Templum: inside the temple; floor at y 84 (fine 168), altar x 84-108, columns at 12,44,140,172 ---- */
 /* ---- Templum: a long hall (the level's ww), entrance on the left, starry apse, altar and the wreath's pedestal at the far end ---- */
+/* ---- Mercatus: a town forum. Field on the left (fine x 0-96), bakery and oven (100-178, oven centre 138), temple front (188-292), stall (296-382); paving at fine y 168 ---- */
+function hiMercatus(S,t){HI(()=>{hiDay(t,{m:null});
+  /* far town */
+  for(const [x,w,h,c] of [[0,70,40,'#d9c7a6'],[84,60,52,'#e2d2b2'],[150,50,34,'#cdb894'],[290,60,46,'#e0cfae'],[340,44,58,'#d4c19e']]){R('#8a5a3a',x,128-h-6,w,6);R(c,x,128-h,w,h);for(let i=6;i<w-6;i+=12)R('#7a6a54',x+i,128-h+10,5,7)}
+  /* temple front */
+  {const x0=188,x1=292;for(let y=0;y<22;y++){const w=Math.round((x1-x0)/2*(y/22));R(y<2?'#fbf6ea':'#efe6d0',(x0+x1)/2-w,78+y,2*w,1)}
+   R('#e6dcc4',x0,100,x1-x0,6);R('#c9bca0',x0,105,x1-x0,1);for(const cx of [194,214,234,254,274])hiColumn(cx,106,150,10);
+   R('#d8cdb4',x0-6,150,x1-x0+12,6);R('#c9bca0',x0-10,156,x1-x0+20,6);R('#b8aa8c',x0-14,162,x1-x0+28,6)}
+  /* wheat field */
+  {const cut=S.cut;R('#8a6a2a',0,150,98,18);for(let x=0;x<96;x+=2){const hgt=cut?3+Math.floor(hh(x,71)*3):16+Math.floor(hh(x,72)*10),sw=cut?0:Math.round(Math.sin(t/900+x*.15));
+    R(cut?'#b8963a':'#d8a838',x,168-hgt,2,hgt);if(!cut){R('#f2d06a',x+sw,168-hgt-3,2,4);R('#b88a28',x+sw,168-hgt+1,1,1)}}
+   if(cut)for(const sx of [20,58]){R('#a87a22',sx,150,10,18);R('#e8b83e',sx+1,146,8,8);R('#c9922e',sx-1,156,12,2)}
+   R('#6a5030',0,140,1,28);for(let x=0;x<98;x+=12){R('#7a5a34',x,150,2,18)}}
+  /* bakery */
+  {R('#2a1a14',98,92,82,2);for(let x=96;x<182;x+=6){R('#a84a2a',x,86,6,8);R('#c86a3a',x,86,6,2)}
+   R('#c9a07a',100,94,78,74);for(let y=98;y<168;y+=6)for(let x=100+((y/6)%2)*6;x<178;x+=12)R('#b88e68',x,y,11,1);
+   R('#7a5a34',104,100,26,4);R('#f2e2b8',106,101,22,2);
+   const lit=S.oven;R('#2a1a14',118,128,40,40);for(let yy=-20;yy<=0;yy++){const w=Math.round(Math.sqrt(400-yy*yy));R('#8a4a30',138-w,148+yy,2*w,1);R('#a85a38',138-w,148+yy,Math.max(1,Math.round(w*.4)),1)}
+   R('#8a4a30',118,148,40,20);R('#6a3420',118,166,40,2);
+   for(let yy=-8;yy<=0;yy++){const w=Math.round(Math.sqrt(64-yy*yy));R(lit?(Math.floor(t/120)%2?'#ff9a3a':'#ffb84a'):'#1a0e08',138-w,162+yy,2*w,1)}R(lit?'#ff9a3a':'#1a0e08',130,162,16,6);
+   if(lit){R('#ffe070',134,160,8,4);for(let i=0;i<3;i++){const p=((t/1400)+i/3)%1;G.globalAlpha=.5*(1-p);R('#d8d0ca',140+Math.round(Math.sin(p*6+i)*3),118-Math.round(p*30),4,4);G.globalAlpha=1}}
+   R('#7a5a34',162,140,14,28);R('#5a3a22',162,140,14,2);if(S.loaves)for(let i=0;i<Math.min(3,S.loaves);i++){R('#8a5020',163+i*4,136,4,4);R('#d89a4a',164+i*4,136,2,2)}}
+  /* market stall */
+  {const open=S.shop;R('#5a3a22',298,104,4,64);R('#5a3a22',376,104,4,64);for(let i=0;i<8;i++)R(i%2?'#f4ecda':'#c4372b',296+i*11,100,11,14);R('#2a1a14',296,114,88,2);
+   if(!open){R('#7a4a2c',302,116,74,30);for(let x=302;x<376;x+=6){R('#5a3422',x,116,1,30);R('#93603a',x+1,116,1,30)}R('#3e3a46',302,122,74,2);R('#3e3a46',302,138,74,2)}
+   else{R('#3a2416',302,116,74,30);for(const [x,c] of [[308,'#c4372b'],[322,'#e8a020'],[336,'#7ab83a'],[350,'#c4372b'],[364,'#e8a020']]){R('#b86a3a',x,134,10,12);R(c,x+2,130,6,5)}}
+   R('#8a5a34',298,146,82,22);R('#a87048',298,146,82,3);R('#6a4024',298,166,82,2)}
+  R('#2a1a14',0,168,384,2);R('#9d9184',0,170,384,46);for(let y=172;y<216;y+=10){const off=((y/10)|0)%2*12;for(let x=-off;x<384;x+=24){R('#877b6e',x,y,24,1);R('#877b6e',x,y,1,10);R('#b4a99a',x+1,y+1,22,1)}}
+})}
 function hiStyx(S,t){const WF=(S.ww||W)*2;HI(()=>{
   hiBands(['#06070d','#090b15','#0c101d','#101527','#141a30','#181f39'],0,172);
   /* rock wall */
@@ -741,9 +772,10 @@ function hiCreta(S,t){HI(()=>{hiBands(['#3a98e0','#4aa8e8','#6cbcee','#93d0f2','
 function hiRusFG(){HI(()=>{for(const x of [4,28,52,76,92]){R('#2a1a14',x-1,151,8,33);R('#7a4f2e',x,152,6,31);R('#9c6a3e',x,152,2,31)}for(const y of [158,170]){R('#2a1a14',4,y-1,94,6);R('#9c6a3e',4,y,94,2);R('#7a4f2e',4,y+2,94,2)}})}
 function hiScholaFG(){HI(()=>{R('#2a1a14',50,154,124,22);R('#8a5a2b',52,156,120,4);R('#a87a48',52,156,120,1);R('#6e4420',52,160,120,14);for(let x=56;x<170;x+=14)R('#5a3418',x,162,10,10);
   for(const x of [56,160]){R('#2a1a14',x-1,174,8,20);R('#6e4420',x,174,6,19)}R('#2a1a14',78,148,24,8);R('#f2e6c4',80,149,20,6);R('#c4372b',82,151,16,1);R('#2a1a14',84,147,2,3)})}
-const HIBG={mare:hiMare,pompeii:hiPompeii,creta:hiCreta,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,styx:hiStyx,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
+const HIBG={mare:hiMare,pompeii:hiPompeii,creta:hiCreta,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,styx:hiStyx,mercatus:hiMercatus,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
 const BG={
   styx(S,t){BG.orcus(S,t)},
+  mercatus(S,t){BG.porta(S,t)},
   forest(S,t){
     bands(['#5fb4e8','#7cc6ee','#a3d8f2','#c9ebf6'],0,62);
     disc('#fff3b0',160,16,7);disc('#ffe066',160,16,5);
@@ -1067,7 +1099,7 @@ const RES={
  faber:'worker str:4 arm:1',fabri:'worker str:5 tough:8 arm:1 +attack:wild',femina:'civilian family',
  filia:'child family',filius:'child family',frater:'civilian family',inimicus:'villain',magister:'civilian brave:4',
  mater:'civilian brave:7 +protect:hero family',mercator:'civilian brave:2 +want:shiny',miles:'soldier',milites:'soldier str:5 tough:10',
- nauta:'worker swims',pater:'civilian str:3 brave:7 +protect:hero family',puer:'child',puella:'child',
+ nauta:'worker swims',pistor:'worker baker',pater:'civilian str:3 brave:7 +protect:hero family',puer:'child',puella:'child',
  rex:'ruler',regina:'ruler',senex:'civilian str:1 tough:2 brave:4',soror:'civilian family',vir:'civilian str:3 brave:5',
  /* animals */
  canis:'pet str:3 tough:4 brave:7 swims +protect:hero',equus:'livestock str:3 tough:5 brave:3 rideable swims',
@@ -1082,7 +1114,7 @@ const RES={
  pegasus:'animal flies rideable str:3 tough:4 brave:4 +flee:hostile',
  /* things */
  gladius:'weapon arm:4',ascia:'weapon tool arm:3',scutum:'item',saxum:'item heavy',clavis:'item',lucerna:'item light',
- cibus:'food',panis:'food',vinum:'drink sleepy',aqua:'drink wet',pecunia:'item shiny',speculum:'item shiny',
+ cibus:'food',panis:'food',frumentum:'item grain',vinum:'drink sleepy',aqua:'drink wet',pecunia:'item shiny',speculum:'item shiny',
  lyra:'item musical',liber:'item',epistula:'item',filum:'item',alae:'item flies',scala:'tool climbable',
  fabula:'idea',annus:'idea',iter:'idea',auxilium:'idea',vox:'idea loud',manus:'thing',
  ignis:'nature fire hot',sol:'nature hot light',luna:'nature light',tempestas:'nature loud wet',terra:'nature heavy',
@@ -1203,7 +1235,11 @@ const NICON={
  bread:{c:{k:'#4a2a10',o:'#d08a3a',w:'#f4c88a',d:'#a05a20'},p:['.......','..kkk..','.kwook.','kwooodk','koooddk','.kkkkk.','.......']},
  cup:{c:{k:'#2a3a5a',b:'#6ab4f0',w:'#d8f0ff',g:'#a0a8b8'},p:['kkkkkk.','kwbbbkk','kbbbbk.','kbbbbkk','.kbbk..','..kk...','.kkkk..']},
  note:{c:{k:'#2a2a3a'},p:['...kkk.','...k.k.','...k.k.','...k.k.','.kkk.k.','kkkk.k.','.kk....']},
- q:{c:{k:'#3a2a5a'},p:['.kkkk..','kk..kk.','....kk.','...kk..','..kk...','.......','..kk...']}
+ q:{c:{k:'#3a2a5a'},p:['.kkkk..','kk..kk.','....kk.','...kk..','..kk...','.......','..kk...']},
+ tool:{c:{g:'#9aa2b0',w:'#dfe4ec',b:'#7a4a2a'},p:['..ggg..','.w...g.','.....g.','....g..','..bg...','.b.....','b......']},
+ grain:{c:{y:'#e8b83e',Y:'#a87a22'},p:['.y.y.y.','.yyyyy.','..yyy..','...Y...','..YYY..','.Y.Y.Y.','.Y.Y.Y.']},
+ baker:{c:{k:'#4a4a5a',w:'#efe6cc',M:'#b3ab98'},p:['.kkkkk.','kwwwwwk','kwwwwwk','.kwwwk.','.kMMMk.','.kwwwk.','.kkkkk.']},
+ shut:{c:{k:'#3a2a10',y:'#d8b040'},p:['..kkk..','.k...k.','.k...k.','kyyyyyk','kyykyyk','kyykyyk','kkkkkkk']}
 };
 function needIcon(e,t){const ic=NICON[e.need.icon]||NICON.q,bx=Math.round(ctr(e))-5,by=Math.round(e.y)-14+(e.bob?Math.round(Math.sin(t/380)*e.bob):0);
   R('#2a2a3a',bx+1,by,9,11);R('#2a2a3a',bx,by+1,11,9);R('#fbfbff',bx+1,by+1,9,9);R('#2a2a3a',bx+3,by+12,2,2);R('#fbfbff',bx+3,by+11,2,1);R('#2a2a3a',bx+5,by+14,1,1);
@@ -1226,10 +1262,14 @@ async function ndGive(A,N,o){const nd=N.need,r=resOf(o.noun),side=ctr(o)<ctr(N)?
   else{await A.tw(o,{x:ctr(N)-ew(o)/2,y:N.y+6},450);A.burst(ctr(N),N.y+8,'y',10);o.vis=0}
   N.need.icon0=nd.icon;await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
   (S.ndWords||(S.ndWords=[])).push(o.noun);
-  if(sc().ndDone)await sc().ndDone(A,N,o);
+  const extra=sc().ndDone?await sc().ndDone(A,N,o):'';
   if(r.tags.has('god')&&o.vis)await godOut(A,o);
-  return fill(nd.okBy&&nd.okBy[o.noun]||nd.ok,NB[o.noun])}
-async function ndReport(A,msg,w){const L=sc(),all=ndAll(S).length,left=ndLeft(S).length;
+  return fill(nd.okBy&&nd.okBy[o.noun]||nd.ok,NB[o.noun])+(extra?' '+extra:'')}
+/* a need that settles itself once something else is true (nd.cond) */
+async function ndCond(A,N){const nd=N.need;nd.done=1;await A.say(N,nd.thanks||'Gratias!',1000);A.sfx('coin');A.burst(ctr(N),N.y-6,'n',12);
+  const extra=sc().ndDone?await sc().ndDone(A,N,null):'';return nd.okCond+(extra?' '+extra:'')}
+async function ndReport(A,msg,w){const L=sc(),all=ndAll(S).length,left=ndLeft(S).length;w=w||(S.ndWords||[]).slice(-1)[0]||'auxilium';
+  if(L.ndGoal){const g=S.ents[L.ndGoal];if(g&&g.need.done)await clear(A,w,[w,'s',`${msg} ${L.ndWin||''}`],NB[w]);else setFb(msg,'ok');return}
   if(!left){const noun=NB[w];await clear(A,w,[w,'s',`${msg} ${L.ndWin||''}`],noun)}
   else setFb(`${msg} <b>${all-left} of ${all} ${L.ndUnit||'done'}.</b>`,'ok')}
 /* after a summon: give it to whoever needs it; returns true if the needs system handled the summon */
@@ -1239,12 +1279,13 @@ async function ndSettle(A,e,w){const L=sc(),near=ndLeft(S).filter(N=>N.vis).sort
   const M=near.find(N=>ndWant(N,e)==='no'&&Math.abs(ctr(N)-ctr(e))<90);
   if(M){await A.say(M,M.need.sayNo||'Non…',800);setFb(fill(M.need.no[e.noun],NB[e.noun]),'no');return true}
   const n=NB[e.noun];if(n.say&&n.cat!=='t'&&n.cat!=='l')await A.say('obj',n.say,800);else await A.wait(300);
-  setFb(`${art(n)} <b>${n.la}</b> (${n.en}) appears. ${L.ndNone||'Nobody here needs it.'}`,'no');return true}
+  const none=typeof L.ndNone==='function'?L.ndNone(S,e):L.ndNone;setFb(`${art(n)} <b>${n.la}</b> (${n.en}) appears. ${none||'Nobody here needs it.'}`,'no');return true}
 /* every frame: hear what people need as you walk up, and hand over what you carry */
 function ndTick(S){const h=S.ents.hero;if(!h)return;const cx=h.x+HW/2,w=held();
   for(const N of ndLeft(S)){if(!N.vis)continue;const d=Math.abs(ctr(N)-cx);
     if(w&&d<26&&ndWant(N,w)==='ok'){const wd=w.noun;runTrig({run:async A=>ndReport(A,await ndGive(A,N,w),wd)});return}
-    if(d<28&&!N.heard){N.heard=1;bubble(N,N.need.say,1800);setFb(`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
+    if(N.need.cond&&N.need.cond(S)){runTrig({run:async A=>ndReport(A,await ndCond(A,N))});return}
+    if(d<28&&!N.heard){N.heard=1;if(!N.need.sign)bubble(N,N.need.say,1800);setFb(`<b>${N.need.say}</b> — “${N.need.en}”`,'hint')}
     if(d>60)N.heard=0}}
 /* ======== Nova: big scrolling levels — terrain, word traits, people with problems ======== */
 const WW=()=>S.ww||W;
@@ -2273,6 +2314,48 @@ const SCENES=[
   enemy:async(A,e)=>{await A.walk('obj',110,e.y,800);await A.say('obj','Ha! Ha!',800);A.shake(3);await A.say('rex','Grrr!',800);await A.walk('obj',-40,e.y,900);A.hide('obj')},
   scareKing:async(A,e)=>{A.set('obj',{flip:1});await A.walk('obj',130,e.y,900);await A.say('rex','AAAH!',800);A.set('obj',{flip:0});await A.walk('obj',-40,e.y,1000);A.hide('obj')}
  }},
+/* Mercatus (The Market Crisis): a chain of needs. Farmer needs a tool -> grain; the bakery needs a baker; the baker needs
+   grain -> bread for the hungry; the merchant opens once everyone has eaten (or a soldier keeps order). Only the merchant must be satisfied. */
+{id:'mercatus',la:'Mercatus',en:'Open the market',bg:'mercatus',ground:84,needs:1,ndGoal:'merc',prize:['merc',138],ndRange:400,
+ spawn:S=>{const h=S.ents.hero;return Math.min(170,h.x+HW+12)},
+ goal:'The market has stopped! The farmer can’t harvest, the bakery has no baker, people are hungry, and the merchant won’t open his shop. Get the forum going again!',
+ ndNone:(S,e)=>e.noun==='frumentum'&&!S.ents.furnus.need.done?'Grain! But the bakery has no baker to bake it. You can carry it (Space).':e.noun==='frumentum'?'You can carry it to whoever needs it (Space).':'Nobody here needs it right now. Walk up to people to hear what’s wrong.',
+ ndWin:'The forum is busy again!',go:'Take the golden wreath from the merchant!',
+ setup(S){const gy=84,P=(spr,x,need,f=1)=>{const h=SPR[spr].height;return ent({spr,x,y:gy-h+2,flip:f,need})};
+  S.cut=0;S.oven=0;S.shop=0;S.loaves=0;
+  S.ents={hero:ent({spr:'hero',x:4,y:64}),
+   farmer:P('agricola',20,{icon:'tool',want:'ascia faber fabri gladius',say:'Instrumenta non habeo!',en:'I have no tools!',thanks:'Nunc meto!',
+     ok:'{X}! The farmer harvests his wheat.',okBy:{faber:'The blacksmith hammers out a new sickle for the farmer. Clang!',fabri:'The blacksmiths hammer out a new sickle for the farmer. Clang clang!',gladius:'He harvests the wheat with a sword. Not the usual way… but it works!'}},0),
+   furnus:ent({draw:()=>{},x:62,y:68,w:16,h:16,need:{icon:'baker',want:'pistor',sign:1,say:'Pistrina sine pistore!',en:'A bakery with no baker!',thanks:'',
+     ok:'{X} ties on an apron and lights the oven.',okBy:{mater:'Mother rolls up her sleeves and lights the oven. She knows how to bake!'},
+     no:{faber:'A blacksmith’s fire is too hot for bread.',agricola:'The farmer grows wheat, but he can’t bake.'}}}),
+   c1:P('vir',96,{icon:'bread',want:'food',say:'Esurio!',en:'I’m hungry!',thanks:'Mmm!',ok:'{X}! He eats every crumb.',
+     no:{frumentum:'Raw grain? It has to be baked into bread first.',vinum:'Wine on an empty stomach? Not a good idea.'}}),
+   c2:P('femina',114,{icon:'bread',want:'food',say:'Esurio!',en:'I’m hungry!',thanks:'Mmm!',ok:'{X}! She eats every crumb.',
+     no:{frumentum:'Raw grain? It has to be baked into bread first.',vinum:'Wine on an empty stomach? Not a good idea.'}}),
+   merc:P('mercator',156,{icon:'shut',want:'soldier',say:'Turba esurit! Tabernam non aperio.',en:'The crowd is hungry! I won’t open my shop.',thanks:'Taberna aperta est!',
+     ok:'{X} keeps order in the forum. The merchant feels safe and opens his shop!',okCond:'Everyone has eaten, and the forum is calm again. The merchant opens his shop!',
+     cond:S=>S.ents.c1.need.done&&S.ents.c2.need.done,no:{inimicus:'A villain! That makes the merchant even more nervous.',leo:'A lion in the forum! The merchant hides under his counter.'}},0)}},
+ ndDone:async(A,N,o)=>{const S=A.S;
+  if(N===S.ents.farmer){S.cut=1;A.burst(40,74,'y',16);A.sfx('pop');const f=A.add('fr'+(++S.on),{spr:'frumentum',noun:'frumentum',x:34,y:84-SPR.frumentum.height+2,grab:1});A.burst(ctr(f),f.y,'y',8);
+   return S.ents.furnus.need.done?'Now carry the <b>frumentum</b> (grain) to the baker. Pick it up with <b>Space</b>.':'He fills a sack with <b>frumentum</b> (grain). Now the bakery just needs a baker!'}
+  if(N===S.ents.furnus){o.used=1;o.flip=1;S.baker=o;o.need={icon:'grain',want:'frumentum',say:'Frumentum non habeo!',en:'I have no grain!',thanks:'Panem coquo!',
+     ok:'{X}! The oven roars and the baker pulls out fresh loaves.',no:{panis:'Bread? A baker makes bread. He needs grain to make it!',cibus:'He needs grain to bake with.'}};
+   S.oven=1;await A.say(o,'Frumentum non habeo!',1000);return 'But there’s no grain to bake with…'}
+  if(N===S.baker){S.oven=1;S.loaves=3;await A.wait(500);const hungry=['c1','c2'].map(k=>S.ents[k]).filter(c=>!c.need.done);
+   for(const c of hungry){const b=A.add('pb'+(++S.on),{spr:'panis',x:162,y:66,z:3});await A.tw(b,{x:ctr(c)-4,y:c.y+6},500);b.vis=0;S.loaves--;c.need.done=1;await A.say(c,'Mmm!',500);A.burst(ctr(c),c.y-4,'n',8)}
+   return hungry.length?'The baker hands fresh bread to everyone who’s hungry!':''}
+  if(N===S.ents.merc){S.shop=1;A.burst(338,62,'y',14);await A.say('merc','Venite! Emite!',900)}
+  return ''},
+ intro:async A=>{await A.say('c1','Esurio!',700);await A.say('merc','Tabernam non aperio!',900)},
+ hints:['Someone who keeps order','Something to eat','Someone who bakes bread','Something to harvest with'],
+ secret:'mater',secretHint:'Who else at home knows how to bake bread?',
+ rules:[
+  ['leo lupus serpens cerberus minotaurus','f','{X} scares everyone in the forum! That won’t open the market.','stay'],
+  ['iuppiter','f','Jupiter booms: “Not my department!” and vanishes.','godOut'],
+  ['minerva','f','Minerva whispers a clue: “Bread starts in the field…”','godHint',{say:'Frumentum…'}]
+ ],
+ anims:{}},
 {id:'tecta',la:'Fur',en:'Catch the rooftop thief',bg:'tecta',ground:58,spawn:24,bounce:(S,cx)=>AWN.some(([a,b])=>cx>=a&&cx<b)?3.9:0,
  floor:(S,cx)=>segFloor(TE,cx),
  goal:'A thief has stolen the golden wreath and is laughing at you from the rooftops! He’s faster than you — stop him, then climb up and get it back.',
