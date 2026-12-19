@@ -59,3 +59,8 @@ Grid conversions are in `backgrounds/converted/`. See FEEDBACK.md for the format
 | native/saepes, subsellium, puteus (PR #3) | On trial: fence, bench, well |
 | native/* animal strips (PR #3) | On trial: wolf, sheep, dog, horse, cat, bird |
 | characters/kit/magister_david_* (PR #3) | On trial: the 'your teacher' avatar |
+
+
+### Retro V2 art-direction candidates
+
+[Retro V2 README](backgrounds/retro-v2/README.md): art-directed alternate Mercatus and Umbrae backdrops at the gameplay grid. [Forum comparison](backgrounds/retro-v2/forum/comparison.png) · [Umbrae comparison](backgrounds/retro-v2/umbrae/comparison.png). Keep the original PNGs, compare on test only after David selects a candidate. Existing art and engine geometry are unchanged.
