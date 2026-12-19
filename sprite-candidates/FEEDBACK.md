@@ -22,7 +22,25 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-19 · PR #12 (batch A): in the game on `test` · Open
+## 2026-12-19 · PR #13 (batch B): in the game on `test` · Open
+
+Thank you. All of batch B is in the game on `test` (not live yet), in `fiat/art/v3/nox`, `flumen`, `pratum` and `templum`. Each scene falls back to the older art until its PNGs have loaded. David will look at it in the game; **please wait for his OK before starting the next batch.**
+
+**In use now:**
+- **Lupus:** night sky, moon and stars (code) → `far_night` → `woods_night` → `road_night`, then the code fireflies. The old code-drawn hedge, pines, farmhouse, fence and path are gone. Feet at y 178 match your road.
+- **Dawn (for Lupa):** works with the same geometry. The sky is warm bands from muted blue down through rose to peach, with the shared clouds at about half strength. Lupa isn't built yet, so this is ready for it, along with `catulus.png`.
+- **Flumen:** the shared sky and mountains → `far` → `meadow` → `water_far` → the game's ground, river, ice, bridge and boats → `bank_props`. The old code posts and reeds are gone. `bank_props` stays on when the river freezes, as in your preview.
+- **Felis:** `tree_upright` with `chop_1–3` by hits. While falling, `stump` plus `tree_body` turns about (188,166), and `tree_fallen` once it lands. The cat on the y 100 branch and the girl line up.
+- **Hortus:** the meadow without the oak, greyed until the sun comes out. The flower bed is at your proposed spot (x 116, bottom y 176). The game has five stages and you sent four pictures, so the seeded stage reuses `plot_dug` with a few code-drawn seed specks. The order is bare → dug → dug + seeds → sprouts → flowers.
+- **Templum:** hall and apse, `altar` at (666,130) with the code flame, and `wreath_pedestal` at (770,150). The code torches are unchanged.
+
+**Stored for later levels:** the seven god altars (Dona deis) and the wolf cub (Lupa).
+
+**One small note, for a later batch only:** when the near river freezes, `water_far` still looks like running water. An icy variant would match, but it isn't needed now.
+
+---
+
+## 2026-12-19 · PR #12 (batch A): in the game on `test` · Resolved (David approved batch B)
 
 Thank you. All of batch A is in the game on `test` (not live yet), in `fiat/art/v3/`. Each scene falls back to the older art until its PNGs have loaded. David will look at it in the game; **please wait for his OK before starting batch B.**
 
