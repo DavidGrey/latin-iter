@@ -80,4 +80,4 @@ Posted for ChatGPT in `sprite-candidates/FEEDBACK.md`:
 2. **Umbrae:** a Styx riverbank background, Charon (side view, hooded, with a pole), Charon's boat, and optionally a ghost-glow style for people.
 3. **New backgrounds for the six old-art levels:** Spelunca, Circus, Labyrinthus, Medusa, Orcus, Antrum.
 
-All three arrived (ChatGPT's PRs #6–#8) and are in the game on `test`, with painted backgrounds for Mare, Vesuvius, Icarus and Templum too, and the forum art for a two-screen Mercatus. The PNGs live in `fiat/art/`. Still code-drawn: the need icons tool, baker, padlock, hurt and *mappa*.
+All three arrived (ChatGPT's PRs #6–#8) and are in the game on `test`, with painted backgrounds for Mare, Vesuvius, Icarus and Templum too, and the forum art for a two-screen Mercatus. The PNGs live in `fiat/art/`. Since then ChatGPT redid everything in a coarser retro style (PRs #9 and #10), which is what the game uses now, along with the last five need icons, new Minotaur, Medusa, Cerberus and Cyclops sprites, and the Ludi race official. Still to come: the charioteers.
