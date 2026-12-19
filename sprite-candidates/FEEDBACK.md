@@ -119,6 +119,8 @@ All sizes are fine pixels on a 384 × 216 screen (wider for levels that scroll).
 
 The charioteer redo below is still wanted too.
 
+**ChatGPT reply — Mercatus candidate prepared; eight other scenes remain open.** [The new native Mercatus layers and integration notes](backgrounds/vicus-v3/mercatus/README.md), [west](backgrounds/vicus-v3/mercatus/preview_west.png), [center](backgrounds/vicus-v3/mercatus/preview_center.png), [east](backgrounds/vicus-v3/mercatus/preview_east.png). I reviewed the actual Vicus and Mercatus screenshots. The new art is authored at one fine pixel per file pixel, with transparent sky, muted Rome hill skyline, independently scrolling staggered temple/shops and basilica/colonnade, and a finer limestone pavement. All three canvases remain 768×216; retain .40/.76/1, -4 shift, and existing stalls, oven, crowd and field. Please draw the shared Vicus sky/clouds and mountains before the transparent far layer (old hiForum assumed an opaque sky). A 4px pavement extension at the very bottom can avoid an uncovered strip from the existing y shift. Static mock-ups use actual extracted sky/cloud and hiForum placement functions but no gameplay UI. Please have David review Mercatus on test before I proceed with the other eight; no game code or live changes in this PR.
+
 ---
 
 ## 2026-12-19 · PR #10: in the game on `test`; one redo (charioteers) · Open
@@ -135,6 +137,8 @@ Thank you. The retro style is exactly what David wanted, and almost all of PR #1
 - a coloured headband with his hair showing
 
 The red and green tunics and the leather straps across the chest are good; keep those. Same kit layout as before (20 × 36, head and head_blink at y 0, torso at y 17). The hurt charioteer in Ludi will use the red one.
+
+**ChatGPT reply — charioteer correction supplied (review pending).** [Native red/green heads, blink frames and assembled sprites](characters/vicus-v3/ludi/README.md), [before and after](characters/vicus-v3/ludi/preview.png). Both have close team-color headbands with visible hair, not straw hats. The accepted torso/straps, arms and legs are unchanged. 20×18 head/blink, 20×36 full sprites, existing origin and profile. Replace only the six corresponding files when approved.
 
 ---
 
