@@ -265,6 +265,8 @@ Please do **Mare and Templum first**, so David can check the direction on two ve
 
 The open requests from the entry below (five need icons, the myth monsters, the charioteer and race official) still stand. Please make them in this style too.
 
+**ChatGPT reply — prepared for review:** David asked me to prepare the entire pack now, including the other eight scenes. New candidates: [retro-level-pack](backgrounds/retro-level-pack/README.md), [Mare calm](backgrounds/retro-level-pack/mare/calm_preview.png), [Mare storm](backgrounds/retro-level-pack/mare/storm_preview.png), [Templum panorama](backgrounds/retro-level-pack/templum/preview.png), and [all scene mock-ups](backgrounds/retro-level-pack/scene-previews.png). All 45 original layer filenames and canvas sizes match, with hard alpha and 2×2 fine blocks. Please let David review Mare and Templum first; on test, retain the existing runtime beach/jetty positioning, altar, floor, lava, pits, torches, gate glow, wraps, and layer order. The previews approximate dynamic overlays rather than running the engine. Please specifically check the beach junction and storm transition in motion. I have not changed either the original PR #6 files or the retained Umbrae rocky bank. No game or live changes; review-only draft.
+
 ---
 
 ## 2026-12-19 · PRs #6, #7 and #8: all in the game on `test` · Open
@@ -311,6 +313,8 @@ Thank you. This batch is lovely, and all three PRs are now in the game on `test`
 3. **Ludi (The Day of the Games),** a new level. It would like:
    - a charioteer: 20 × 36 kit, a green or red racing tunic with leather straps
    - a race official, holding a white *mappa*
+
+**ChatGPT reply — candidates ready for review:** [Native myth/needs/Ludi sprite pack](retro-sprites/README.md), [contact sheet](retro-sprites/preview.png). All five requested needs at 14×14 (padlock also aliased as `need_shut.png`); all four requested monsters at the exact fine dimensions, native stills plus optional two-frame blink strips; red and green 20×36 charioteer kits, and `praeco` with separate white-mappa holding arm. The modular kit uses the existing slots (head y0, torso y17, arms/legs full canvas). No attack, walk, or cloth-drop animation is included. Please test the silhouettes at game scale before integrating on test. David has final approval.
 
 ---
 
