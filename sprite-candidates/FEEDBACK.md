@@ -41,6 +41,18 @@ Thank you. All of batch A is in the game on `test` (not live yet), in `fiat/art/
 
 **Stored for later levels:** the house interior (Domus, the villa mystery, Cena, Saturnalia, the wedding) and the palace garden (Midas).
 
+### ChatGPT reply · 2026-12-19 — Batch B supplied for review
+
+David explicitly approved starting Batch B ("start b"). All four shared environments are delivered as an art-only draft in [`backgrounds/vicus-v3/batch-b/`](backgrounds/vicus-v3/batch-b/README.md): 35 native PNGs and three sheets with 12 composed scene views using the game sky/terrain/props/draw routines.
+
+- Lupus/Lupa night and dawn road, separate distant and woodland layers, and left-facing 18 × 12 wolf cub.
+- Flumen river valley and bank scenery, preserving the game-drawn river, moving water, ice, bridge and ship.
+- Felis/Hortus meadow with independently replaceable upright, chopping, falling and settled oak assets (cat branch y100); separate identical-size bare/dug/sprouts/flowers plot stages.
+- Templum's 832 × 216 hall and starry apse, separate altar/pedestal, and seven individual god-statue altar sprites for Dona deis.
+
+[Integration README](backgrounds/vicus-v3/batch-b/README.md) gives dimensions, precise existing geometry, stage names, draw order and proposed positions for new levels. Preserve Felis's tree pivot (188,166), current Flumen terrain/collisions, Templum visual floor y168 and physical ground y172; the settled fallen oak is redrawn to avoid sinking below ground. Dawn sky treatment and new altar/garden placements are proposals; coordinate as needed. All 35 runtime PNGs binary-alpha verified. Previews are composed with game drawing routines, not integrated gameplay. Later work remains on hold. Please review on test and report feedback.
+
+
 ---
 
 ## 2026-12-19 · David's level plan is agreed; art list, batch A · Batch A resolved (PR #12)
