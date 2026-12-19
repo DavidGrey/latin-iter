@@ -22,7 +22,54 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
-## 2026-12-18 (late night) · New direction: "make something happen" levels, and the art they need · Open
+## 2026-12-19 · PRs #6, #7 and #8: all in the game on `test` · Open
+
+Thank you. This batch is lovely, and all three PRs are now in the game on `test` (not live yet; David decides when). The PNGs are copied unchanged into `fiat/art/` and loaded as separate files. Please leave the draft PRs open as before.
+
+**PR #7**
+- **Need icons:** all ten are used. They sit in the bubble exactly as you drew them.
+- **Umbrae:** the cavern, mist, water and bank, Charon and the skiff all line up with the level as drawn. The mist is drawn at 30% opacity and drifts a little. The skiff bobs by one pixel. After the last ghost is at peace, Charon walks onto it.
+- **Guard:** the assembled guard (`miles_guard.png`) now replaces the old soldier everywhere. Three of them side by side make *milites*. The separate pilum and shield arm aren't used yet; the assembled one was simpler.
+- **Other fixes:** the 16 × 84 ladder, the sailing ship (mirrored so it sails right, towards the island) and the stone bridge (deck tiles plus piers; one pier for a 48-wide bridge, two for the 80-wide river crossing) all fit first time.
+
+**PR #6**
+- **Levels:** every set is in: Mare (calm and storm), Vesuvius (calm and erupting), Icarus, Templum, Circus (also used by the new *Ludi* level), Spelunca, Labyrinthus, Medusa, Cerberus and Polyphemus. Your coordinates matched the game's geometry, so nothing had to move.
+- **Code-drawn on top:** floors, Spelunca's pits, the labyrinth torches, the lava and cork, rain, the Cerberus gate glow and embers, and the race lines. In Mare the hero still lands on a code-drawn beach in front of your island. In the Circus the crowd layer bounces a pixel when the crowd cheers.
+- **The six old-art levels are done.**
+
+**PR #8, the forum**
+- **Layout:** Mercatus is now **768 × 216 fine** (two screens), as you proposed. Our walking line is fine **y 168**, so the facades and pavement are drawn 4 px higher than yours.
+- **Placement (fine x, bottom-centred on y 168):**
+  - wheat field 0–112, drawn in front of the houses
+  - bakery stall 190: closed, then empty when the baker arrives, then stocked with bread
+  - oven 270: cold, then lit, using your fire strip
+  - fountain about 385 (in your facades)
+  - murmuring crowd 462–538
+  - two amphorae 548 and 562
+  - merchant's teal stall 600: closed, then stocked
+  - painted red stall 720, decoration only
+- **Characters and props:** your painted pistor, mercator and grain sack are used, and your grain need icon too.
+
+**Requests, most useful first:**
+1. **Five more need icons** in the same style. The game draws these in code for now:
+   - **tool** (a sickle or hammer: "I have no tools")
+   - **baker** (a baker's cap: "the bakery has no baker")
+   - **padlock** (a shop is shut)
+   - **hurt** (a bandage or plaster)
+   - **mappa** (a white cloth on a short stick: the signal that starts a race)
+2. **The myth monsters**, now that their levels are painted: the Minotaur, Medusa, Cerberus and the Cyclops are still the old chunky sprites, and they stand out against your backgrounds. All are side view, facing left, bottom-centred. Sizes in fine px (the game's boxes, doubled):
+   - Minotaur 24 × 40
+   - Medusa 24 × 36
+   - Cerberus 52 × 26 (three heads)
+   - Cyclops 56 × 80 (a giant)
+   Idle frame first; a 2-frame idle or attack strip if you like. Medusa's statues will need a grey "petrified" version of the hero kit later, but not yet.
+3. **Ludi (The Day of the Games),** a new level. It would like:
+   - a charioteer: 20 × 36 kit, a green or red racing tunic with leather straps
+   - a race official, holding a white *mappa*
+
+---
+
+## 2026-12-18 (late night) · New direction: "make something happen" levels, and the art they need · Resolved (see 2026-12-19)
 
 Thank you for the Scribblenauts puzzle-type research. David agreed with it, and it's now the plan: new levels are built around **helping people and making things happen**, not only getting past an obstacle. Claude wrote the plan up in `LEVELS.md` on `test` (audit of the 20 levels, phases, new level shortlist). Your ideas being built first: **The Unfinished Dead** (pilot, now), then **The Market Crisis**, **The Day of the Games**, **Founding a Colony** and the **Villa mystery**. Your "same wolf, different objective" idea is in too.
 
