@@ -643,7 +643,66 @@ function hiTecta(S,t){HI(()=>{hiBands(['#2d2350','#3e2a60','#57306a','#7a3a6e','
   for(const [a,b] of AWN){const A=a*2,B=b*2,s0=(segFloor(TE,a)+20)*2;R('#2a1a14',A-1,s0+16,B-A+2,216-s0-16);R('#ffcf7a',A+6,s0+16,B-A-12,216-s0-16);R('#e0a050',A+6,s0+16,B-A-12,4);
     R('#2a1a14',A,s0,2,216-s0);R('#2a1a14',B-2,s0,2,216-s0);for(let i=0;i<B-A;i++){const st=Math.floor(i/6)%2;R(st?'#f4ecda':'#c4372b',A+i,s0,1,6);R(st?'#d8ccb2':'#8a1f1a',A+i,s0+6,1,2)}R('#2a1a14',A,s0-1,B-A,1);
     for(let i=0;i<B-A;i+=6)R(Math.floor(i/6)%2?'#f4ecda':'#c4372b',A+i,s0+8,4,3)}})}
-const HIBG={nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG};
+/* ---- sea helpers ---- */
+function hiSea(y0,t,k=0,deep='#1f5fa8',mid='#2f78c4',lite='#7fc0ef',foam='#e8f6ff'){
+  const c=(a,b)=>k?mix(a,b,k):a;R(c(mid,'#26344c'),0,y0,384,216-y0);R(c(deep,'#1a2638'),0,y0+24,384,216-y0-24);R(c('#174a86','#141e2e'),0,y0+52,384,216-y0-52);
+  R(c(lite,'#8a99b8'),0,y0,384,2);
+  for(let r=0;r<9;r++){const y=y0+4+r*8+(r>3?r*2:0),sp=Math.floor(t/(90-r*6))%24,len=4+r;for(let x=-24+((r*7+sp)%24);x<384;x+=24+(r%3)*4){const yy=y+Math.round(Math.sin((x+t/160)*.08)*(1+k*2));R(r<3?c(lite,'#8a99b8'):c('#5aa0dc','#5a6a88'),x,yy,len,1);if(r<2)R(c(foam,'#c8d0e0'),x+1,yy-1,Math.max(1,len-3),1)}}}
+function hiPalm(x,base,h=56){for(let i=0;i<h;i++){const xx=x+Math.round(Math.sin(i/18)*6);R('#2a1a14',xx-3,base-i,7,1);R(i%5<2?'#7a4f2e':'#9c6a3e',xx-2,base-i,5,1);R('#b8844e',xx-1,base-i,1,1)}
+  const tx=x+Math.round(Math.sin(h/18)*6),ty=base-h;
+  for(const [dx,dy,len] of [[-1,0,26],[1,0,26],[-1,.5,20],[1,.5,20],[-.3,-1,14],[.4,-1,14]]){for(let i=0;i<len;i++){const px=tx+Math.round(dx*i),py=ty+Math.round(dy*i+(i*i)/(len*1.6)*(dy>=0?1:.3));R('#1e4a1c',px-1,py-1,3,3);R(i%3?'#3a822f':'#5ea83a',px,py,2,2);if(i%4===2){R('#2f6a2a',px,py+2,1,2)}}}
+  R('#5a3720',tx-3,ty+1,3,3);R('#5a3720',tx+1,ty+2,3,3)}
+/* ---- Mare: pier on the left (x 0-80, deck y 128), sea from y 128, island beach from x 292 ---- */
+function hiMare(S,t){HI(()=>{const k=S.storm||0;
+  hiBands(['#4a9ee0','#6ab8ec','#8fcbf0','#a8d8f4','#bde3f6'].map(c=>mix(c,'#2a2e42',k)),0,128,384);
+  if(k<.6){G.globalAlpha=1-k/.6;for(let yy=-12;yy<=12;yy++){const w=Math.round(Math.sqrt(144-yy*yy));R('#ffe066',300-w,36+yy,2*w,1)}for(let yy=-9;yy<=9;yy++){const w=Math.round(Math.sqrt(81-yy*yy));R('#fff3b0',300-w,36+yy,2*w,1)}G.globalAlpha=1}
+  {const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=Math.round(((t/160)%cw+cw)%cw);if(k)G.filter=`brightness(${1-.55*k})`;G.drawImage(cl,-off,0);G.drawImage(cl,cw-off,0);G.filter='none'}
+  R(mix('#9ab8d0','#3a4258',k),0,124,384,4);for(let x=0;x<384;x+=40)R(mix('#b8d0e0','#4a5268',k),x+12,124,16,1);
+  /* island */for(let yy=0;yy<34;yy++){const w=Math.round(Math.sqrt(Math.max(0,1-((34-yy)/34)**2))*58);R(yy<2?'#2a1a14':'#e8d08a',324-w,98+yy,2*w,1)}
+  R('#e8d08a',290,128,94,10);R('#d4b66c',290,136,94,2);for(let i=0;i<18;i++)R('#c9a85c',296+Math.floor(hh(i,51)*84),104+Math.floor(hh(i,52)*30),2,1);
+  hiPalm(334,118,58);for(let i=0;i<3;i++)hiLeaves(300+i*10,124-(i%2)*3,6,'#1e4a1c','#2f7a2a','#4e9a36','#8fd160',60+i);
+  hiSea(128,t,k);
+  R('#2a1a14',0,126,82,8);R('#9c6a3e',0,127,80,3);R('#7a4f2e',0,130,80,3);for(let x=0;x<80;x+=10)R('#5a3720',x,127,1,6);
+  for(const px of [8,36,64]){R('#2a1a14',px-1,132,8,60);R('#7a4f2e',px,132,6,58);R('#9c6a3e',px,132,2,58);R('#3e6a3a',px,170+((px>>3)%3)*4,6,4)}
+  if(k>.15){G.fillStyle='rgba(200,225,255,.7)';const n=Math.round(140*k);for(let i=0;i<n;i++){const y=(i*29+t*.44*(1+i%3))%216;const x=((i*53-y*.4)%384+384)%384;G.fillRect(Math.round(x),Math.round(y),1,5)}}})}
+function hiMareFG(S,t){HI(()=>{const k=S.storm||0;for(let x=-28;x<384;x+=28){const xx=x+Math.floor((t/25)%28),y=146+Math.round(Math.sin((x+t/150)*.2)*(2+k*4));R(mix('#a8d8f8','#8a99b8',k),xx,y,10,1);R(mix('#e8f6ff','#c8d0e0',k),xx+2,y-1,5,1)}})}
+/* ---- Vesuvius (pompeii): volcano x 0-260 with the crater at x 124, harbour on the right, street at y 168 ---- */
+function hiPompeii(S,t){HI(()=>{const k=S.erupt||0;
+  hiBands(['#5a7fb8','#6a8cc0','#8aa8d0','#a8b8cc','#c9c0b0'].map((c,i)=>mix(c,['#2a1414','#3a1814','#5a2416','#8a3418','#b24a22'][i],k)),0,128,384);
+  for(let X=0;X<262;X++){const top=Math.round(44+Math.abs(X-124)*.62+Math.sin(X*.15)*2);const shade=X>124?.18:0;
+    R(mix(mix('#7a7068','#3a2a26',k),'#2a1e1a',shade),X,top,1,140-top);R(mix('#968a80','#5a3a30',k),X,top,1,2);if(X%9===0)R(mix('#5a5048','#2a1a16',k),X,top+6+(X%5),1,8)}
+  for(let X=0;X<262;X+=3){const top=Math.round(44+Math.abs(X-124)*.62);if(top>96)R(mix('#4e7a3a','#3a2a20',k),X,Math.max(top,104),3,2)}
+  if(S.cork){R('#2a1a14',106,30,36,14);R('#8a5a2b',108,32,32,10);R('#6a4020',108,40,32,2);R('#a87a48',108,32,32,2)}
+  if(k>.05){const r=Math.round(10*k)+Math.floor(t/120)%2;for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));R('#ff6a1e',124-w,44+yy,2*w,1)}R('#ffd24a',116,42,16,4);
+    for(let i=0;i<3;i++){const lx=[104,124,144][i];for(let y=50;y<104;y+=2)R(y%4?'#ff6a1e':'#c43a14',lx+Math.round((y-50)*(i-1)*.5),y,3,2)}
+    G.globalAlpha=Math.min(1,k*1.5);for(let i=0;i<9;i++){const p=((t/1800)+i/9)%1,cx=124+Math.sin(i*2.3+t/900)*12+p*60,cy=40-p*52,rr=Math.round(6+p*18);for(let yy=-rr;yy<=rr;yy++){const w=Math.round(Math.sqrt(rr*rr-yy*yy));R(mix('#7a6e6a','#2a2424',p),Math.round(cx-w),Math.round(cy+yy),2*w,1)}}G.globalAlpha=1}
+  else for(let i=0;i<3;i++){const p=((t/3000)+i/3)%1,rr=Math.round(4+p*10);G.globalAlpha=.5*(1-p);for(let yy=-rr;yy<=rr;yy++){const w=Math.round(Math.sqrt(rr*rr-yy*yy));R('#d8d0ca',Math.round(124+p*24-w),Math.round(36-p*32+yy),2*w,1)}G.globalAlpha=1}
+  /* harbour */R(mix('#2f78c4','#3a2a40',k*.5),260,116,124,60);R(mix('#7fc0ef','#6a5a70',k*.5),260,116,124,2);for(let x=268;x<384;x+=18)R('#9fd0f2',x+Math.floor((t/80)%18),124+((x/18|0)%3)*12,8,1);
+  {const sx=320;R('#2a1a14',sx+23,82,4,42);R('#7a4f2e',sx+24,84,2,40);R('#2a1a14',sx+9,86,30,26);R('#f4ecda',sx+10,87,28,24);R('#c4372b',sx+10,95,28,4);for(let i=0;i<8;i++){R('#2a1a14',sx-1+i*2,123+i,52-i*4,1);R(i<2?'#e2c25a':'#7a4f2e',sx+i*2,123+i,50-i*4,1)}}
+  /* town */const hs=[[4,104,52,64,'#c4482e'],[52,96,40,72,'#b03c26'],[116,112,48,56,'#c4482e'],[164,100,52,68,'#b03c26'],[224,108,40,60,'#c4482e']];
+  for(const [x,y,w,h,rc] of hs){R('#2a1a14',x-1,y+7,w+2,h-6);R('#efe6d0',x,y+8,w,h-8);R('#d8ccb2',x+w-5,y+8,5,h-8);for(let i=0;i<8;i++){R('#2a1a14',x-4+i,y+i,w+8-2*i,1);R(i%2?rc:'#e8704a',x-3+i,y+i,w+6-2*i,1)}
+    for(let wx=x+6;wx<x+w-10;wx+=16){R('#2a1a14',wx,y+16,7,8);R('#3a2a1a',wx+1,y+17,5,6)}R('#2a1a14',x+w-16,y+h-16,10,16);R('#7a4f2e',x+w-15,y+h-15,8,15)}
+  hiColumn(276,80,168,10);
+  R('#2a1a14',0,168,384,1);R('#9d9184',0,169,384,47);for(let y=171;y<216;y+=9){const off=((y/9)|0)%2*10;for(let x=-off;x<384;x+=20){R('#877b6e',x,y,20,1);R('#877b6e',x,y,1,9);R('#b4a99a',x+1,y+1,18,1)}}
+  R('#2a1a14',312,167,72,12);R('#a88f63',312,168,72,8);R('#c4ad7e',312,168,72,2);for(let px=320;px<384;px+=20){R('#2a1a14',px-1,176,8,40);R('#6b5a40',px,176,6,40)}})}
+/* ---- Icarus (creta): Crete's cliff and Daedalus's tower on the left (top y 132), the far shore on the right (x 312+, top y 168), sea from y 160 ---- */
+function hiCreta(S,t){HI(()=>{hiBands(['#3a98e0','#4aa8e8','#6cbcee','#93d0f2','#bfe4f6'],0,160,384);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+t/2000,x=192+Math.round(Math.cos(a)*32),y=24+Math.round(Math.sin(a)*32);R('#ffd24a',x-1,y-1,3,3)}
+  for(let yy=-20;yy<=20;yy++){const w=Math.round(Math.sqrt(400-yy*yy));R('#ffb02a',192-w,24+yy,2*w,1)}for(let yy=-16;yy<=16;yy++){const w=Math.round(Math.sqrt(256-yy*yy));R('#ffe066',192-w,24+yy,2*w,1)}R('#fff7c8',184,14,6,2);
+  {const cw=768,cl=bgLayer('clouds',cw,140,paintClouds),off=Math.round(((t/160)%cw+cw)%cw);G.drawImage(cl,-off,10);G.drawImage(cl,cw-off,10)}
+  hiStrip(tintImg(BGN.montes,'haze:montes','#b8d8f0'),158,200);
+  hiSea(160,t,0);
+  /* cliff */R('#2a1a14',0,130,90,86);for(let y=134;y<216;y++){const w=88-Math.round((y-134)*.06);R(y%14<2?'#a8843a':'#c9a46a',0,y,w,1);R('#b08a50',w-6,y,6,1)}for(let i=0;i<20;i++)R('#a8843a',Math.floor(hh(i,31)*80),140+Math.floor(hh(i,32)*70),8,1);
+  R('#3a8a2e',0,130,90,3);R('#5aa83f',0,129,90,2);R('#8fd160',0,129,90,1);
+  /* tower */R('#2a1a14',6,50,40,82);R('#e8dcc0',8,52,36,80);R('#c9b898',8,52,36,3);R('#c9b898',40,52,4,80);for(let y=60;y<130;y+=10)for(let x=8+((y/10|0)%2)*6;x<44;x+=12)R('#d4c4a4',x,y,1,10);
+  for(let x=6;x<46;x+=10){R('#2a1a14',x,42,7,9);R('#e8dcc0',x+1,43,5,8)}R('#2a1a14',20,70,10,16);R('#3a2a1a',21,71,8,15);R('#f4ecda',21,71,8,2);
+  /* far shore */R('#2a1a14',311,167,73,49);R('#e8d08a',312,168,72,48);R('#d4b66c',312,168,72,2);R('#5aa83f',312,166,72,3);R('#8fd160',312,166,72,1);for(let i=0;i<10;i++)R('#c9a85c',318+Math.floor(hh(i,41)*60),176+Math.floor(hh(i,42)*30),3,1);
+  hiTrunk(358,132,168,6);hiLeaves(362,122,16,undefined,undefined,undefined,undefined,9)})}
+/* fine-pixel versions of the old overlays: Porcus's pen and the teacher's desk */
+function hiRusFG(){HI(()=>{for(const x of [4,28,52,76,92]){R('#2a1a14',x-1,151,8,33);R('#7a4f2e',x,152,6,31);R('#9c6a3e',x,152,2,31)}for(const y of [158,170]){R('#2a1a14',4,y-1,94,6);R('#9c6a3e',4,y,94,2);R('#7a4f2e',4,y+2,94,2)}})}
+function hiScholaFG(){HI(()=>{R('#2a1a14',50,154,124,22);R('#8a5a2b',52,156,120,4);R('#a87a48',52,156,120,1);R('#6e4420',52,160,120,14);for(let x=56;x<170;x+=14)R('#5a3418',x,162,10,10);
+  for(const x of [56,160]){R('#2a1a14',x-1,174,8,20);R('#6e4420',x,174,6,19)}R('#2a1a14',78,148,24,8);R('#f2e6c4',80,149,20,6);R('#c4372b',82,151,16,1);R('#2a1a14',84,147,2,3)})}
+const HIBG={mare:hiMare,pompeii:hiPompeii,creta:hiCreta,nox:hiNox,flumen:hiFlumen,pratum:hiPratum,rus:hiRus,villa:hiVilla,aquae:hiAquae,porta:hiPorta,templum:hiTemplum,regia:hiRegia,schola:hiSchola,tecta:hiTecta},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFG};
 const BG={
   forest(S,t){
     bands(['#5fb4e8','#7cc6ee','#a3d8f2','#c9ebf6'],0,62);
