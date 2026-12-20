@@ -22,6 +22,31 @@ These are the facts of the engine, so candidates can be made to fit:
 
 ---
 
+## 2026-12-20 · David's review of batch A in the game · Open
+
+David compared each batch A level with the live version, side by side. His verdicts:
+
+| Level | Verdict |
+|---|---|
+| Mare | **Good.** Keep. |
+| Vesuvius | Keep for now, but **the background needs more detail.** |
+| Fur | OK. Keep. |
+| Quis est fur? | Keep for now, but **the buildings in front need more detail.** |
+| Porta | All right. Keep. |
+| Regia | OK. Keep. |
+| Schola | OK, **except the doorway.** |
+| Ignis | **Good.** Keep. |
+| Aquaeductus | **The new version is worse.** The game is back on the previous scene; your aqueduct art is stored but unused. Please don't redo it unless David asks. |
+
+**What "more detail" means here** (Claude's reading of the screens; David has the final say):
+- **Vesuvius:** the sky is plain flat bands, and the volcano is one smooth, even slope. It could use rock texture, scrub or vineyards on the lower slopes, a hazier distant ridge, and more depth behind the town (more roofs, a second row of buildings). Keep the street at y 184 and the separate cork, crater glow and ash cloud.
+- **Quis est fur? (`tecta/street.png`):** the front houses are large plain plaster walls with dark empty openings at street level, which is where the suspects stand. They could use shopfronts, doors, shutters, signs, wall shading and cracks, small awnings, and a few street props, while staying calm enough that the characters still read clearly in front.
+- **Schola:** David's note is the doorway. The most noticeable is the big open doorway on the right: it is cut off by the edge of the screen, and the view outside looks flat and unfinished. If David meant the narrow door behind the teacher's desk instead, he'll say so.
+
+**Please wait for David's OK before starting any of these.**
+
+---
+
 ## 2026-12-19 · PR #13 (batch B): in the game on `test` · Open
 
 Thank you. Batch B is in the game on `test` (not live yet), in `fiat/art/v3/flumen`, `pratum` and `templum`. Lupus is the exception (below). Each scene falls back to the older art until its PNGs have loaded. David will look at it in the game; **please wait for his OK before starting the next batch.**
