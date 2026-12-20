@@ -341,7 +341,7 @@ function dCloud(e,x,y,t){t=t||0;disc('#4b5163',x+10,y+8,7);disc('#4b5163',x+22,y
 function dLuna(e,x,y){disc('#f6f1d0',x+7,y+7,6);disc('#e3dcb4',x+5,y+5,1);disc('#e3dcb4',x+9,y+9,1);R('#e3dcb4',x+9,y+4,1,1)}
 function dSol(e,x,y,t){const a=(t||0)/900;for(let i=0;i<8;i++){const an=a+i*Math.PI/4;R('#ffd24a',x+9+Math.round(Math.cos(an)*9),y+9+Math.round(Math.sin(an)*9),2,2)}disc('#ffb02a',x+9,y+9,6);disc('#ffe066',x+9,y+9,4);R('#fff7c8',x+7,y+6,2,1)}
 function dLutum(e,x,y){R('#6a4626',x+3,y+2,24,3);R('#6a4626',x+1,y+3,28,2);R('#7d5532',x+6,y+1,16,1);R('#8c6a44',x+8,y+3,4,1);R('#8c6a44',x+18,y+2,3,1)}
-function dSpan(e,x,y){const w=e.w,k=e.style;if(k==='faber'&&S.hc&&!OLDART&&sc().id==='aquae'&&paOK(V3('aquae/repair_b1'),V3('aquae/repair_b2')))return dRepairB(e,x,y);
+function dSpan(e,x,y){const w=e.w,k=e.style;if(k==='faber'&&S.hc&&!OLDART&&sc().id==='aquae'&&HIBG.aquae===hiAquaeV3&&paOK(V3('aquae/repair_b1'),V3('aquae/repair_b2')))return dRepairB(e,x,y);
   if(k==='pons'){R('#a89a86',x,y,w,4);R('#8a7c68',x,y+4,w,2);for(let i=0;i<w;i+=8)R('#7a6c58',x+i,y,1,4);R('#a89a86',x+w/2-3,y+6,6,22);R('#8a7c68',x+w/2-3,y+6,1,22)}
   else if(k==='scala'){R('#8a5a2b',x,y,w,2);R('#8a5a2b',x,y+4,w,2);for(let i=2;i<w;i+=5)R('#b07a3a',x+i,y+1,2,4)}
   else if(k==='arbor'){R('#6b4220',x,y,w,5);R('#8a5a2b',x,y+1,w,2);for(let i=4;i<w;i+=9)R('#5a3418',x+i,y+2,3,1);disc('#4f8a3a',x+w,y,6);disc('#3f7a2a',x+w+3,y+3,4);R('#c9a46a',x,y,2,5)}
@@ -1036,7 +1036,7 @@ function hiAntrumP(S,t){const C=n=>LV('antrum/'+n);if(!paOK(C('outside_sea'),C('
   paL(S,C('cave_wall_and_mouth'),0);paL(S,C('stalactites'),0);
   paFloor(178,'#3e3024','#5a4a38','#2e2219','#4a3a2a',0,312);
   R('#e8d08a',312,178,72,38);R('#d4b66c',312,178,72,2);for(let i=0;i<8;i++)R('#c9a85c',316+Math.floor(hh(i,43)*64),186+Math.floor(hh(i,44)*26),3,1)})}
-const HIBG={hortus:hiHortusV3,via:hiViaV3,mare:hiMareV3,pompeii:hiPompeiiV3,creta:hiCretaP,nox:hiNox,flumen:hiFlumenV3,pratum:hiPratumV3,rus:hiRus,villa:hiVillaV3,aquae:hiAquaeV3,porta:hiPortaV3,templum:hiTemplumV3,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegiaV3,schola:hiScholaV3,tecta:hiTectaV3},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFGV3};
+const HIBG={hortus:hiHortusV3,via:hiViaV3,mare:hiMareV3,pompeii:hiPompeiiV3,creta:hiCretaP,nox:hiNox,flumen:hiFlumenV3,pratum:hiPratumV3,rus:hiRus,villa:hiVillaV3,aquae:hiAquae,porta:hiPortaV3,templum:hiTemplumV3,styx:hiStyx,mercatus:hiForum,circus:hiCircusP,ludi:hiCircusP,spelunca:hiSpeluncaP,labyr:hiLabyrP,medusa:hiMedusaP,orcus:hiOrcusP,antrum:hiAntrumP,regia:hiRegiaV3,schola:hiScholaV3,tecta:hiTectaV3},HIFG={villa:hiVillaFG,mare:hiMareFG,rus:hiRusFG,schola:hiScholaFGV3};
 const BG={
   styx(S,t){BG.orcus(S,t)},
   mercatus(S,t){BG.porta(S,t)},
